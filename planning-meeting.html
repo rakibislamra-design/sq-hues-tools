@@ -676,7 +676,7 @@ function setPub(cls,txt){const c=document.getElementById('pubChip');if(!c||!OWNE
 function changed(){ if(BOOTING||!OWNER) return; if(!SITE){setPub('','Saved in this browser · site saving works on the GitHub site');return;}
   setPub('dirty','● Saving to site shortly…'); clearTimeout(pubT); pubT=setTimeout(()=>window.__publish&&window.__publish(),3000); }
 if(OWNER){const _set=Storage.prototype.setItem;const W=new Set(['qmeet_lastmode','qmeet_edits_v1','qmeet_agenda_v1','qmeet_actions','decLP_targets','lp_perf_v1','kq_cmt','qc_hanger']);
-  Storage.prototype.setItem=function(k,v){_set.call(this,k,v);if(this===window.localStorage&&/^qc_hanger/.test(k)&&window.__hgKeyPage) window.__hgKeyPage(k);if(this===window.localStorage&&(W.has(k)||DUPK.test(k))) changed();};}
+  Storage.prototype.setItem=function(k,v){_set.call(this,k,v);if(this===window.localStorage&&(W.has(k)||DUPK.test(k))) changed();};}
 async function fetchSite(){
   if(!SITE) return null;
   const tm=ms=>new Promise(r=>setTimeout(()=>r(null),ms));
@@ -869,7 +869,7 @@ window.lpMount=function(SUF){SUF=SUF||'';
     if(!R) return false;
     const dt=new Date();
     S={ver:DATA_VER,rows:R.rows,b:R.b,src:f.name+' · loaded '+dt.getDate()+'-'+M[dt.getMonth()]+' '+p2(dt.getHours())+':'+p2(dt.getMinutes()),from:R.from,to:R.to,view:S.view||'all'};
-    sv();render();try{const sc=$('lpTiles').closest('section');window.__markMode&&window.__markMode(sc&&sc.id,'dash');}catch(e){}alertBox('Line plan built from '+f.name+' · '+R.rows.length+' days, '+R.b.length+' behind lines');
+    sv();render();alertBox('Line plan built from '+f.name+' · '+R.rows.length+' days, '+R.b.length+' behind lines');
     return true;}
   (window.__lpFiles=window.__lpFiles||{})[SUF]=lpFile;
   $('lpUpBtn').onclick=()=>{$('lpUpIn').value='';$('lpUpIn').click();};
@@ -1012,7 +1012,7 @@ lpMount('');
   function show(id){
     document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===id));
     const sp=document.getElementById(id);if(id==='p4') setTimeout(()=>{try{kqInit();}catch(e){}},0);if(id==='p8') setTimeout(()=>{try{hgInit();}catch(e){}},0);{const tc=topic(id);if(tc&&(tc.copyOf==='p4'||tc.copyOf==='p8')) setTimeout(()=>{try{copyInit(id);}catch(e){}},0);}
-    shown=id;document.body.classList.toggle('on-cover',id==='cover');if(sp&&sp.querySelector('[data-lazy]')) renderFile(id);if(sp&&id!=='cover') setMode(sp,defMode(id));if(typeof syncModeBtns==='function') syncModeBtns();markNav();updateBar(id);view.scrollTop=0;
+    shown=id;document.body.classList.toggle('on-cover',id==='cover');if(sp&&sp.querySelector('[data-lazy]')) renderFile(id);if(sp&&id!=='cover') setMode(sp,defMode(id),1);if(typeof syncModeBtns==='function') syncModeBtns();markNav();updateBar(id);view.scrollTop=0;
     if(window.innerWidth<=1000) document.body.classList.add('nomenu');
   }
   function go(d){const s=seq();let i=s.indexOf(shown);if(i<0)i=0;i=Math.max(0,Math.min(s.length-1,i+d));location.hash=s[i];}
@@ -1058,7 +1058,7 @@ lpMount('');
   window.__markMode=markMode;
   window.__hgKeyPage=k=>{const sf=k.slice(9);const id=sf?(st.custom.find(c=>sufOf(c.id)===sf)||{}).id:'p8';markMode(id,'dash');};
   function lastMode(id){try{return (JSON.parse(localStorage.getItem('qmeet_lastmode')||'{}')||{})[id];}catch(e){return null;}}
-  function fput(id,v){changed();if(v&&!v.sz){const m=id.match(/^(.*?)(__d|__kq\d)?$/);markMode(m[1],m[2]?'dash':'pic');}return new Promise(res=>{if(!db) return res();const tx=db.transaction('f','readwrite');v?tx.objectStore('f').put(v,id):tx.objectStore('f').delete(id);tx.oncomplete=()=>res();tx.onerror=()=>res();});}
+  function fput(id,v){changed();if(v&&!v.sz&&!BOOTING&&!v.t) v.t=Date.now();return new Promise(res=>{if(!db) return res();const tx=db.transaction('f','readwrite');v?tx.objectStore('f').put(v,id):tx.objectStore('f').delete(id);tx.oncomplete=()=>res();tx.onerror=()=>res();});}
   function fclear(){return new Promise(res=>{if(!db) return res();const tx=db.transaction('f','readwrite');tx.objectStore('f').clear();tx.oncomplete=()=>res();tx.onerror=()=>res();});}
   function ensureData(k){const f=FILES[k];if(!f) return Promise.reject();if(f.data) return Promise.resolve(f);
     return fetch(rawURL(f.path)).then(r=>{if(!r.ok) throw 0;return r.blob();}).then(b=>readAsDataURL(new File([b],f.name,{type:f.type||b.type}))).then(d=>{f.data=d;return f;});}
@@ -1070,8 +1070,8 @@ lpMount('');
   function DK(id){return id+'__d';} function baseId(k){return k.replace(/__d$/,'');}
   const dashBtn=document.getElementById('dashBtn'), camBtnEl=document.getElementById('camBtn');
   function syncModeBtns(){const sec=document.getElementById(shown);const pic=!!(sec&&sec.classList.contains('mode-pic'));document.getElementById('dashBtn').classList.toggle('on',!pic);document.getElementById('camBtn').classList.toggle('on',pic);}
-  function setMode(sec,m){if(!sec) return;sec.classList.toggle('mode-pic',m==='pic');if(sec.id===shown) syncModeBtns();}
-  function defMode(id){const lm=lastMode(id);if(lm==='pic'&&FILES[id]) return 'pic';if(lm==='dash') return 'dash';const t0=TOPICS.find(t=>t.id===id)||((typeof topic==='function'?topic(id):null)||{}).copyOf&&topic(id);if((t0&&t0.ready)||FILES[DK(id)]||id==='end') return 'dash';return FILES[id]?'pic':'dash';}
+  function setMode(sec,m,auto){if(!sec) return;if(!auto&&sec.id!=='cover') markMode(sec.id,m);sec.classList.toggle('mode-pic',m==='pic');if(sec.id===shown) syncModeBtns();}
+  function defMode(id){const lm=lastMode(id);if(lm==='pic'&&FILES[id]) return 'pic';if(lm==='dash') return 'dash';if(!lm&&FILES[id]&&id!=='end'){const d=FILES[DK(id)];if(!d||((FILES[id].t||0)>(d.t||0))) return 'pic';}const t0=TOPICS.find(t=>t.id===id)||((typeof topic==='function'?topic(id):null)||{}).copyOf&&topic(id);if((t0&&t0.ready)||FILES[DK(id)]||id==='end') return 'dash';return FILES[id]?'pic':'dash';}
   function buildBox(box,key,f,title){
     if(!f.data&&f.path){
       box.innerHTML='<div class="uplhead"><h1 class="upl-t">'+esc(title)+'</h1></div><p class="uplwait">Loading '+esc(f.name)+'…</p>';
@@ -1357,7 +1357,7 @@ lpMount('');
   (async()=>{await idb();
     if(window.__embFiles){await fclear();for(const k of Object.keys(window.__embFiles)) await fput(k,window.__embFiles[k]);}
     Object.assign(FILES,await fall());kqFilesReady=true;kqSync();Object.keys(COPIES).forEach(copySync);BOOTING=false;document.body.classList.add('ready');
-    if(window.__pendingLocal) setPub('dirty','● Changes not on site · click to save');document.querySelectorAll('section.page').forEach(p=>renderFile(p.id));renderAgenda();renderNav();if(shown&&shown!=='cover'&&shown!=='end'){setMode(document.getElementById(shown),defMode(shown));if(typeof syncModeBtns==='function') syncModeBtns();}})();
+    if(window.__pendingLocal) setPub('dirty','● Changes not on site · click to save');document.querySelectorAll('section.page').forEach(p=>renderFile(p.id));renderAgenda();renderNav();if(shown&&shown!=='cover'&&shown!=='end'){setMode(document.getElementById(shown),defMode(shown),1);if(typeof syncModeBtns==='function') syncModeBtns();}})();
 
   /* ---------- edit mode: every word and value ---------- */
   const editBtn=document.getElementById('editBtn');
