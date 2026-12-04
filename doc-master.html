@@ -259,6 +259,8 @@ body.dropping #boxDoc,body.dropping #boxTaps{outline:2px dashed var(--q);outline
 .art td.pl{font-weight:700}
 .art td.hi{color:var(--red)}
 [hidden]{display:none!important}
+.dqv{margin-top:6px}.dqopen{margin-left:auto;margin-top:14px;text-decoration:none;font-weight:600}
+#dqvBox iframe{display:block;width:100%;height:900px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .mw{position:relative;display:inline-block}
 .mm{position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 26px rgba(35,27,32,.18);padding:5px;min-width:190px}
 .mm button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:7px;cursor:pointer;font-weight:600;font-size:13.5px;color:var(--fg)}
@@ -362,7 +364,16 @@ body.dropping #boxDoc,body.dropping #boxTaps{outline:2px dashed var(--q);outline
   <div class="note" id="note"></div>
   </section>
 
-  <section class="dash">
+  <section class="dqv" id="dqv">
+    <div class="dhead">
+      <h2 class="sec">Fabric Dye Q Dashboard</h2>
+      <span class="tag" id="dqvTag"></span>
+      <a class="chip dqopen" id="dqvOpen" href="#" target="_blank" rel="noopener" hidden>Open full view ↗</a>
+    </div>
+    <div id="dqvBox"><div class="empty">The dashboard appears here after an update that includes Outside Dye Q.</div></div>
+  </section>
+
+  <section class="dash" hidden>
     <div class="dhead">
       <h2 class="sec">Daily output summary</h2>
       <span class="tag" id="dashSrc"></span>
@@ -2570,7 +2581,7 @@ function finished(bytes,rep,secs,add){
   dqHtml=null;dqPng=null;$('dqLocal').disabled=true;
   const pub=()=>{if(cfg.token&&$('autoPub').checked)publish();};
   if(!files.dyeqo)return pub();
-  buildDash().then(d=>{dqHtml=d.html;dqInfo=d;$('dqLocal').disabled=false;
+  buildDash().then(d=>{dqHtml=d.html;dqInfo=d;localDash=true;showDash(d.html,'From this update');$('dqLocal').disabled=false;
       $('note').textContent+=` · Dye Q Dashboard: Inside ${d.nI.toLocaleString()} + Outside ${d.nO.toLocaleString()} batches · ${Math.round(d.kg).toLocaleString('en-US')} kg`;
       pub();
       return dashPNG(d.html).then(b=>{dqPng=b;saveBlob(b,dqName('png'));});})
@@ -2612,6 +2623,7 @@ async function loadLatest(){
   try{latest=await fetchLatest();showLatest();}catch(e){w.textContent='no published file yet';inf.textContent='';b.hidden=true;openUpdater();}
 }
 function showLatest(){
+  if(latest.dyeq&&!localDash)fetch(rawUrl(DQ_FILE,latest.updated)).then(r=>r.ok?r.text():Promise.reject()).then(h=>{if(!localDash)showDash(h,'Last updated '+fmtWhen(latest.updated));}).catch(()=>{});
   if(latest.summary&&!localSummary){useSummary(latest.summary,'Last updated '+fmtWhen(latest.updated));useNewArt(latest.newArt);}
   $('lastWhen').textContent=fmtWhen(latest.updated);
   $('lastInfo').textContent=latest.reportDate?`Report ${latest.reportDate}`:'';
@@ -2729,6 +2741,15 @@ function dashPNG(html){                           // render the dashboard off-sc
         c.toBlob(b=>{clearTimeout(t);f.remove();b?res(b):rej(new Error('PNG failed'));},'image/png');}
       catch(e){clearTimeout(t);f.remove();rej(e);}};
     f.srcdoc=html;document.body.appendChild(f);});
+}
+let localDash=false,dqvUrl=null;
+function showDash(html,label){                     // the full dashboard, live, inside the page
+  const box=$('dqvBox');box.innerHTML='';const f=document.createElement('iframe');f.title='Fabric Dye Q Dashboard';
+  f.addEventListener('load',()=>{try{const d=f.contentDocument,fit=()=>{f.style.height=Math.max(400,d.documentElement.scrollHeight)+'px';};
+    fit();new ResizeObserver(fit).observe(d.body);setTimeout(fit,400);}catch(e){}});
+  f.srcdoc=html;box.appendChild(f);$('dqvTag').textContent=label||'';
+  if(dqvUrl)URL.revokeObjectURL(dqvUrl);dqvUrl=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  const a=$('dqvOpen');a.href=dqvUrl;a.hidden=false;
 }
 function dqMenu(wrap,onPick){const btn=wrap.querySelector('button'),mm=wrap.querySelector('.mm');
   btn.addEventListener('click',e=>{e.stopPropagation();if(btn.disabled)return;mm.hidden=!mm.hidden;});
