@@ -2774,6 +2774,14 @@ function smoothBy(dy){const max=document.documentElement.scrollHeight-innerHeigh
 function showDash(html,label){                     // the full dashboard, live, inside the page
   const box=$('dqvBox');box.innerHTML='';const f=document.createElement('iframe');f.title='Fabric Dye Q Dashboard';
   f.addEventListener('load',()=>{try{const d=f.contentDocument,fit=()=>{f.style.height=Math.max(400,d.documentElement.scrollHeight)+'px';};
+    // dashboards saved before the Show/Hide button: add it here so the Batch list starts hidden too
+    const bc=d.getElementById('blCard'),bh=bc&&bc.querySelector('h2');
+    if(bc&&bh&&!d.getElementById('blTog')){const st=d.createElement('style');
+      st.textContent='#blCard.closed .bl>*:not(.blh),#blCard.closed .blh .hint,#blCard.closed .blh>:not(:first-child){display:none!important}#blCard.closed .blh{margin-bottom:0}.bltog{font:inherit;font-size:13px;font-weight:600;border:1px solid #D2C7CB;background:#fff;color:#664356;padding:3px 12px;border-radius:14px;cursor:pointer;margin-left:8px;vertical-align:3px}';
+      d.head.appendChild(st);const b=d.createElement('button');b.type='button';b.className='bltog';b.id='blTog';bh.after(b);bh.style.cursor='pointer';
+      const set=o=>{bc.classList.toggle('closed',!o);b.textContent=o?'Hide ▴':'Show ▾';};set(false);
+      const tg=()=>set(bc.classList.contains('closed'));b.addEventListener('click',tg);bh.addEventListener('click',tg);
+      d.querySelectorAll('.hm').forEach(t=>t.addEventListener('click',()=>set(true)));}
     fit();new ResizeObserver(fit).observe(d.body);setTimeout(fit,400);if(d.fonts)d.fonts.ready.then(fit);
     // wheel over the dashboard scrolls the page smoothly (lists that can scroll inside it still scroll first)
     d.addEventListener('wheel',e=>{let n=e.target;while(n&&n!==d.body&&n.nodeType===1){const cs=f.contentWindow.getComputedStyle(n);
