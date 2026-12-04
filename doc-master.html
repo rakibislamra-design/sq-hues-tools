@@ -2773,7 +2773,7 @@ function smoothBy(dy){const max=document.documentElement.scrollHeight-innerHeigh
     scrollTo(0,scrollY+diff*0.22);requestAnimationFrame(step);};requestAnimationFrame(step);}
 function showDash(html,label){                     // the full dashboard, live, inside the page
   const box=$('dqvBox');box.innerHTML='';const f=document.createElement('iframe');f.title='Fabric Dye Q Dashboard';
-  f.addEventListener('load',()=>{try{const d=f.contentDocument,fit=()=>{f.style.height=Math.max(400,d.documentElement.scrollHeight)+'px';};
+  f.addEventListener('load',()=>{try{const d=f.contentDocument,fit=()=>{const h=Math.ceil(d.body.getBoundingClientRect().height);f.style.height=Math.max(400,h)+'px';};   // body height, so the frame also shrinks when parts close
     // dashboards saved before the Show/Hide button: add it here so the Batch list starts hidden too
     const bc=d.getElementById('blCard'),bh=bc&&bc.querySelector('h2');
     if(bc&&bh&&!d.getElementById('blTog')){const st=d.createElement('style');
