@@ -2776,6 +2776,8 @@ function showDash(html,label){                     // the full dashboard, live, 
   f.addEventListener('load',()=>{try{const d=f.contentDocument,fit=()=>{const h=Math.ceil(d.body.getBoundingClientRect().height);f.style.height=Math.max(400,h)+'px';};   // body height, so the frame also shrinks when parts close
     // dashboards saved before the Show/Hide button: add it here so the Batch list starts hidden too
     const bc=d.getElementById('blCard'),bh=bc&&bc.querySelector('h2');
+    // the dashboard can't scroll itself here: 'go to the Batch list' moves the page instead
+    if(bc)bc.scrollIntoView=function(){setTimeout(()=>{const y=f.getBoundingClientRect().top+scrollY+bc.getBoundingClientRect().top-12;sTarget=null;window.scrollTo({top:y,behavior:'smooth'});},60);};
     if(bc&&bh&&!d.getElementById('blTog')){const st=d.createElement('style');
       st.textContent='#blCard.closed .bl>*:not(.blh),#blCard.closed .blh .hint,#blCard.closed .blh>:not(:first-child){display:none!important}#blCard.closed .blh{margin-bottom:0}.bltog{font:inherit;font-size:13px;font-weight:600;border:1px solid #D2C7CB;background:#fff;color:#664356;padding:3px 12px;border-radius:14px;cursor:pointer;margin-left:8px;vertical-align:3px}';
       d.head.appendChild(st);const b=d.createElement('button');b.type='button';b.className='bltog';b.id='blTog';bh.after(b);bh.style.cursor='pointer';
