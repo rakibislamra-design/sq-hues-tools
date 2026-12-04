@@ -2742,12 +2742,25 @@ function dashPNG(html){                           // render the dashboard off-sc
       catch(e){clearTimeout(t);f.remove();rej(e);}};
     f.srcdoc=html;document.body.appendChild(f);});
 }
+const DQ_EMBED='<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"><style>'+
+  /* inside the Master File page the dashboard uses the page's own fonts and sizes (downloads keep their own look) */
+  'body{font-family:"Source Sans 3","Segoe UI",system-ui,sans-serif!important;font-size:14px;background:#F7F6F6}'+
+  'header{padding:11px 18px}header h1{font:700 18px "Space Grotesk","Segoe UI",sans-serif}'+
+  '.wrap{padding:14px 18px 22px}'+
+  '.cd .l{font:600 12px "JetBrains Mono",Consolas,monospace;letter-spacing:.1em;color:#664356}'+
+  '.cd .v{font:700 30px/1.15 "Space Grotesk","Segoe UI",sans-serif;margin-top:6px}.cd .v small{font:600 14px "Source Sans 3",sans-serif;color:#6B6268}'+
+  '.cd .s{font-size:13px;color:#6B6268}.cd .split{font-size:12.5px;color:#6B6268}.cd .bar{height:7px}'+
+  '.card h2{font:700 18px "Space Grotesk","Segoe UI",sans-serif}'+
+  '.hm th,.hm td{font-size:14px;padding:7px 12px}.hm th{font-weight:600}'+
+  '.hm tr.qd td{font-size:14px!important;padding:10px 12px!important}.hm tr.qd td:first-child{font-size:15px!important}.hm tr.qd td b{font-size:15px}.hm tr.qd .mute{font-size:13px}'+
+  '.hm tr.gt td{font-size:15px;padding:10px 12px}.hm tr.gt td:first-child{font-size:15px}'+
+  '</style>';
 let localDash=false,dqvUrl=null;
 function showDash(html,label){                     // the full dashboard, live, inside the page
   const box=$('dqvBox');box.innerHTML='';const f=document.createElement('iframe');f.title='Fabric Dye Q Dashboard';
   f.addEventListener('load',()=>{try{const d=f.contentDocument,fit=()=>{f.style.height=Math.max(400,d.documentElement.scrollHeight)+'px';};
     fit();new ResizeObserver(fit).observe(d.body);setTimeout(fit,400);}catch(e){}});
-  f.srcdoc=html;box.appendChild(f);$('dqvTag').textContent=label||'';
+  f.srcdoc=html.replace('</head>',()=>DQ_EMBED+'</head>');box.appendChild(f);$('dqvTag').textContent=label||'';
   if(dqvUrl)URL.revokeObjectURL(dqvUrl);dqvUrl=URL.createObjectURL(new Blob([html],{type:'text/html'}));
   const a=$('dqvOpen');a.href=dqvUrl;a.hidden=false;
 }
