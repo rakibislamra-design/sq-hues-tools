@@ -17,7 +17,7 @@ html,body{margin:0}
 body{font-family:var(--f);background:var(--bg);color:var(--fg);min-height:100vh}
 [hidden]{display:none!important}
 a{color:inherit;text-decoration:none}
-.app{display:block;min-height:100vh}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
 /* sidebar */
 .side{background:var(--side);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow:auto}
 .logo{display:flex;align-items:center;gap:10px;padding:2px 6px 14px}
@@ -39,57 +39,6 @@ a{color:inherit;text-decoration:none}
 .nav.s small{flex-basis:100%;font-size:10.5px;color:var(--muted)}
 .soon-tag{margin-left:auto;font:700 9px var(--f);letter-spacing:.04em;color:var(--q60);background:var(--q5);border-radius:5px;padding:2px 6px}
 .side .foot{margin-top:auto;font-size:10.5px;color:var(--muted);padding:12px 8px 0}
-/* home: header, data check, key numbers, dashboards, attention */
-.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.top .sp{flex:1}
-.crumb{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
-.top h1{margin:3px 0 0;font-size:24px;letter-spacing:-.01em}
-.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font:600 12.5px var(--f);color:var(--q);cursor:pointer;white-space:nowrap}
-.btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.btn.p{background:var(--q);border-color:var(--q);color:#fff}.btn:disabled{opacity:.55;cursor:default}
-.health{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.hc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;min-width:0}
-.hc:hover{border-color:var(--q40)}
-.hc .ic{width:34px;height:34px;border-radius:9px;background:var(--q5);display:grid;place-items:center;color:var(--q);flex:none}
-.hc .ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.hc .tx{min-width:0}.hc b{display:block;font-size:13px}.hc small{color:var(--muted);font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.st{margin-left:auto;font:700 9.5px var(--f);letter-spacing:.04em;border-radius:6px;padding:3px 7px;white-space:nowrap;background:#E3F0E7;color:var(--green)}
-.st.old{background:#F7ECDB;color:#A0702E}.st.none{background:var(--q5);color:var(--muted)}
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.kc{border-radius:14px;padding:14px 16px 13px 18px;background:#fff;border:1px solid var(--line);position:relative;overflow:hidden;display:block;min-width:0}
-.kc:hover{border-color:var(--q40);box-shadow:0 4px 14px rgba(102,67,86,.08)}
-.kc:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--q))}
-.kc small{color:var(--muted);font-size:11.5px;display:block}.kc .go{position:absolute;right:12px;top:11px;color:var(--q40)}
-.kc .v{font-size:25px;font-weight:700;margin:5px 0 3px;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.kc .v em{font-style:normal;font-size:13px;color:var(--muted);font-weight:500}.kc .v.neg{color:var(--red)}
-.kc .s{font-size:11.3px;color:var(--muted)}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
-.ph2{display:flex;align-items:center;gap:8px;margin-bottom:10px}.ph2 b{font-size:15px}.ph2 small{color:var(--muted);font-size:12px}.ph2 .sp{flex:1}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.seg span{padding:5px 11px;font-size:12px;cursor:pointer}.seg span.on{background:var(--q);color:#fff}
-.tag{font:700 10px var(--f);background:var(--q5);color:var(--q);border-radius:6px;padding:3px 7px}
-.grp2{font:700 10.5px var(--f);letter-spacing:.08em;color:var(--q60);margin:12px 0 7px}.grp2:first-child{margin-top:0}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
-.dc{border:1px solid var(--line);border-radius:12px;padding:11px 12px;display:flex;flex-direction:column;gap:7px;background:linear-gradient(180deg,#fff,#FBF9FA);min-height:96px;cursor:pointer;position:relative}
-.dc:hover{border-color:var(--q40);box-shadow:0 4px 14px rgba(102,67,86,.08)}
-.dc .t{display:flex;align-items:center;gap:8px;padding-right:16px;font-weight:600;font-size:12.8px;line-height:1.25}
-.dc .t span{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--q5);color:var(--q);flex:none}
-.dc .t svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.dc.c2 .t span{background:var(--tan20);color:var(--tanD)}.dc.c3 .t span{background:var(--blue10);color:var(--blue)}
-.dc .m b{font-size:16.5px;font-variant-numeric:tabular-nums}.dc .m b.neg{color:var(--red)}.dc .m small{display:block;color:var(--muted);font-size:11px}
-.dc .up{margin-top:auto;font-size:10.5px;color:var(--q60)}
-.dc .pn{position:absolute;right:8px;top:8px;border:0;background:none;color:var(--q20);cursor:pointer;font-size:14px;line-height:1}.dc .pn.on{color:#D9A441}
-.list .dc{flex-direction:row;align-items:center;min-height:0;padding:8px 12px}.list .cards{grid-template-columns:1fr}.list .dc .m{margin-left:auto;text-align:right}.list .dc .up{margin:0 26px 0 14px}
-.att{display:flex;flex-direction:column;gap:8px}
-.at{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:10px;background:#F6E6E8}
-.at.w{background:#F7ECDB}.at.i{background:var(--blue10)}.at.ok{background:#E3F0E7}
-.at .n{width:24px;height:24px;border-radius:7px;background:#fff;display:grid;place-items:center;font-weight:700;color:var(--red);flex:none;font-size:12px}
-.at.w .n{color:#A0702E}.at.i .n{color:var(--blue)}.at.ok .n{color:var(--green)}
-.at b{display:block;font-size:12.5px}.at small{color:var(--muted);font-size:11px}
-.meet{display:block;margin-top:12px;border-radius:12px;padding:12px 14px;background:linear-gradient(135deg,#4f3242,var(--q));color:#fff}
-.meet small{color:var(--q20);font-size:10.5px;letter-spacing:.06em}.meet b{display:block;font-size:14px;margin:3px 0 9px}
-.meet span{display:inline-block;background:#fff;color:var(--q);border-radius:8px;padding:6px 10px;font-weight:600;font-size:12px}
-@media (max-width:1250px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
-@media (max-width:900px){.health{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:1fr 1fr}.top{padding-left:46px}}
-@media (max-width:560px){.health,.kpis{grid-template-columns:1fr}}
 /* main */
 .main{padding:22px 28px 40px;display:flex;flex-direction:column;gap:18px;min-width:0}
 .ub{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -195,27 +144,44 @@ a{color:inherit;text-decoration:none}
 </head>
 <body>
 <div class="app" id="app">
+  <aside class="side" id="side">
+    <div class="logo"><div class="m">Q</div><div><b>SQ Hues Tools</b><span>Quality Seeks Quality</span></div></div>
+
+    <a class="nav on" href="index.html"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Home</a>
+
+    <div class="sec">DAILY UPDATE</div>
+    <div id="navDaily"></div>
+
+    <div class="sec">TOOLS</div>
+    <div id="navTools"></div>
+
+    <div class="sec">AI HELP</div>
+    <button class="nav" id="aiNav"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>Ask AI</button>
+
+    <div class="foot">Times in Bangladesh time (Dhaka), taken from the internet</div>
+  </aside>
 
   <main class="main">
+    <button class="menu-btn" id="menuBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu</button>
 
-    <div class="top">
-      <div><div class="crumb"><span id="cDate">&nbsp;</span> · <span id="cTime"></span></div><h1 id="hello">Welcome</h1></div>
-      <span class="sp"></span>
-      <button class="btn" id="ottDl" disabled title="Download the latest Fabric Plan (OTT) file"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Fabric Plan</button>
-      <button class="btn" id="docDl" disabled title="Download the latest DOC -280+217 file"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>DOC master</button>
-      <button class="btn p" id="aiTop"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/></svg>Ask AI</button>
+    <div class="ub">
+      <div class="u">
+        <a class="go" href="ott-updater.html" title="Open OTT Update"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg></span>
+        <div class="tx"><b>OTT Update <span class="arr">→</span></b><small id="ottStamp">Loading…</small></div></a>
+        <button class="dl" id="ottDl" disabled><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Fabric Plan file</button>
+      </div>
+      <div class="u t">
+        <a class="go" href="doc-master.html" title="Open 280+217 Update"><span class="ic"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="13" height="13" rx="2"/><path d="M16 16v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h3"/></svg></span>
+        <div class="tx"><b>280+217 Update <span class="arr">→</span></b><small id="docStamp">Loading…</small></div></a>
+        <button class="dl" id="docDl" disabled><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>DOC master file</button>
+      </div>
     </div>
-    <div class="health" id="health"></div>
-    <div class="kpis" id="kpis"></div>
-    <div class="grid2">
-      <section class="panel"><div class="ph2"><b>All dashboards</b><small id="dashCount"></small><span class="sp"></span><span class="seg" id="dashMode"><span data-m="cards" class="on">Cards</span><span data-m="list">List</span></span></div><div id="dashGrid"></div></section>
-      <section class="panel"><div class="ph2"><b>Needs attention</b><span class="sp"></span><span class="tag" id="attDay">TODAY</span></div><div class="att" id="att"><p class="status">Loading…</p></div>
-        <a class="meet" href="planning-meeting.html"><small>WEEKLY PLANNING MEETING</small><b>Fabric part · planning hub</b><span>Open meeting hub →</span></a></section>
-    </div>
+
+    <div class="clock"><h1 id="cDate">&nbsp;</h1><span id="cTime"></span></div>
 
     <section class="panel">
       <div class="ph"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
-        <div><b id="outTitle">Daily output</b><small>Production from the 280+217 Update · MTD and the last 14 days on each card</small></div></div>
+        <div><b id="outTitle">Daily output</b><small>From the 280+217 Update · MTD and the last 14 days on each card</small></div></div>
       <div class="kp">
         <div class="k k1"><div class="h"><span><svg viewBox="0 0 24 24"><path d="M4 18c4-8 12-8 16 0"/><path d="M4 12c4-8 12-8 16 0"/></svg></span>Knit output<i id="knitD"></i></div><div id="knitB"><p class="wait">Loading…</p></div></div>
         <div class="k k2"><div class="h"><span><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg></span>Dye output<i id="dyeD"></i></div><div id="dyeB"><p class="wait">Loading…</p></div></div>
@@ -228,7 +194,7 @@ a{color:inherit;text-decoration:none}
         <div><b>Date-wise OTT %</b><small id="chNote">RFD qty ÷ plan qty for each plan date · hover a bar for details</small></div>
         <div class="r"><button class="mbtn" id="mPrev" aria-label="Previous month">‹</button><span class="mlab" id="mLab"></span><button class="mbtn" id="mNext" aria-label="Next month">›</button></div>
       </div>
-      <div class="tot" id="totReq" hidden></div><!-- whole-plan total now shows as a key number at the top -->
+      <div class="tot" id="totReq" hidden></div>
       <div class="legend"><span><i style="background:var(--q)"></i>95% and above</span><span><i style="background:var(--q40)"></i>70–94%</span><span><i style="background:var(--red)"></i>below 70%</span><span><i style="background:none;border-top:2px dashed var(--blue);border-radius:0;height:0;vertical-align:3px"></i>Target 95%</span></div>
       <div class="chart" id="chart"><p class="status">Loading…</p></div>
     </section>
@@ -248,6 +214,25 @@ a{color:inherit;text-decoration:none}
 <script>
 /* ============ EDIT HERE: AI helper link (Cloudflare Worker) ============ */
 const AI_URL = "https://sq-hues-ai.rakib-islamra.workers.dev";   /* paste your Worker link here, e.g. "https://sq-hues-ai.yourname.workers.dev" */
+/* ============ EDIT HERE: menu ============
+   status "live" = opens the page; "soon" = shows "will be live soon". */
+const DAILY = [
+  { name:"OTT Update",     link:"ott-updater.html", status:"live", icon:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>' },
+  { name:"280+217 Update", link:"doc-master.html",  status:"live", icon:'<rect x="8" y="3" width="13" height="13" rx="2"/><path d="M16 16v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h3"/>' },
+  { name:"Daily loading plan", link:"loading-plan.html", status:"live", icon:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h4M7 17h7"/>' },
+  { name:"AOP WIP Status", link:"aop-wip.html", status:"live", icon:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' }
+];
+const TOOLS = [
+  { group:"Monthly Line Plan", icon:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', items:[
+    { name:"Batch wise file", sub:"Batch Allocation", link:"", status:"soon" },
+    { name:"OTT Split / GSM identification", link:"", status:"soon" },
+    { name:"PO & Color identification", link:"", status:"soon" }
+  ]},
+  { group:"Weekly Planning Meeting", icon:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 12l3-3 2 2 4-4"/>', items:[
+    { name:"Planning meeting hub", link:"planning-meeting.html", status:"live" }
+  ]}
+];
+/* ========================================= */
 
 const REPO={owner:"rakibislamra-design",repo:"sq-hues-tools"};
 const SITE=(()=>{const h=location.hostname;if(!/\.github\.io$/i.test(h))return REPO;const owner=h.split(".")[0];const seg=location.pathname.split("/").filter(Boolean);const repo=seg.length&&!/\.html?$/i.test(seg[0])?seg[0]:`${owner}.github.io`;return{owner,repo}})();
@@ -269,6 +254,15 @@ const ICON=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
 /* ---- menu ---- */
 function toast(t,b){const el=$("toast");el.innerHTML=`<b>${esc(t)}</b>${esc(b)}`;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),3200)}
 function go(it){ if(it.status==="live"&&it.link){location.href=it.link;return} toast(`${it.name}`,"This tool will be live soon."); }
+function drawNav(){
+  $("navDaily").innerHTML=DAILY.map((it,i)=>`<button class="nav" data-d="${i}">${ICON(it.icon)}${esc(it.name)}${it.status==="live"?'<span class="dot" title="Live"></span>':'<span class="soon-tag">SOON</span>'}</button>`).join("");
+  $("navTools").innerHTML=TOOLS.map((g,gi)=>`<div class="grp"><button class="nav" data-g="${gi}">${ICON(g.icon)}${esc(g.group)}<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="sub">${g.items.map((it,ii)=>`<button class="nav s" data-t="${gi}.${ii}"><span class="nm">${esc(it.name)}</span>${it.status==="live"?'<span class="dot"></span>':'<span class="soon-tag">SOON</span>'}${it.sub?`<small>${esc(it.sub)}</small>`:""}</button>`).join("")}</div></div>`).join("");
+  document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>go(DAILY[b.dataset.d]));
+  document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const [g,i]=b.dataset.t.split(".").map(Number);go(TOOLS[g].items[i])});
+  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>b.parentElement.classList.toggle("open"));
+}
+$("menuBtn").onclick=e=>{e.stopPropagation();$("app").classList.toggle("nav-open")};
+document.addEventListener("click",e=>{if(!$("side").contains(e.target))$("app").classList.remove("nav-open")});
 
 /* ---- clock: internet time, shown in Bangladesh time (Asia/Dhaka) whatever the PC clock says ---- */
 const TZ="Asia/Dhaka"; let OFF=0, NET=false;
@@ -285,8 +279,7 @@ async function syncTime(){
 }
 function tick(){const p=dhaka(now(),{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true});
   $("cDate").textContent=`${p.weekday}, ${p.day} ${p.month} ${p.year}`;
-  $("cTime").textContent=`${p.hour}:${p.minute}:${p.second} ${(p.dayPeriod||"").toUpperCase()} · Dhaka${NET?"":" (PC clock)"}`;
-  const h=+dhaka(now(),{hour:"2-digit",hour12:false}).hour%24; $("hello").textContent=h<12?"Good morning":h<17?"Good afternoon":"Good evening";}
+  $("cTime").textContent=`${p.hour}:${p.minute}:${p.second} ${(p.dayPeriod||"").toUpperCase()} · Dhaka${NET?"":" (PC clock)"}`;}
 tick();setInterval(tick,1000);syncTime();setInterval(syncTime,10*60*1000);
 
 /* ---- downloads ---- */
@@ -333,13 +326,13 @@ function drawChart(){
     g+=`<text x="${cx}" y="${top+ph+16}" text-anchor="middle" font-size="10.5" fill="#7A6F75">${d.getUTCDate()}</text>`;});
   $("chart").innerHTML=g+"</svg>";
   const T=days.reduce((t,o)=>({d:t.d+o.d,a:t.a+o.a}),{d:0,a:0});
-  $("chNote").innerHTML=`${MONF[m]} up to ${dTxt(sDate(REPORT-1))} · month OTT <b>${(T.a/T.d*100).toFixed(1)}%</b> · RFD ${fmt(T.a)} of ${fmt(T.d)} Mtr · hover a bar for buyers`;
+  $("chNote").innerHTML=`${MONF[m]} up to ${dTxt(sDate(REPORT-1))} · month OTT <b>${(T.a/T.d*100).toFixed(1)}%</b> · RFD ${fmt(T.a)} of ${fmt(T.d)} kg · hover a bar for buyers`;
   $("chart").querySelectorAll("rect.b").forEach(r=>{r.onmousemove=e=>showTip(e,+r.dataset.s);r.onmouseleave=()=>$("tip").hidden=true;r.onclick=e=>showTip(e,+r.dataset.s)});
 }
 function showTip(e,s){
   const o=DAYMAP.get(s), t=$("tip");
   const list=[...o.bu.entries()].filter(([,q])=>q.d>0).sort((a,b)=>b[1].d-a[1].d).slice(0,8);
-  t.innerHTML=`<b>${dTxt(sDate(s))} · ${(o.a/o.d*100).toFixed(1)}%</b><div class="row"><span>Plan</span><span>${fmt(o.d)} Mtr</span></div><div class="row"><span>RFD</span><span>${fmt(o.a)} Mtr</span></div><hr style="border:0;border-top:1px solid #4a3f45;margin:6px 0">`+
+  t.innerHTML=`<b>${dTxt(sDate(s))} · ${(o.a/o.d*100).toFixed(1)}%</b><div class="row"><span>Plan</span><span>${fmt(o.d)} kg</span></div><div class="row"><span>RFD</span><span>${fmt(o.a)} kg</span></div><hr style="border:0;border-top:1px solid #4a3f45;margin:6px 0">`+
     list.map(([b,q])=>`<div class="row"><span>${esc(b)}</span><span>${Math.round(q.a/q.d*100)}%</span></div>`).join("");
   t.hidden=false; const w=t.offsetWidth,h=t.offsetHeight; let x=e.clientX+14,y=e.clientY-h-10; if(x+w>innerWidth-8)x=e.clientX-w-14; if(y<8)y=e.clientY+14; t.style.left=x+"px"; t.style.top=y+"px";
 }
@@ -352,123 +345,35 @@ async function getJSON(f,br="data"){const sha=await resolveSha(br);
   if(sha&&CACHE[br]&&CACHE[br].sha===sha)return CACHE[br].data; /* nothing new saved: skip the download */
   SHA[br]=sha;try{const r=await fetch(raw(f,br)+"?ts="+Date.now(),{cache:"no-store"});if(!r.ok)return null;const data=await r.json();if(sha)CACHE[br]={sha,data};return data}catch(e){return null}}
 async function load(){
-  const [j,doc,aop,meet]=await Promise.all([getJSON("dashboard.json"),getJSON("latest.json","doc-master-data"),getJSON("aop-wip.json","aop-data"),getJSON("state.json","meeting-data")]);
-  DATA_J=j; DATA_D=doc; DATA_A=aop; DATA_M=meet;
-  try{renderHome()}catch(e){console.error(e)}
+  const [j,doc]=await Promise.all([getJSON("dashboard.json"),getJSON("latest.json","doc-master-data")]);
+  DATA_J=j; DATA_D=doc;
   /* OTT */
   if(j&&j.rows){
+    $("ottStamp").innerHTML=`Last update <em>${stamp(j.at)}</em> · report ${dTxt(sDate(toSerial(j.report)))}`;
     if(j.ottPath){$("ottDl").disabled=false;$("ottDl").onclick=()=>download(j.ottPath,j.ott||"Fabric_Plan.xlsx",$("ottDl"))}
     REPORT=toSerial(j.report); DAYMAP=buildDays(j);
+    { let req=0,done=0; for(const r of j.rows){req+=r[3]||0;done+=(r[4]||0)+(r[5]||0)}
+      const pc=req?done/req*100:0, M=v=>v>=1e6?(v/1e6).toFixed(2)+" M":fmt(v);
+      $("totReq").hidden=false;
+      $("totReq").innerHTML=`<span>Total req <b>${M(req)} kg</b></span><span>RFD done <b>${fmt(done)} kg</b></span><span>Balance <b>${fmt(Math.max(0,req-done))} kg</b></span><span class="tb2"><i style="width:${Math.min(100,pc).toFixed(1)}%"></i></span><span class="big">${pc.toFixed(1)}%</span><span>of total req RFD done (whole Fabric Plan)</span>`; }
     const ms=new Set();for(const o of DAYMAP.values()){if(o.d>0&&o.s<REPORT){const d=sDate(o.s);ms.add(d.getUTCFullYear()*12+d.getUTCMonth())}}
     MONTHS=[...ms].sort((a,b)=>a-b).map(v=>[Math.floor(v/12),v%12]);
     const rd=sDate(REPORT-1), cur=rd.getUTCFullYear()*12+rd.getUTCMonth(); mIdx=Math.max(0,MONTHS.findIndex(([y,m])=>y*12+m===cur)); if(mIdx<0)mIdx=MONTHS.length-1;
     if(MONTHS.length)drawChart(); else $("chart").innerHTML='<p class="status">No plan dates yet.</p>';
   } else {
+    $("ottStamp").textContent="No update saved to the site yet";
     $("chart").innerHTML='<p class="status">Run OTT Update once to see the chart.</p>';
   }
   /* 280+217: last update, file and daily output come from the DOC master page's saved data */
   if(doc&&doc.updated){
+    $("docStamp").innerHTML=`Last update <em>${stamp(doc.updated)}</em>${doc.reportDate?` · report ${esc(doc.reportDate)}`:""}`;
     $("docDl").disabled=false; $("docDl").title=doc.name||""; $("docDl").onclick=()=>download("DOC -280+217.xlsx",doc.name||"DOC -280+217.xlsx",$("docDl"),"doc-master-data");
     drawOutput(doc);
   } else {
+    $("docStamp").textContent="Not saved to the site yet";
     ["knitB","dyeB","rfdB"].forEach(id=>kpi(id,"",null));
   }
 }
-/* ================= Home: data check, key numbers, dashboards, attention ================= */
-let DATA_A=null, DATA_M=null, DASH_MODE=(()=>{try{return localStorage.getItem("sqhues.dashMode")||"cards"}catch(e){return "cards"}})();
-const HICON={ott:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>',doc:'<rect x="8" y="3" width="13" height="13" rx="2"/><path d="M16 16v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h3"/>',aop:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',meet:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/>'};
-const ageH=t=>t?(now()-new Date(t))/36e5:null;
-function fresh(t){const h=ageH(t); if(h==null)return '<span class="st none">NOT SAVED</span>'; if(h<=30)return '<span class="st">FRESH</span>'; const d=Math.floor(h/24); return `<span class="st old">${d<=1?"1 DAY":d+" DAYS"} OLD</span>`}
-const stampMs=t=>t?stamp(typeof t==="number"?new Date(t).toISOString():t):"—";
-/* line plan (same sums as the Plan to Performance dashboard): rows with a mill group, plan date inside the month */
-function lpCalc(j,to){
-  const pp=j.pp||{}, d0=pp.dates&&pp.dates[0], d1=pp.dates&&pp.dates[pp.dates.length-1]; if(d0==null)return null;
-  const G={0:[0,0],1:[0,0],2:[0,0]}; to=to==null?d1:to;
-  for(const r of j.rows){const s=r[1],g=r[9]; if(g==null||typeof s!=="number"||s<d0||s>to||!G[g])continue; G[g][0]+=r[3]||0; G[g][1]+=(r[4]||0)+(r[5]||0)}
-  const P=G[0][0]+G[1][0]+G[2][0], R=G[0][1]+G[1][1]+G[2][1], pc=a=>a[0]>0?a[1]/a[0]*100:null;
-  return {P,R,pc:P>0?R/P*100:null,bal:R-P,ins:pc(G[0]),out:pc(G[1]),aop:pc(G[2]),G,d0,d1};
-}
-const pct=v=>v==null?"–":v.toFixed(1)+"%", neg=v=>v<0?`(${fmt(-v)})`:fmt(v);
-function aopBal(a){ try{ for(const sh of a.sheets||[]) for(const r of sh.rows||[]){ if(r&&/PFP RFD balance/i.test(String(r[1]||""))) return {kg:+r[4]||0,lp:+r[2]||0} } }catch(e){} return null }
-function card(x,stat,upd,cls){
-  const pinned=(()=>{try{return JSON.parse(localStorage.getItem("sqhues.pins")||"[]").includes(x.id)}catch(e){return false}})();
-  return `<div class="dc ${cls||""}" data-go="${x.id}" title="Open ${esc(x.name)}"><button class="pn${pinned?" on":""}" data-pn="${x.id}" title="${pinned?"Unpin":"Pin to the menu"}">★</button>
-    <div class="t"><span><svg viewBox="0 0 24 24">${window.SQShell?SQShell.icon(x.icon):""}</svg></span>${esc(x.name)}</div>
-    <div class="m">${stat||'<b style="font-size:13px;color:var(--q)">Open →</b>'}</div>${upd?`<div class="up">${upd}</div>`:""}</div>`;
-}
-function renderHome(){
-  const j=DATA_J, doc=DATA_D, a=DATA_A, m=DATA_M;
-  /* data check */
-  const H=[["ott","OTT Update","ott-updater.html?update=1",j&&j.at],["doc","280+217 Update","doc-master.html",doc&&doc.updated],["aop","AOP WIP Status","aop-wip.html",a&&a.at],["meet","Weekly planning hub","planning-meeting.html",m&&m.t]];
-  $("health").innerHTML=H.map(([k,n,h,t])=>`<a class="hc" href="${h}"><span class="ic"><svg viewBox="0 0 24 24">${HICON[k]}</svg></span><span class="tx"><b>${n}</b><small>${t?"Saved "+stampMs(t):"Nothing saved yet"}</small></span>${fresh(t)}</a>`).join("");
-  if(j&&j.at){$("ottDl").disabled=!j.ottPath;$("ottDl").onclick=()=>download(j.ottPath,j.ott||"Fabric_Plan.xlsx",$("ottDl"))}
-  if(doc&&doc.updated){$("docDl").disabled=false;$("docDl").title=doc.name||"";$("docDl").onclick=()=>download("DOC -280+217.xlsx",doc.name||"DOC -280+217.xlsx",$("docDl"),"doc-master-data")}
-  /* key numbers */
-  const K=[], ATT=[];
-  if(j&&j.rows){
-    const rep=toSerial(j.report), full=lpCalc(j), upto=lpCalc(j,rep-1);
-    const mon=full?MON[sDate(full.d0).getUTCMonth()]:"";
-    if(full){
-      K.push({c:"var(--q)",go:"pp",l:`Line plan RFD · ${mon} full month`,v:pct(full.pc),s:`Inhouse ${pct(full.ins)} · Outside ${pct(full.out)} · AOP ${pct(full.aop)}`});
-      K.push({c:"var(--red)",go:"pp",l:`RFD balance · ${mon} full month`,v:`${neg(full.bal)} <em>Mtr</em>`,neg:full.bal<0,s:`${neg(full.bal/3)} kg · plan ${fmt(full.P)} Mtr`});
-      K.push({c:"var(--blue)",go:"pp",l:`Up to yesterday · ${dTxt(sDate(rep-1))}`,v:pct(upto.pc),s:`Balance ${neg(upto.bal)} Mtr · ${neg(upto.bal/3)} kg`});
-      /* attention: days in the last week below 70% for any mill group */
-      const NAMES={0:"Inhouse",1:"Outside",2:"AOP"}, day={};
-      for(const r of j.rows){const s=r[1],g=r[9]; if(g==null||typeof s!=="number"||s<rep-7||s>rep-1)continue; const k=s+"|"+g; const o=day[k]||(day[k]={s,g,p:0,r:0}); o.p+=r[3]||0; o.r+=(r[4]||0)+(r[5]||0)}
-      Object.values(day).filter(o=>o.p>=500&&o.r/o.p<.7).sort((x,y)=>y.s-x.s||x.r/x.p-y.r/y.p).slice(0,4)
-        .forEach(o=>ATT.push({c:"",n:"!",go:"pp",b:`${NAMES[o.g]} RFD ${dTxt(sDate(o.s))} at ${(o.r/o.p*100).toFixed(1)}%`,sm:`Plan ${fmt(o.p)} · RFD ${fmt(o.r)} · balance (${fmt(o.p-o.r)}) Mtr`}));
-    }
-    let req=0,done=0; for(const r of j.rows){req+=r[3]||0;done+=(r[4]||0)+(r[5]||0)}
-    K.push({c:"var(--tan)",go:"ott",l:"Whole Fabric Plan · RFD done",v:pct(req?done/req*100:null),s:`${fmt(done)} of ${req>=1e6?(req/1e6).toFixed(2)+" M":fmt(req)} Mtr`});
-  }
-  const ab=a&&aopBal(a);
-  if(ab) K.push({c:"var(--gray)",go:"aop",l:"AOP · PFP RFD balance",v:`${fmt(ab.kg)} <em>kg</em>`,s:`Line plan part ${fmt(ab.lp)} kg · ${a.file||""}`});
-  $("kpis").innerHTML=K.length?K.map(k=>`<a class="kc" style="--c:${k.c}" data-go="${k.go}" href="#"><span class="go">↗</span><small>${esc(k.l)}</small><div class="v${k.neg?" neg":""}">${k.v}</div><div class="s">${esc(k.s)}</div></a>`).join(""):'<p class="status">No saved data yet.</p>';
-  /* stale data */
-  for(const [k,n,h,t] of H){const hh=ageH(t); if(k!=="meet"&&hh!=null&&hh>30)ATT.push({c:"w",n:"⏱",href:h,b:`${n} not run for ${Math.floor(hh/24)} day${Math.floor(hh/24)>1?"s":""}`,sm:`Last saved ${stampMs(t)}`})}
-  if(ab&&ab.kg>0) ATT.push({c:"i",n:"i",go:"aop",b:`AOP PFP RFD balance ${fmt(ab.kg)} kg`,sm:"See AOP WIP Status for stage-wise detail"});
-  if(j&&j.ys&&j.ys.rows&&j.ys.rows.length) ATT.push({c:"i",n:"i",go:"ys",b:`Yarn shortage list: ${j.ys.rows.length} lines`,sm:esc(String(j.ys.title||"").slice(0,70))});
-  $("att").innerHTML=ATT.length?ATT.map(x=>`<a class="at ${x.c}" ${x.href?`href="${x.href}"`:`data-go="${x.go}" href="#"`}><span class="n">${x.n}</span><span><b>${esc(x.b)}</b><small>${x.sm}</small></span></a>`).join(""):'<div class="at ok"><span class="n">✓</span><span><b>All clear</b><small>No red flags in the last 7 days.</small></span></div>';
-  drawDash();
-}
-function statFor(id){
-  const j=DATA_J||{}, doc=DATA_D||{}, a=DATA_A; const b=(v,l,n)=>`<b${n?' class="neg"':""}>${v}</b><small>${l}</small>`;
-  switch(id){
-    case "pp":{const f=j.rows&&lpCalc(j);return f?b(pct(f.pc),"this month, cumulative"):""}
-    case "t33":return j.t33?b(esc(j.t33.ottName?"Ready":"Ready"),"M&S T33 line plan"):"";
-    case "pfp":return j.pfp&&j.pfp.rows?b(fmt(j.pfp.rows.length),"PFP lines"):"";
-    case "mq":return j.mq&&j.mq.mills?b(fmt(j.mq.mills.length),"mills in the queue"):"";
-    case "hg":return j.hg&&j.hg.d?b(fmt(j.hg.d.length),"hanger lines"):"";
-    case "ys":return j.ys&&j.ys.rows?b(fmt(j.ys.rows.length),"yarn lines",true):"";
-    case "cap":return j.cap&&j.cap.caps?b(fmt(j.cap.caps.reduce((t,c)=>t+(c[1]||0),0)),"dyeing machines"):"";
-    case "lps":return j.lps&&j.lps.cards&&j.lps.cards.days!=null?b(fmt(j.lps.cards.days),"days left in the plan"):"";
-    case "dyeq":return doc.dyeq?b("Snapshot",esc(doc.dyeq.snap||"")):"";
-    case "aopd":{const x=a&&aopBal(a);return x?b(fmt(x.kg)+" kg","PFP RFD balance"):""}
-    case "loadd":return b("On your PC","load the day's file");
-    default:return "";
-  }
-}
-function updFor(id){
-  const j=DATA_J||{}, doc=DATA_D||{}, a=DATA_A;
-  const map={pp:j.at,t33:j.t33At||j.at,pfp:(j.pfp&&j.pfp.at)||j.pfpAt||j.at,lps:j.lps&&j.lps.at,mq:j.mq&&j.mq.at,hg:(j.hg&&j.hg.at)||j.hgAt,ys:j.ys&&j.ys.at,cap:j.cap&&j.cap.at,dyeq:doc.updated,aopd:a&&a.at};
-  return map[id]?"Updated "+stampMs(map[id]):"";
-}
-function drawDash(){
-  const S=window.SQShell; if(!S){$("dashGrid").innerHTML='<p class="status">Menu not loaded.</p>';return}
-  let n=0, h="";
-  for(const sec of S.MENU) for(const it of sec.items) if(it.children&&sec.sec==="DASHBOARDS"){
-    const live=it.children.filter(c=>c.status==="live"); n+=live.length;
-    h+=`<div class="grp2">${esc(it.name.toUpperCase())}</div><div class="cards">${live.map(c=>card(c,statFor(c.id),updFor(c.id),it.id==="g-prod"?"c2":"")).join("")}</div>`;
-  }
-  $("dashGrid").innerHTML=h; $("dashGrid").className=DASH_MODE==="list"?"list":""; $("dashCount").textContent=`· ${n} live`;
-  $("dashMode").querySelectorAll("span").forEach(x=>x.classList.toggle("on",x.dataset.m===DASH_MODE));
-}
-document.addEventListener("click",e=>{
-  const pn=e.target.closest("[data-pn]");
-  if(pn){e.stopPropagation();e.preventDefault();let p=[];try{p=JSON.parse(localStorage.getItem("sqhues.pins")||"[]")}catch(_){} const id=pn.dataset.pn; p=p.includes(id)?p.filter(x=>x!==id):[...p,id]; try{localStorage.setItem("sqhues.pins",JSON.stringify(p))}catch(_){} location.reload();return}
-  const g=e.target.closest("[data-go]"); if(g){e.preventDefault(); const x=window.SQShell&&window.SQShell.byId(g.dataset.go); if(x&&x.href)location.href=x.href; return}
-  const mm=e.target.closest("#dashMode [data-m]"); if(mm){DASH_MODE=mm.dataset.m;try{localStorage.setItem("sqhues.dashMode",DASH_MODE)}catch(_){} drawDash()}
-});
 /* ---- daily output from 280+217 (same figures as the DOC master page) ---- */
 function parseRep(t){const m=/^(\d{1,2})-([A-Za-z]{3})-(\d{2,4})$/.exec(t||"");if(!m)return null;const y=+m[3]<100?2000+ +m[3]:+m[3];return new Date(Date.UTC(y,MON.indexOf(m[2]),+m[1]))}
 const iso=d=>d.toISOString().slice(0,10);
@@ -500,17 +405,17 @@ function buildContext(q){
   L.push(`Today (Dhaka): ${$("cDate").textContent}`);
   if(j&&j.rows){
     const rep=toSerial(j.report);
-    L.push(`\n## OTT (Fabric Plan) — all OTT quantities are in metres (Mtr); kg ≈ Mtr ÷ 3 · last update ${stamp(j.at)} · report date ${dTxt(sDate(rep))} · file ${j.ott||""}`);
+    L.push(`\n## OTT (Fabric Plan) · last update ${stamp(j.at)} · report date ${dTxt(sDate(rep))} · file ${j.ott||""}`);
     let req=0,done=0; for(const r of j.rows){req+=r[3]||0;done+=(r[4]||0)+(r[5]||0)}
-    L.push(`Whole plan: total req ${k(req)} Mtr, RFD done ${k(done)} Mtr, balance ${k(req-done)} Mtr, ${(done/req*100).toFixed(1)}% done`);
-    L.push(`Buyer | total req Mtr | RFD before last update Mtr | RFD now Mtr | % done`);
+    L.push(`Whole plan: total req ${k(req)} kg, RFD done ${k(done)} kg, balance ${k(req-done)} kg, ${(done/req*100).toFixed(1)}% done`);
+    L.push(`Buyer | total req kg | RFD before last update kg | RFD now kg | % done`);
     for(const b of (j.summary||[])) L.push(`${b.buyer} | ${k(b.req)} | ${k(b.before)} | ${k(b.after)} | ${b.req?(b.after/b.req*100).toFixed(1):0}%`);
     const dm=buildDays(j), days=[...dm.values()].filter(o=>o.d>0).sort((a,b)=>a.s-b.s);
-    L.push(`\nPlan date | plan Mtr | RFD Mtr | OTT % | per buyer (plan/RFD)  [dates before ${dTxt(sDate(rep))} are past; from it on are upcoming plan]`);
+    L.push(`\nPlan date | plan kg | RFD kg | OTT % | per buyer (plan/RFD)  [dates before ${dTxt(sDate(rep))} are past; from it on are upcoming plan]`);
     for(const o of days){ const bu=[...o.bu.entries()].filter(([,q])=>q.d>0).map(([b,q])=>`${b} ${k(q.d)}/${k(q.a)}`).join("; ");
       L.push(`${dTxt(sDate(o.s))} | ${k(o.d)} | ${k(o.a)} | ${(o.a/o.d*100).toFixed(0)}% | ${bu}`); }
     let tbc={}; for(const r of j.rows){ if(r[2]){const b=j.buyers[r[0]]; tbc[b]=(tbc[b]||0)+(r[3]||0)-(r[4]||0)-(r[5]||0)} }
-    const t=Object.entries(tbc).filter(([,v])=>v>0.5); if(t.length) L.push(`\nPlan TBC balance (no plan date yet): `+t.map(([b,v])=>`${b} ${k(v)} Mtr`).join("; "));
+    const t=Object.entries(tbc).filter(([,v])=>v>0.5); if(t.length) L.push(`\nPlan TBC balance (no plan date yet): `+t.map(([b,v])=>`${b} ${k(v)} kg`).join("; "));
   } else L.push("\nOTT data: not available.");
   if(d&&d.summary){
     L.push(`\n## 280+217 DOC master (daily production) · last update ${stamp(d.updated)} · report date ${d.reportDate} (the report date itself may be a part day)`);
@@ -623,7 +528,7 @@ let TOTT=null, TOTT_AT=null;
 function ottTable(){
   const j=DATA_J; if(!j||!j.rows)return null; if(TOTT&&TOTT_AT===j.at)return TOTT;
   const rep=toSerial(j.report), r3=v=>Math.round((v||0)*1000)/1000;
-  const cols=["Buyer","PO","Colour","Article","Plan date","Plan TBC","Plan Mtr","RFD Mtr","Balance Mtr","Line status"];
+  const cols=["Buyer","PO","Colour","Article","Plan date","Plan TBC","Plan kg","RFD kg","Balance kg","Line status"];
   const rows=j.rows.map(r=>{const plan=r[3]||0, rfd=(r[4]||0)+(r[5]||0), bal=Math.max(0,plan-rfd), dt=typeof r[1]==="number"?sDate(r[1]).toISOString().slice(0,10):null;
     const st=bal<=0.5?"RFD done":r[2]?"TBC":(typeof r[1]==="number"&&r[1]<rep?"Behind":"Upcoming");
     return [j.buyers[r[0]],r[6]||null,r[7]||null,(j.articles&&j.articles[r[8]])||null,dt,r[2]?"TBC":null,r3(plan),r3(rfd),r3(bal),st]});
@@ -747,14 +652,13 @@ Rules: up to 3 searches; exact column names; dates YYYY-MM-DD; use "contains" fo
   clearInterval(slow); clearTimeout(kill);
   $("aiSend").disabled=false; $("aiBody").scrollTop=1e9;
 }
-$("aiFab").onclick=aiOpen; $("aiTop").onclick=aiOpen; if(location.hash==="#ai")setTimeout(aiOpen,300); $("aiClose").onclick=aiClose; $("aiClear").onclick=aiReset;
+$("aiFab").onclick=aiOpen; $("aiNav").onclick=aiOpen; $("aiClose").onclick=aiClose; $("aiClear").onclick=aiReset;
 $("aiForm").onsubmit=e=>{e.preventDefault();ask($("aiIn").value)};
 $("aiIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask($("aiIn").value)}});
 $("aiIn").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(120,e.target.scrollHeight)+"px"});
 
-load(); setInterval(()=>{if(!document.hidden)load()},10*60*1000);
+drawNav(); load(); setInterval(()=>{if(!document.hidden)load()},10*60*1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 </script>
-<script src="shell.js"></script>
 </body>
 </html>
