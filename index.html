@@ -153,6 +153,24 @@ a{color:inherit;text-decoration:none}
   .clock h1{font-size:22px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(224px,1fr));gap:12px}
+.mc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 15px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.mc.c1{border-top:3px solid var(--q)}.mc.c2{border-top:3px solid var(--blue)}.mc.c3{border-top:3px solid var(--q40)}.mc.c4{border-top:3px solid var(--green)}.mc.c5{border-top:3px solid var(--red)}.mc.c6{border-top:3px solid var(--tan)}
+.mc .t{font:700 11px var(--f);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.mc .big{font:800 26px/1 var(--f);color:var(--q);font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:5px}
+.mc .big.neg{color:var(--red)}
+.mc .bl{font:600 10.5px var(--f);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:-3px}
+.mc .subs{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:3px}
+.mc .subs .s{display:flex;flex-direction:column;gap:1px;min-width:0}
+.mc .subs .s small{font:600 10px var(--f);color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.mc .subs .s b{font:700 15px var(--f);color:var(--fg);font-variant-numeric:tabular-nums}
+.mc .note{font:500 11px var(--f);color:var(--muted);margin-top:auto;padding-top:2px}
+.mc .unit{font:600 13px var(--f);color:var(--muted)}
+.mc input.hk{font:inherit;color:inherit;border:0;border-bottom:1.5px dashed var(--q40);background:transparent;padding:1px 0;font-variant-numeric:tabular-nums;max-width:100%}
+.mc input.hk:focus{outline:0;border-bottom-color:var(--q)}
+.mc .big input.hk{font:800 26px/1 var(--f);color:var(--q);width:130px}
+.mc .subs .s input.hk{font:700 15px var(--f);color:var(--fg);width:88px}
 </style>
 </head>
 <body>
@@ -190,23 +208,9 @@ a{color:inherit;text-decoration:none}
     <div class="clock"><h1 id="cDate">&nbsp;</h1><span id="cTime"></span></div>
 
     <section class="panel">
-      <div class="ph"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
-        <div><b id="outTitle">Daily output</b><small>From the 280+217 Update · MTD and the last 14 days on each card</small></div></div>
-      <div class="kp">
-        <div class="k k1"><div class="h"><span><svg viewBox="0 0 24 24"><path d="M4 18c4-8 12-8 16 0"/><path d="M4 12c4-8 12-8 16 0"/></svg></span>Knit output<i id="knitD"></i></div><div id="knitB"><p class="wait">Loading…</p></div></div>
-        <div class="k k2"><div class="h"><span><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg></span>Dye output<i id="dyeD"></i></div><div id="dyeB"><p class="wait">Loading…</p></div></div>
-        <div class="k k3"><div class="h"><span><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></span>RFD output<i id="rfdD"></i></div><div id="rfdB"><p class="wait">Loading…</p></div></div>
-      </div>
-    </section>
-
-    <section class="panel">
       <div class="ph"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-        <div><b>Date-wise OTT %</b><small id="chNote">RFD qty ÷ plan qty for each plan date · hover a bar for details</small></div>
-        <div class="r"><button class="mbtn" id="mPrev" aria-label="Previous month">‹</button><span class="mlab" id="mLab"></span><button class="mbtn" id="mNext" aria-label="Next month">›</button></div>
-      </div>
-      <div class="tot" id="totReq" hidden></div>
-      <div class="legend"><span><i style="background:var(--q)"></i>95% and above</span><span><i style="background:var(--q40)"></i>70–94%</span><span><i style="background:var(--red)"></i>below 70%</span><span><i style="background:none;border-top:2px dashed var(--blue);border-radius:0;height:0;vertical-align:3px"></i>Target 95%</span></div>
-      <div class="chart" id="chart"><p class="status">Loading…</p></div>
+        <div><b>At a glance</b><small>Live where the site has it; tap a dashed number to set the rest — saved on this device</small></div></div>
+      <div class="kgrid" id="kgrid"></div>
     </section>
   </main>
 </div>
@@ -369,14 +373,63 @@ function showTip(e,s){
     list.map(([b,q])=>`<div class="row"><span>${esc(b)}</span><span>${Math.round(q.a/q.d*100)}%</span></div>`).join("");
   t.hidden=false; const w=t.offsetWidth,h=t.offsetHeight; let x=e.clientX+14,y=e.clientY-h-10; if(x+w>innerWidth-8)x=e.clientX-w-14; if(y<8)y=e.clientY+14; t.style.left=x+"px"; t.style.top=y+"px";
 }
-$("mPrev").onclick=()=>{if(mIdx>0){mIdx--;drawChart()}};
-$("mNext").onclick=()=>{if(mIdx<MONTHS.length-1){mIdx++;drawChart()}};
 
 /* ---- load ---- */
 const CACHE={};
 async function getJSON(f,br="data"){const sha=await resolveSha(br);
   if(sha&&CACHE[br]&&CACHE[br].sha===sha)return CACHE[br].data; /* nothing new saved: skip the download */
   SHA[br]=sha;try{const r=await fetch(raw(f,br)+"?ts="+Date.now(),{cache:"no-store"});if(!r.ok)return null;const data=await r.json();if(sha)CACHE[br]={sha,data};return data}catch(e){return null}}
+/* ===== At a glance (home KPI) ===== */
+const HKKEY='sqhues.home.kpi.v1';
+let HK=(()=>{try{return JSON.parse(localStorage.getItem(HKKEY)||'{}')||{}}catch(e){return {}}})();
+const AUTO={lpReq:0,lpDone:0,lpPc:0,lpCum:0,lpOk:false};
+function hkSave(){try{localStorage.setItem(HKKEY,JSON.stringify(HK))}catch(e){}}
+function salesLS(){try{const j=JSON.parse(localStorage.getItem('sqhues.sales.v1')||'null');if(j&&j.d)return j.d;}catch(e){}return null;}
+function nf(n){return (n==null||n===''||!isFinite(+n))?'–':(+n).toLocaleString('en-US');}
+function Mkg(n){n=+n||0;return n>=1e6?(n/1e6).toFixed(2)+' M':nf(n);}
+function hkIn(k){const v=(HK[k]!=null&&HK[k]!=='')?(+HK[k]).toLocaleString('en-US'):'';return `<input class="hk" data-hk="${k}" inputmode="numeric" value="${v}" placeholder="–">`;}
+const KCARDS=[
+  {cls:'c1',t:'Sales (sign-off)',kind:'sales'},
+  {cls:'c2',t:'Line plan OTT',kind:'lp'},
+  {cls:'c3',t:'Dye queue',kind:'man',big:{k:'dyeTot',l:'Total',u:'kg'},subs:[['Inhouse','dyeIn'],['Outside','dyeOut']]},
+  {cls:'c4',t:'Knit queue',kind:'man',big:{k:'knitTot',l:'Total',u:'kg'},subs:[['Inhouse','knitIn'],['Outside','knitOut']]},
+  {cls:'c5',t:'Line plan yarn',kind:'man',big:{k:'yarnReq',l:'Total yarn req',u:'kg'},subs:[['Shortage','yarnShort']]},
+  {cls:'c6',t:'Hangers',kind:'man',big:{k:'hangTot',l:'Total hangers'},subs:[['Line plan pending','hangPend']]}
+];
+function autoCard(c,big,bneg,bl,subs,note){
+  return `<div class="mc ${c.cls}"><div class="t">${c.t}</div>`+
+    `<div class="big ${bneg?'neg':''}">${big}</div>`+
+    `<div class="bl">${bl}</div>`+
+    `<div class="subs">${subs.map(([l,v])=>`<div class="s"><small>${l}</small><b>${v}</b></div>`).join('')}</div>`+
+    (note?`<div class="note">${note}</div>`:'')+`</div>`;
+}
+function manCard(c){
+  const subs=c.subs.map(([l,k])=>`<div class="s"><small>${l}</small>${hkIn(k)}</div>`).join('');
+  return `<div class="mc ${c.cls}"><div class="t">${c.t}</div>`+
+    `<div class="big">${hkIn(c.big.k)}${c.big.u?`<span class="unit">${c.big.u}</span>`:''}</div>`+
+    (c.big.l?`<div class="bl">${c.big.l}</div>`:'')+
+    `<div class="subs">${subs}</div></div>`;
+}
+function renderKpi(){
+  const g=$('kgrid'); if(!g)return; const s=salesLS();
+  g.innerHTML=KCARDS.map(c=>{
+    if(c.kind==='sales'){
+      const bud=s?+s.budget:null, ach=s?+s.actual:null, pc=(bud)?ach/bud*100:null;
+      return autoCard(c, pc!=null?pc.toFixed(1)+'%':'–', false, 'achieved of budget',
+        [['Budget',bud!=null?Mkg(bud):'–'],['Achieved',ach!=null?Mkg(ach):'–']],
+        s?'':'Open the Sales Sign-off dashboard once');
+    }
+    if(c.kind==='lp'){ const a=AUTO;
+      return autoCard(c, a.lpOk?a.lpCum.toFixed(1)+'%':'–', false, 'cumulative hit (due plan dates)',
+        [['Req qty',a.lpOk?Mkg(a.lpReq)+' kg':'–'],['RFD done',a.lpOk?nf(a.lpDone)+' kg':'–'],['RFD %',a.lpOk?a.lpPc.toFixed(1)+'%':'–']],
+        a.lpOk?'':'From the OTT update');
+    }
+    return manCard(c);
+  }).join('');
+}
+document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('hk')){const k=t.dataset.hk;const n=t.value.replace(/[^0-9.\\-]/g,'');HK[k]=(n===''||n==='-')?'':(+n);hkSave();}});
+document.addEventListener('focusout',e=>{const t=e.target;if(t.classList&&t.classList.contains('hk')){const k=t.dataset.hk;t.value=(HK[k]!=null&&HK[k]!=='')?(+HK[k]).toLocaleString('en-US'):'';}});
+
 async function load(){
   const [j,doc]=await Promise.all([getJSON("dashboard.json"),getJSON("latest.json","doc-master-data")]);
   DATA_J=j; DATA_D=doc;
@@ -386,16 +439,13 @@ async function load(){
     if(j.ottPath){$("ottDl").disabled=false;$("ottDl").onclick=()=>download(j.ottPath,j.ott||"Fabric_Plan.xlsx",$("ottDl"))}
     REPORT=toSerial(j.report); DAYMAP=buildDays(j);
     { let req=0,done=0; for(const r of j.rows){req+=r[3]||0;done+=(r[4]||0)+(r[5]||0)}
-      const pc=req?done/req*100:0, M=v=>v>=1e6?(v/1e6).toFixed(2)+" M":fmt(v);
-      $("totReq").hidden=false;
-      $("totReq").innerHTML=`<span>Total req <b>${M(req)} kg</b></span><span>RFD done <b>${fmt(done)} kg</b></span><span>Balance <b>${fmt(Math.max(0,req-done))} kg</b></span><span class="tb2"><i style="width:${Math.min(100,pc).toFixed(1)}%"></i></span><span class="big">${pc.toFixed(1)}%</span><span>of total req RFD done (whole Fabric Plan)</span>`; }
+      let cd=0,ca=0; for(const o of DAYMAP.values()){if(o.s<REPORT){cd+=o.d;ca+=o.a;}}
+      AUTO.lpReq=req; AUTO.lpDone=done; AUTO.lpPc=req?done/req*100:0; AUTO.lpCum=cd?ca/cd*100:0; AUTO.lpOk=true; }
     const ms=new Set();for(const o of DAYMAP.values()){if(o.d>0&&o.s<REPORT){const d=sDate(o.s);ms.add(d.getUTCFullYear()*12+d.getUTCMonth())}}
     MONTHS=[...ms].sort((a,b)=>a-b).map(v=>[Math.floor(v/12),v%12]);
     const rd=sDate(REPORT-1), cur=rd.getUTCFullYear()*12+rd.getUTCMonth(); mIdx=Math.max(0,MONTHS.findIndex(([y,m])=>y*12+m===cur)); if(mIdx<0)mIdx=MONTHS.length-1;
-    if(MONTHS.length)drawChart(); else $("chart").innerHTML='<p class="status">No plan dates yet.</p>';
   } else {
     $("ottStamp").textContent="No update saved to the site yet";
-    $("chart").innerHTML='<p class="status">Run OTT Update once to see the chart.</p>';
   }
   /* Line Plan · FOC · AOP · Hanger: same saved update as the OTT run */
   if(j&&j.bwPath){
@@ -406,11 +456,10 @@ async function load(){
   if(doc&&doc.updated){
     $("docStamp").innerHTML=`Last update <em>${stamp(doc.updated)}</em>${doc.reportDate?` · report ${esc(doc.reportDate)}`:""}`;
     $("docDl").disabled=false; $("docDl").title=doc.name||""; $("docDl").onclick=()=>download("DOC -280+217.xlsx",doc.name||"DOC -280+217.xlsx",$("docDl"),"doc-master-data");
-    drawOutput(doc);
   } else {
     $("docStamp").textContent="Not saved to the site yet";
-    ["knitB","dyeB","rfdB"].forEach(id=>kpi(id,"",null));
   }
+  renderKpi();
 }
 /* ---- daily output from 280+217 (same figures as the DOC master page) ---- */
 function parseRep(t){const m=/^(\d{1,2})-([A-Za-z]{3})-(\d{2,4})$/.exec(t||"");if(!m)return null;const y=+m[3]<100?2000+ +m[3]:+m[3];return new Date(Date.UTC(y,MON.indexOf(m[2]),+m[1]))}
@@ -695,7 +744,7 @@ $("aiForm").onsubmit=e=>{e.preventDefault();ask($("aiIn").value)};
 $("aiIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask($("aiIn").value)}});
 $("aiIn").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(120,e.target.scrollHeight)+"px"});
 
-drawNav(); load(); setInterval(()=>{if(!document.hidden)load()},10*60*1000);
+drawNav(); renderKpi(); load(); setInterval(()=>{if(!document.hidden)load()},10*60*1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 </script>
 </body>
