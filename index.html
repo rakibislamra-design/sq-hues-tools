@@ -221,7 +221,7 @@ const AI_URL = "https://sq-hues-ai.rakib-islamra.workers.dev";   /* paste your W
 const BASE = "https://rakibislamra-design.github.io/sq-hues-tools/";
 const MENU = [
   { sec:"REPORT", items:[
-    { group:"Line Plan", link:"ott-updater.html", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>', items:[
+    { group:"Line Plan", link:"ott-updater.html?view=pp", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>', items:[
       { name:"Insight", link:"ott-updater.html?view=lps", status:"live" },
       { name:"Mill Queue", link:"ott-updater.html?view=mq", status:"live" },
       { name:"Yarn Shortage", link:"ott-updater.html?view=ys", status:"live" },
@@ -234,12 +234,12 @@ const MENU = [
       { name:"PFP Plan to Performance", link:"ott-updater.html?view=pfp", status:"live" },
       { name:"AOP WIP Status", link:"aop-wip.html", status:"live" }
     ]},
-    { name:"Dye Q / Knit Q", link:"doc-master.html", status:"live", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>' },
+    { name:"Dye Q / Knit Q", link:"doc-master.html#dqv", status:"live", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>' },
     { name:"Single Raw Yarn Shortage", link:"", status:"soon", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>' }
   ]},
   { sec:"DAILY UPDATE", items:[
     { name:"280+217 Update", link:"doc-master.html", status:"live", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>' },
-    { name:"OTT Updater", link:"ott-updater.html", status:"live", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>' },
+    { name:"OTT Updater", link:"ott-updater.html?view=pp", status:"live", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>' },
     { name:"Daily Loading Plan", link:"loading-plan.html", status:"live", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>' }
   ]},
   { sec:"WEEKLY PLAN", items:[
@@ -267,7 +267,7 @@ const ICON=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
 
 /* ---- menu ---- */
 function toast(t,b){const el=$("toast");el.innerHTML=`<b>${esc(t)}</b>${esc(b)}`;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),3200)}
-function go(it){ if(it.status==="live"&&it.link){location.href=/^https?:/.test(it.link)?it.link:BASE+it.link;return} toast(`${it.name}`,"This tool will be live soon."); }
+function go(it){ if(it.status==="live"&&it.link){const v=/ott-updater\.html\?view=([a-z0-9]+)/.exec(it.link); if(v){try{localStorage.setItem("sqhues.view",v[1])}catch(e){}} location.href=/^https?:/.test(it.link)?it.link:BASE+it.link;return} toast(`${it.name}`,"This tool will be live soon."); }
 const NAVOPEN=(()=>{try{return JSON.parse(localStorage.getItem("sqhues.navOpen")||"[]")}catch(e){return []}})();
 function drawNav(){
   const dot=it=>it.status==="live"?'<span class="dot" title="Live"></span>':'<span class="soon-tag">SOON</span>';
