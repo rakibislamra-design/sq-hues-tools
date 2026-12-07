@@ -36,6 +36,15 @@ a{color:inherit;text-decoration:none}
 .grp.open .chev{transform:rotate(90deg)}
 .nav.s{font-size:12.8px;padding:7px 8px;flex-wrap:wrap;gap:4px 8px;align-items:flex-start}
 .nav.s .nm{flex:1;min-width:0}
+.nav.gh{padding:0;gap:0}
+.nav.gh .go{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:8px 10px;cursor:pointer;border-radius:8px 0 0 8px}
+.nav.gh .tg{display:grid;place-items:center;width:38px;align-self:stretch;cursor:pointer;border-left:1px solid var(--line);border-radius:0 8px 8px 0}
+.nav.gh .tg:hover{background:var(--q10)}.nav.gh .tg .chev{margin:0}
+.rbox{background:#fff;border:1px solid var(--line);border-radius:11px;margin:0 0 7px;box-shadow:0 1px 2px rgba(102,67,86,.04)}
+.rbox>.nav,.rbox>.grp>.nav{font-weight:600;color:var(--q)}
+.rbox>.nav:hover,.rbox>.grp>.nav:hover{background:var(--q5);border-color:transparent}
+.rbox .grp .sub{margin:0 8px 6px 18px}
+.nav .nm{flex:1;min-width:0;text-align:left}.nav .nm small{display:block;font-size:10.5px;color:var(--muted);font-weight:400}
 .nav.s small{flex-basis:100%;font-size:10.5px;color:var(--muted)}
 .soon-tag{margin-left:auto;font:700 9px var(--f);letter-spacing:.04em;color:var(--q60);background:var(--q5);border-radius:5px;padding:2px 6px}
 .side .foot{margin-top:auto;font-size:10.5px;color:var(--muted);padding:12px 8px 0}
@@ -145,18 +154,10 @@ a{color:inherit;text-decoration:none}
 <body>
 <div class="app" id="app">
   <aside class="side" id="side">
-    <div class="logo"><div class="m">Q</div><div><b>SQ Hues Tools</b><span>Quality Seeks Quality</span></div></div>
+    <a class="logo" href="index.html" title="Home" style="text-decoration:none;color:inherit"><div class="m">Q</div><div><b>SQ Hues Tools</b><span>Quality Seeks Quality</span></div></a>
 
-    <a class="nav on" href="index.html"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Home</a>
 
-    <div class="sec">DAILY UPDATE</div>
-    <div id="navDaily"></div>
-
-    <div class="sec">TOOLS</div>
-    <div id="navTools"></div>
-
-    <div class="sec">AI HELP</div>
-    <button class="nav" id="aiNav"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>Ask AI</button>
+    <div id="navMenu"></div>
 
     <div class="foot">Times in Bangladesh time (Dhaka), taken from the internet</div>
   </aside>
@@ -216,20 +217,33 @@ a{color:inherit;text-decoration:none}
 const AI_URL = "https://sq-hues-ai.rakib-islamra.workers.dev";   /* paste your Worker link here, e.g. "https://sq-hues-ai.yourname.workers.dev" */
 /* ============ EDIT HERE: menu ============
    status "live" = opens the page; "soon" = shows "will be live soon". */
-const DAILY = [
-  { name:"OTT Update",     link:"ott-updater.html", status:"live", icon:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>' },
-  { name:"280+217 Update", link:"doc-master.html",  status:"live", icon:'<rect x="8" y="3" width="13" height="13" rx="2"/><path d="M16 16v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h3"/>' },
-  { name:"Daily loading plan", link:"loading-plan.html", status:"live", icon:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h4M7 17h7"/>' },
-  { name:"AOP WIP Status", link:"aop-wip.html", status:"live", icon:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' }
-];
-const TOOLS = [
-  { group:"Monthly Line Plan", icon:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', items:[
-    { name:"Batch wise file", sub:"Batch Allocation", link:"", status:"soon" },
-    { name:"OTT Split / GSM identification", link:"", status:"soon" },
-    { name:"PO & Color identification", link:"", status:"soon" }
+/* every menu link opens inside the live site */
+const BASE = "https://rakibislamra-design.github.io/sq-hues-tools/";
+const MENU = [
+  { sec:"REPORT", items:[
+    { group:"Line Plan", link:"ott-updater.html", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>', items:[
+      { name:"Insight", link:"ott-updater.html?view=lps", status:"live" },
+      { name:"Mill Queue", link:"ott-updater.html?view=mq", status:"live" },
+      { name:"Yarn Shortage", link:"ott-updater.html?view=ys", status:"live" },
+      { name:"Hanger", link:"ott-updater.html?view=hg", status:"live" },
+      { name:"Capacity", link:"ott-updater.html?view=cap", status:"live" },
+      { name:"Plan vs Performance", link:"ott-updater.html?view=pp", status:"live" }
+    ]},
+    { name:"T33", link:"ott-updater.html?view=t33", status:"live", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>' },
+    { group:"AOP / PFP", link:"aop-wip.html", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>', items:[
+      { name:"PFP Plan to Performance", link:"ott-updater.html?view=pfp", status:"live" },
+      { name:"AOP WIP Status", link:"aop-wip.html", status:"live" }
+    ]},
+    { name:"Dye Q / Knit Q", link:"doc-master.html", status:"live", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>' },
+    { name:"Single Raw Yarn Shortage", link:"", status:"soon", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>' }
   ]},
-  { group:"Weekly Planning Meeting", icon:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 12l3-3 2 2 4-4"/>', items:[
-    { name:"Planning meeting hub", link:"planning-meeting.html", status:"live" }
+  { sec:"DAILY UPDATE", items:[
+    { name:"280+217 Update", link:"doc-master.html", status:"live", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>' },
+    { name:"OTT Updater", link:"ott-updater.html", status:"live", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>' },
+    { name:"Daily Loading Plan", link:"loading-plan.html", status:"live", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>' }
+  ]},
+  { sec:"WEEKLY PLAN", items:[
+    { name:"Weekly planning meeting", link:"planning-meeting.html", status:"live", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>' }
   ]}
 ];
 /* ========================================= */
@@ -253,13 +267,16 @@ const ICON=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
 
 /* ---- menu ---- */
 function toast(t,b){const el=$("toast");el.innerHTML=`<b>${esc(t)}</b>${esc(b)}`;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),3200)}
-function go(it){ if(it.status==="live"&&it.link){location.href=it.link;return} toast(`${it.name}`,"This tool will be live soon."); }
+function go(it){ if(it.status==="live"&&it.link){location.href=/^https?:/.test(it.link)?it.link:BASE+it.link;return} toast(`${it.name}`,"This tool will be live soon."); }
+const NAVOPEN=(()=>{try{return JSON.parse(localStorage.getItem("sqhues.navOpen")||"[]")}catch(e){return []}})();
 function drawNav(){
-  $("navDaily").innerHTML=DAILY.map((it,i)=>`<button class="nav" data-d="${i}">${ICON(it.icon)}${esc(it.name)}${it.status==="live"?'<span class="dot" title="Live"></span>':'<span class="soon-tag">SOON</span>'}</button>`).join("");
-  $("navTools").innerHTML=TOOLS.map((g,gi)=>`<div class="grp"><button class="nav" data-g="${gi}">${ICON(g.icon)}${esc(g.group)}<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="sub">${g.items.map((it,ii)=>`<button class="nav s" data-t="${gi}.${ii}"><span class="nm">${esc(it.name)}</span>${it.status==="live"?'<span class="dot"></span>':'<span class="soon-tag">SOON</span>'}${it.sub?`<small>${esc(it.sub)}</small>`:""}</button>`).join("")}</div></div>`).join("");
-  document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>go(DAILY[b.dataset.d]));
-  document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const [g,i]=b.dataset.t.split(".").map(Number);go(TOOLS[g].items[i])});
-  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>b.parentElement.classList.toggle("open"));
+  const dot=it=>it.status==="live"?'<span class="dot" title="Live"></span>':'<span class="soon-tag">SOON</span>';
+  $("navMenu").innerHTML=MENU.map((sec,si)=>`<div class="sec">${esc(sec.sec)}</div>`+sec.items.map((it,ii)=>(x=>`<div class="rbox">${x}</div>`)(it.group
+    ? `<div class="grp${NAVOPEN.includes(it.group)?" open":""}"><div class="nav gh"><span class="go" data-gl="${si}.${ii}" title="Open ${esc(it.group)}">${ICON(it.icon)}<span class="nm">${esc(it.group)}</span></span><span class="tg" data-g="${esc(it.group)}" title="Show the list"><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="sub">${it.items.map((c,ci)=>`<button class="nav s" data-n="${si}.${ii}.${ci}"><span class="nm">${esc(c.name)}</span>${dot(c)}${c.sub?`<small>${esc(c.sub)}</small>`:""}</button>`).join("")}</div></div>`
+    : `<button class="nav${it.sub?" s2":""}" data-n="${si}.${ii}">${ICON(it.icon)}<span class="nm">${esc(it.name)}${it.sub?`<small>${esc(it.sub)}</small>`:""}</span>${it.status==="live"||sec.sec==="REPORT"?'<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>':dot(it)}</button>`)).join("")).join("");
+  document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{const [s,i,c]=b.dataset.n.split(".").map(Number);const it=MENU[s].items[i];go(c==null?it:it.items[c])});
+  document.querySelectorAll("[data-gl]").forEach(b=>b.onclick=()=>{const [s,i]=b.dataset.gl.split(".").map(Number);go({...MENU[s].items[i],name:MENU[s].items[i].group,status:"live"})});
+  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=e=>{e.stopPropagation();const g=b.closest(".grp");g.classList.toggle("open");const k=b.dataset.g,o=g.classList.contains("open"),x=NAVOPEN.indexOf(k);if(o&&x<0)NAVOPEN.push(k);if(!o&&x>=0)NAVOPEN.splice(x,1);try{localStorage.setItem("sqhues.navOpen",JSON.stringify(NAVOPEN))}catch(e){}});
 }
 $("menuBtn").onclick=e=>{e.stopPropagation();$("app").classList.toggle("nav-open")};
 document.addEventListener("click",e=>{if(!$("side").contains(e.target))$("app").classList.remove("nav-open")});
@@ -652,7 +669,7 @@ Rules: up to 3 searches; exact column names; dates YYYY-MM-DD; use "contains" fo
   clearInterval(slow); clearTimeout(kill);
   $("aiSend").disabled=false; $("aiBody").scrollTop=1e9;
 }
-$("aiFab").onclick=aiOpen; $("aiNav").onclick=aiOpen; $("aiClose").onclick=aiClose; $("aiClear").onclick=aiReset;
+$("aiFab").onclick=aiOpen; $("aiClose").onclick=aiClose; $("aiClear").onclick=aiReset;
 $("aiForm").onsubmit=e=>{e.preventDefault();ask($("aiIn").value)};
 $("aiIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask($("aiIn").value)}});
 $("aiIn").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(120,e.target.scrollHeight)+"px"});
