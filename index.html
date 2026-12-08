@@ -165,6 +165,9 @@ a{color:inherit;text-decoration:none}
 .mc .subs .s{display:flex;flex-direction:column;gap:1px;min-width:0}
 .mc .subs .s small{font:600 10px var(--f);color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
 .mc .subs .s b{font:700 15px var(--f);color:var(--fg);font-variant-numeric:tabular-nums}
+.mc{cursor:pointer;transition:transform .15s,box-shadow .15s}.mc:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(102,67,86,.12)}.mc:focus-visible{outline:2px solid var(--q);outline-offset:2px}
+.mc .t{display:flex;justify-content:space-between;align-items:center}.mc .t .go{color:var(--q40);font-size:14px}.mc:hover .t .go{color:var(--q)}
+.mc .subs .s b.neg{color:var(--red)}
 .mc .note{font:500 11px var(--f);color:var(--muted);margin-top:auto;padding-top:2px}
 .mc .unit{font:600 13px var(--f);color:var(--muted)}
 .mc input.hk{font:inherit;color:inherit;border:0;border-bottom:1.5px dashed var(--q40);background:transparent;padding:1px 0;font-variant-numeric:tabular-nums;max-width:100%}
@@ -209,7 +212,7 @@ a{color:inherit;text-decoration:none}
 
     <section class="panel">
       <div class="ph"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-        <div><b>At a glance</b><small>Live where the site has it; tap a dashed number to set the rest — saved on this device</small></div></div>
+        <div><b>At a glance</b><small>Live from each dashboard · click a card to open it</small></div></div>
       <div class="kgrid" id="kgrid"></div>
     </section>
   </main>
@@ -379,60 +382,104 @@ const CACHE={};
 async function getJSON(f,br="data"){const sha=await resolveSha(br);
   if(sha&&CACHE[br]&&CACHE[br].sha===sha)return CACHE[br].data; /* nothing new saved: skip the download */
   SHA[br]=sha;try{const r=await fetch(raw(f,br)+"?ts="+Date.now(),{cache:"no-store"});if(!r.ok)return null;const data=await r.json();if(sha)CACHE[br]={sha,data};return data}catch(e){return null}}
-/* ===== At a glance (home KPI) ===== */
-const HKKEY='sqhues.home.kpi.v1';
-let HK=(()=>{try{return JSON.parse(localStorage.getItem(HKKEY)||'{}')||{}}catch(e){return {}}})();
+/* ===== At a glance (home KPI) — live from each dashboard ===== */
 const AUTO={lpReq:0,lpDone:0,lpPc:0,lpCum:0,lpOk:false};
-function hkSave(){try{localStorage.setItem(HKKEY,JSON.stringify(HK))}catch(e){}}
+const LIVE={sales:null,dye:null,knit:null,yarn:null,hg:null};
+const R0=n=>Math.round(+n||0);
+function nf(n){return (n==null||n===''||!isFinite(+n))?'–':R0(n).toLocaleString('en-US');}
+function nfs(n){if(n==null||!isFinite(+n))return '–';const v=R0(n);return v<0?'('+Math.abs(v).toLocaleString('en-US')+')':v.toLocaleString('en-US');}
+function Mkg(n){n=+n||0;return Math.abs(n)>=1e6?(n/1e6).toFixed(2)+' M':nf(n);}
 function salesLS(){try{const j=JSON.parse(localStorage.getItem('sqhues.sales.v1')||'null');if(j&&j.d)return j.d;}catch(e){}return null;}
-function nf(n){return (n==null||n===''||!isFinite(+n))?'–':(+n).toLocaleString('en-US');}
-function Mkg(n){n=+n||0;return n>=1e6?(n/1e6).toFixed(2)+' M':nf(n);}
-function hkIn(k){const v=(HK[k]!=null&&HK[k]!=='')?(+HK[k]).toLocaleString('en-US'):'';return `<input class="hk" data-hk="${k}" inputmode="numeric" value="${v}" placeholder="–">`;}
-const KCARDS=[
-  {cls:'c1',t:'Sales (sign-off)',kind:'sales'},
-  {cls:'c2',t:'Line plan OTT',kind:'lp'},
-  {cls:'c3',t:'Dye queue',kind:'man',big:{k:'dyeTot',l:'Total',u:'kg'},subs:[['Inhouse','dyeIn'],['Outside','dyeOut']]},
-  {cls:'c4',t:'Knit queue',kind:'man',big:{k:'knitTot',l:'Total',u:'kg'},subs:[['Inhouse','knitIn'],['Outside','knitOut']]},
-  {cls:'c5',t:'Line plan yarn',kind:'man',big:{k:'yarnReq',l:'Total yarn req',u:'kg'},subs:[['Shortage','yarnShort']]},
-  {cls:'c6',t:'Hangers',kind:'man',big:{k:'hangTot',l:'Total hangers'},subs:[['Line plan pending','hangPend']]}
-];
-function autoCard(c,big,bneg,bl,subs,note){
-  return `<div class="mc ${c.cls}"><div class="t">${c.t}</div>`+
-    `<div class="big ${bneg?'neg':''}">${big}</div>`+
-    `<div class="bl">${bl}</div>`+
-    `<div class="subs">${subs.map(([l,v])=>`<div class="s"><small>${l}</small><b>${v}</b></div>`).join('')}</div>`+
-    (note?`<div class="note">${note}</div>`:'')+`</div>`;
+/* Sales: this device's saved dashboard values, else the report values built into the Sales page */
+async function loadSales(){
+  const s=salesLS(),site=await getJSON('sales.json','sales-data'),sd=site&&site.d;
+  const lt=s?(Date.parse(s.savedAt||0)||0):-1,st=sd?(Date.parse(site.at||sd.savedAt||0)||0):-1;
+  const use=st>lt?sd:(s&&isFinite(+s.budget)?s:null);
+  if(use){LIVE.sales={bud:+use.budget,ach:+use.actual};renderKpi();return;}
+  try{const r=await fetch('sales-signoff.html?ts='+Date.now(),{cache:'no-store'});const h=await r.text();
+    const m=/const DEF=\{budget:(-?[\d.]+),actual:(-?[\d.]+)/.exec(h);
+    if(m){LIVE.sales={bud:+m[1],ach:+m[2]};renderKpi();}}catch(e){}
 }
-function manCard(c){
-  const subs=c.subs.map(([l,k])=>`<div class="s"><small>${l}</small>${hkIn(k)}</div>`).join('');
-  return `<div class="mc ${c.cls}"><div class="t">${c.t}</div>`+
-    `<div class="big">${hkIn(c.big.k)}${c.big.u?`<span class="unit">${c.big.u}</span>`:''}</div>`+
-    (c.big.l?`<div class="bl">${c.big.l}</div>`:'')+
-    `<div class="subs">${subs}</div></div>`;
+/* Dye Q: same rows as the Dye Q Dashboard (default view, Block excluded) */
+async function loadDyeQ(){
+  try{const r=await fetch(raw('Dye Q Dashboard.html','doc-master-data')+'?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const h=await r.text();const i=h.indexOf('const RAW=');if(i<0)return;const j=h.indexOf(';\nconst _n=',i);if(j<0)return;
+    const R=JSON.parse(h.slice(i+10,j));let t=0,ti=0,to=0;
+    for(const x of R){if(/^block/i.test(String(x[1]||'')))continue;const q=+x[10]||0;t+=q;if(x[0]==='I')ti+=q;else if(x[0]==='O')to+=q;}
+    LIVE.dye={t,ti,to};renderKpi();}catch(e){}
+}
+/* Knit Q: open the Knit Q page out of sight and read its own KPI cards */
+let KQF=null;
+function loadKnitQ(){
+  if(KQF)return;
+  KQF=document.createElement('iframe');KQF.setAttribute('aria-hidden','true');KQF.tabIndex=-1;
+  KQF.style.cssText='position:absolute;left:-10000px;top:0;width:1400px;height:900px;border:0;visibility:hidden';
+  let n=0;const poll=()=>{n++;try{const d=KQF.contentDocument,w=KQF.contentWindow,ks=w&&w.kqReady===true&&d&&d.querySelectorAll('#kp .k');
+      if(ks&&ks.length>=4){const g={};ks.forEach(k=>{const l=((k.querySelector('span')||{}).textContent||'').trim().toLowerCase();g[l]=((k.querySelector('b')||{}).textContent||'').trim();});
+        LIVE.knit={tot:g['net knitting balance'],ih:g['hues in-house'],h2:g['hues-2'],out:g['outside mills']};renderKpi();
+        setTimeout(()=>{try{KQF.remove()}catch(e){}KQF=null},300);return;}}catch(e){}
+    if(n<120)setTimeout(poll,500);else{try{KQF.remove()}catch(e){}KQF=null;}};
+  KQF.onload=()=>setTimeout(poll,300);KQF.src='knit-queue.html';document.body.appendChild(KQF);
+}
+/* Line plan yarn: same totals as the Yarn Shortage view */
+const ysNum=t=>{if(t==null||t==='')return null;if(typeof t==='number')return isFinite(t)?t:null;let e=String(t).trim();const neg=/^\(.*\)$/.test(e)||/^-/.test(e);e=e.replace(/[(),\s%-]/g,'');if(e===''||!/^\d*\.?\d+$/.test(e))return null;const v=parseFloat(e);return isFinite(v)?(neg?-v:v):null};
+function calcYarn(Y){
+  if(!Y||!Array.isArray(Y.cols)||!Array.isArray(Y.rows)||!Y.rows.length)return null;
+  const ix=r=>Y.cols.findIndex(c=>c&&c.role===r),isTxt=c=>['cat','cnt','plan'].includes(c.role)||c.t==='text';
+  const iq=ix('req'),ia=ix('av'),ip=ix('pct'),ish=ix('sh'),itd=ix('td');
+  const rows=Y.rows.map(t=>{const a=t.slice();if(iq>=0&&ia>=0){const o=ysNum(t[iq]),v=ysNum(t[ia]);if(ip>=0)a[ip]=o?(v||0)/o:null;if(ish>=0&&(o!==null||v!==null))a[ish]=(v||0)-(o||0);}return a;});
+  const tot=i=>{const c=Y.cols[i];if(i<0||!c||isTxt(c)||c.role==='pct')return null;let o=0;const sh=/shortage/i.test(c.h||'');for(const r of rows){const e=ysNum(r[i]);if(e!==null&&!(sh&&e>0))o+=e;}return o;};
+  return {req:tot(iq),short:tot(itd)};
+}
+/* Hangers: all tracked batches, and the tracker's default view (Line Plan + Fresh) */
+function calcHg(H){
+  if(!H||!Array.isArray(H.d)||!H.d.length)return null;
+  const cols=Array.isArray(H.cols)?H.cols:null;
+  const obj=d=>Array.isArray(d)&&cols?Object.fromEntries(cols.map((c,i)=>[c,d[i]])):d;
+  let lp=0,kg=0;
+  for(const r of H.d){const d=obj(r)||{};let cat=d['Hanger Category'];if(!cat||/^false$|^#N/i.test(String(cat)))cat='Fresh';
+    if(String(cat)==='Fresh'&&/line\s*plan/i.test(d['Hanger Requirements']||'')){lp++;kg+=typeof d['Qty Kg']==='number'?d['Qty Kg']:(parseFloat(d['Qty Kg'])||0);}}
+  return {all:H.d.length,lp,kg};
+}
+const KCARDS=[
+  {cls:'c1',t:'Sales sign-off',link:'sales-signoff.html'},
+  {cls:'c2',t:'Line plan OTT',link:'ott-updater.html?view=lps'},
+  {cls:'c3',t:'Dye Q',link:'doc-master.html?view=dyeq'},
+  {cls:'c4',t:'Knit Q',link:'knit-queue.html'},
+  {cls:'c5',t:'Line plan yarn',link:'ott-updater.html?view=ys'},
+  {cls:'c6',t:'Hangers',link:'ott-updater.html?view=hg'}
+];
+const WAIT='–';
+function mcard(c,big,neg,bl,subs){
+  return `<div class="mc ${c.cls}" role="link" tabindex="0" data-link="${c.link}" title="Open ${c.t}"><div class="t">${c.t}<span class="go">→</span></div>`+
+    `<div class="big ${neg?'neg':''}">${big}</div><div class="bl">${bl}</div>`+
+    `<div class="subs">${subs.map(([l,v,n])=>`<div class="s"><small>${l}</small><b${n?' class="neg"':''}>${v}</b></div>`).join('')}</div></div>`;
 }
 function renderKpi(){
-  const g=$('kgrid'); if(!g)return; const s=salesLS();
-  g.innerHTML=KCARDS.map(c=>{
-    if(c.kind==='sales'){
-      const bud=s?+s.budget:null, ach=s?+s.actual:null, pc=(bud)?ach/bud*100:null;
-      return autoCard(c, pc!=null?pc.toFixed(1)+'%':'–', false, 'achieved of budget',
-        [['Budget',bud!=null?Mkg(bud):'–'],['Achieved',ach!=null?Mkg(ach):'–']],
-        s?'':'Open the Sales Sign-off dashboard once');
-    }
-    if(c.kind==='lp'){ const a=AUTO;
-      return autoCard(c, a.lpOk?a.lpCum.toFixed(1)+'%':'–', false, 'cumulative hit (due plan dates)',
-        [['Req qty',a.lpOk?Mkg(a.lpReq)+' kg':'–'],['RFD done',a.lpOk?nf(a.lpDone)+' kg':'–'],['RFD %',a.lpOk?a.lpPc.toFixed(1)+'%':'–']],
-        a.lpOk?'':'From the OTT update');
-    }
-    return manCard(c);
-  }).join('');
+  const g=$('kgrid');if(!g)return;const L=LIVE,A=AUTO;
+  const out=[];
+  { const s=L.sales,pc=s&&s.bud?s.ach/s.bud*100:null;
+    out.push(mcard(KCARDS[0],pc!=null?pc.toFixed(1)+'%':WAIT,false,'sales achieved of budget',
+      [['Budget (USD)',s?nf(s.bud):WAIT],['Achieved (USD)',s?nf(s.ach):WAIT]])); }
+  out.push(mcard(KCARDS[1],A.lpOk?A.lpCum.toFixed(1)+'%':WAIT,false,'cumulative hit (due plan dates)',
+    [['Req qty',A.lpOk?Mkg(A.lpReq)+' kg':WAIT],['RFD done',A.lpOk?nf(A.lpDone)+' kg':WAIT],['RFD %',A.lpOk?A.lpPc.toFixed(1)+'%':WAIT]]));
+  { const d=L.dye; out.push(mcard(KCARDS[2],d?nf(d.t)+' <span class="unit">kg</span>':WAIT,false,'total dye Q (without block)',
+      [['Inhouse',d?nf(d.ti)+' kg':WAIT],['Outside',d?nf(d.to)+' kg':WAIT]])); }
+  { const k=L.knit; out.push(mcard(KCARDS[3],k&&k.tot?k.tot:WAIT,false,'net knitting balance',
+      [['Hues in-house',k&&k.ih?k.ih:WAIT],['Hues-2',k&&k.h2?k.h2:WAIT],['Outside mills',k&&k.out?k.out:WAIT]])); }
+  { const y=L.yarn; out.push(mcard(KCARDS[4],y&&y.req!=null?nf(y.req)+' <span class="unit">kg</span>':WAIT,false,'total yarn requirement',
+      [['Shortage as of today',y&&y.short!=null?nfs(y.short)+' kg':WAIT,y&&y.short<0]])); }
+  { const h=L.hg; out.push(mcard(KCARDS[5],h?nf(h.all):WAIT,false,'total hanger batches',
+      [['Line plan pending',h?nf(h.lp):WAIT],['Line plan qty',h?nf(h.kg)+' kg':WAIT]])); }
+  g.innerHTML=out.join('');
 }
-document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('hk')){const k=t.dataset.hk;const n=t.value.replace(/[^0-9.\\-]/g,'');HK[k]=(n===''||n==='-')?'':(+n);hkSave();}});
-document.addEventListener('focusout',e=>{const t=e.target;if(t.classList&&t.classList.contains('hk')){const k=t.dataset.hk;t.value=(HK[k]!=null&&HK[k]!=='')?(+HK[k]).toLocaleString('en-US'):'';}});
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.mc[data-link]');if(c)go({name:c.querySelector('.t').firstChild.textContent,status:'live',link:c.dataset.link});});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const c=e.target.closest&&e.target.closest('.mc[data-link]');if(c)c.click();});
 
 async function load(){
   const [j,doc]=await Promise.all([getJSON("dashboard.json"),getJSON("latest.json","doc-master-data")]);
   DATA_J=j; DATA_D=doc;
+  if(j){LIVE.yarn=calcYarn(j.ys);LIVE.hg=calcHg(j.hg);}
   /* OTT */
   if(j&&j.rows){
     $("ottStamp").innerHTML=`Last update <em>${stamp(j.at)}</em> · report ${dTxt(sDate(toSerial(j.report)))}`;
@@ -456,10 +503,11 @@ async function load(){
   if(doc&&doc.updated){
     $("docStamp").innerHTML=`Last update <em>${stamp(doc.updated)}</em>${doc.reportDate?` · report ${esc(doc.reportDate)}`:""}`;
     $("docDl").disabled=false; $("docDl").title=doc.name||""; $("docDl").onclick=()=>download("DOC -280+217.xlsx",doc.name||"DOC -280+217.xlsx",$("docDl"),"doc-master-data");
+    if(doc.dyeq)loadDyeQ();
   } else {
     $("docStamp").textContent="Not saved to the site yet";
   }
-  renderKpi();
+  renderKpi(); loadSales(); setTimeout(loadKnitQ,800);
 }
 /* ---- daily output from 280+217 (same figures as the DOC master page) ---- */
 function parseRep(t){const m=/^(\d{1,2})-([A-Za-z]{3})-(\d{2,4})$/.exec(t||"");if(!m)return null;const y=+m[3]<100?2000+ +m[3]:+m[3];return new Date(Date.UTC(y,MON.indexOf(m[2]),+m[1]))}

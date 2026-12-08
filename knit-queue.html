@@ -76,6 +76,7 @@ body{background:#fff}.card{border:1px solid #eadbd0;box-shadow:0 4px 14px rgba(6
 <div class="u" style="flex:0 1 270px"><b>3. Matching option</b><label style="font-size:12px"><input type="checkbox" id="sim" checked=""> Also match similar color names within the same Knitting PO</label><div>Covers typos, AOP / -G suffix and color-code position. Listed in the review table.</div></div>
 </div>
 <div class="bar" id="bar"></div>
+<div id="kqSite" style="font-size:12px;color:#7A6F75;margin:2px 4px 6px"></div>
 <div class="afl" id="afl"></div>
 <div class="kp" id="kp"></div>
 <div class="dn"><div class="card c1"><h2>Mill-wise Breakdown of Net Knitting Balance</h2><div id="d1"></div></div><div class="card c2"><h2>OTT Month-wise Breakdown of Net Knitting Balance</h2><div id="d2"></div></div><div class="card c4"><h2 id="d3h"></h2><div id="d3"></div></div></div>
@@ -237,10 +238,42 @@ document.addEventListener('keydown',e=>{const t=e.target;if(/INPUT|TEXTAREA|SELE
  if(['ArrowLeft','ArrowRight','PageUp','PageDown','Escape','f','F','m','M','v','V'].includes(e.key)&&window.parent!==window){try{parent.document.dispatchEvent(new KeyboardEvent('keydown',{key:e.key,bubbles:true}))}catch(_){}}});
 /* keep the last uploaded files on this browser until a new dashboard is published */
 const KQ_BUILD='2026-12-08';
-function kqSave(){try{localStorage.setItem('kq_data',JSON.stringify({b:KQ_BUILD,q:Q.map(r=>[r.m,r.c,r.t,r.po,r.col,r.ot,r.yw,r.bal,r.aop]),s:S.map(r=>[r.mill,r.buyer,r.po,r.col,r.st]),n1:SRCN[1],n2:SRCN[2]}))}catch(e){}}
+/* ---- share with everyone: save to the site with the same key as the OTT / 280+217 tools ---- */
+const SQS=(()=>{const h=location.hostname;if(!/\.github\.io$/i.test(h))return null;const o=h.split('.')[0],seg=location.pathname.split('/').filter(Boolean);return{owner:o,repo:seg.length&&!/\.html?$/i.test(seg[0])?seg[0]:o+'.github.io'}})();
+const sqKey=()=>{try{return localStorage.getItem('sqhues.sitekey')||''}catch(e){return''}};
+async function sqGh(k,m,p,b){const r=await fetch(`https://api.github.com/repos/${SQS.owner}/${SQS.repo}${p}`,{method:m,headers:{Authorization:'Bearer '+k,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(r.status===401?'key not accepted (expired?)':r.status===403?'key has no write access':j.message||'GitHub error '+r.status);e.status=r.status;throw e}return j}
+const sqB64=t=>{const u=new TextEncoder().encode(t);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+async function sqSave(branch,files,msg){
+  if(!SQS)return 'kept on this device (open it from the site to share)';
+  const k=sqKey();if(!k)return 'kept on this device · add the site key once in OTT Updater to share with everyone';
+  try{let base=null;
+    try{const ref=await sqGh(k,'GET',`/git/ref/heads/${branch}`);const c=await sqGh(k,'GET',`/git/commits/${ref.object.sha}`);base=c.tree.sha}catch(e){if(e.status!==404&&e.status!==409)throw e}
+    const tree=[];for(const [path,text] of Object.entries(files)){const bl=await sqGh(k,'POST','/git/blobs',{content:sqB64(text),encoding:'base64'});tree.push({path,mode:'100644',type:'blob',sha:bl.sha})}
+    const t=await sqGh(k,'POST','/git/trees',base?{base_tree:base,tree}:{tree});
+    const c=await sqGh(k,'POST','/git/commits',{message:msg+' (latest only)',tree:t.sha,parents:[]});
+    try{await sqGh(k,'PATCH',`/git/refs/heads/${branch}`,{sha:c.sha,force:true})}catch(e){if(e.status===404||e.status===422)await sqGh(k,'POST','/git/refs',{ref:'refs/heads/'+branch,sha:c.sha});else throw e}
+    return 'saved to the site · everyone sees it';
+  }catch(e){return 'kept on this device · not saved to the site: '+e.message}}
+async function sqLoad(branch,path){
+  if(!SQS)return null;let ref=branch;
+  try{const r=await fetch(`https://api.github.com/repos/${SQS.owner}/${SQS.repo}/commits/${branch}?t=${Date.now()}`,{headers:{Accept:'application/vnd.github.sha'},cache:'no-store'});
+    if(r.ok){const t=(await r.text()).trim();if(/^[0-9a-f]{40}$/.test(t))ref=t}else if(r.status===404||r.status===422)return null}catch(e){}
+  try{const r=await fetch(`https://raw.githubusercontent.com/${SQS.owner}/${SQS.repo}/${ref}/${encodeURIComponent(path)}?ts=${Date.now()}`,{cache:'no-store'});if(!r.ok)return null;return await r.json()}catch(e){return null}}
+function kqSt(t){const e=document.getElementById('kqSite');if(e)e.textContent=t}
+let kqT=null;
+function kqSave(){const p={b:KQ_BUILD,at:Date.now(),q:Q.map(r=>[r.m,r.c,r.t,r.po,r.col,r.ot,r.yw,r.bal,r.aop]),s:S.map(r=>[r.mill,r.buyer,r.po,r.col,r.st]),n1:SRCN[1],n2:SRCN[2]};try{localStorage.setItem('kq_data',JSON.stringify(p))}catch(e){}
+ clearTimeout(kqT);kqSt('Saving to the site…');kqT=setTimeout(async()=>kqSt('Knit Q upload · '+await sqSave('knitq-data',{'kq.json':JSON.stringify(p)},'Knit Q')),1200);}
+function kqApply(k){if(k.n1&&Array.isArray(k.q)){Q=k.q.map(a=>({m:a[0],c:a[1],t:a[2],po:a[3],col:a[4],ot:a[5],yw:a[6],bal:a[7],aop:a[8]}));SRCN[1]=k.n1;document.getElementById('s1').textContent='\u2714 '+k.n1+' \u00b7 '+Q.length+' work orders (saved)'}
+ if(k.n2&&Array.isArray(k.s)){S=k.s.map(a=>({mill:a[0],buyer:a[1],po:a[2],col:a[3],st:a[4]}));SRCN[2]=k.n2;document.getElementById('s2').textContent='\u2714 '+k.n2+' \u00b7 '+S.length+' stock lines (saved)'}}
 (function(){try{const k=JSON.parse(localStorage.getItem('kq_data')||'null');if(!k||k.b!==KQ_BUILD)return;
  if(k.n1){Q=k.q.map(a=>({m:a[0],c:a[1],t:a[2],po:a[3],col:a[4],ot:a[5],yw:a[6],bal:a[7],aop:a[8]}));SRCN[1]=k.n1;document.getElementById('s1').textContent='\u2714 '+k.n1+' \u00b7 '+Q.length+' work orders (saved)'}
  if(k.n2){S=k.s.map(a=>({mill:a[0],buyer:a[1],po:a[2],col:a[3],st:a[4]}));SRCN[2]=k.n2;document.getElementById('s2').textContent='\u2714 '+k.n2+' \u00b7 '+S.length+' stock lines (saved)'}
 }catch(e){}})();
 recalc();
+/* newest upload from anyone: use the site copy when it is newer than this device */
+window.kqReady=false;
+(async()=>{try{const k=await sqLoad('knitq-data','kq.json');let loc=null;try{loc=JSON.parse(localStorage.getItem('kq_data')||'null')}catch(e){}
+  const la=loc&&loc.b===KQ_BUILD?(loc.at||0):0;
+  if(k&&k.b===KQ_BUILD&&(k.at||0)>la){kqApply(k);try{localStorage.setItem('kq_data',JSON.stringify(k))}catch(e){}recalc();kqSt('Showing the latest upload from the site · '+new Date(k.at).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))}
+  else if(k&&k.b===KQ_BUILD)kqSt('Same as the site')}catch(e){}window.kqReady=true;})();
 </script></body></html>
