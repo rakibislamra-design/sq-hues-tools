@@ -18,7 +18,17 @@ body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 var(--f-body)}
 .ttl small{font:600 13px var(--f-body);opacity:.92;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ttl a{color:#fff}
 .ttl input[type=date]{font:600 13px var(--f-body);padding:2px 6px;border-radius:6px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff}
-.acts{margin-left:auto;display:flex;gap:8px}
+.acts{margin-left:auto;display:flex;gap:8px;position:relative}
+.pbox{position:absolute;right:0;top:calc(100% + 8px);width:340px;background:#fff;border:1px solid var(--line);border-top:4px solid var(--q);border-radius:10px;box-shadow:0 10px 28px rgba(102,67,86,.28);padding:12px;z-index:20;color:var(--fg);font:13px var(--f-body)}
+.pbox[hidden]{display:none}
+.pbh{font:700 14px var(--f-display);color:var(--q);margin-bottom:8px}
+.pzone{min-height:96px;border:2px dashed var(--tan);border-radius:8px;background:var(--q5);color:var(--q);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;outline:none;cursor:text;overflow:hidden}
+.pzone:focus{border-color:var(--q);background:var(--q10)}
+.pzone small{color:var(--muted)}
+.pzone img{max-width:100%;max-height:140px;border-radius:4px}
+.pst{font-size:12px;color:var(--muted);margin-top:8px;min-height:15px}
+.prow{display:flex;justify-content:flex-end;margin-top:8px}
+.prow button{background:var(--q);color:#fff;border:0;border-radius:6px;padding:6px 14px;font:600 12px var(--f-body);cursor:pointer}
 .btn{font:600 13px var(--f-body);background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:8px;padding:7px 12px;cursor:pointer}
 .btn:hover{background:rgba(255,255,255,.14)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
@@ -119,7 +129,7 @@ input[type=number]:focus{outline:2px solid var(--q80);border-color:transparent}
       <h1>Monthly Sign-off Budget vs Actual Sales</h1>
       <small>Order considered up to 28 Feb · Report date <input type="date" id="rdate" data-s="rdate"> · Last update <span id="lastUp">report values</span> · <span id="siteSt"></span> · <a href="sales-signoff-report.html">Original report</a></small>
     </div>
-    <div class="acts"><button class="btn" id="upBtn" type="button">Upload Excel or screenshot</button><button class="btn" id="pasteBtn" type="button" title="Copy a screenshot or the Excel cells, then click here (or press Ctrl+V on this page)">&#128203; Paste from Excel / screenshot</button><button class="btn" id="reset" type="button">Reset to report values</button><input type="file" id="upFile" accept=".xlsx,.xls,.csv,image/*" hidden></div>
+    <div class="acts"><button class="btn" id="upBtn" type="button">Upload Excel or screenshot</button><button class="btn" id="pasteBtn" type="button" title="Copy a screenshot or the Excel cells, then click here (or press Ctrl+V on this page)">&#128203; Paste from Excel / screenshot</button><div class="pbox" id="pbox" hidden><div class="pbh">Paste here</div><div class="pzone" id="pzone" contenteditable="true" tabindex="0" aria-label="Paste area"><div style="font-weight:600">Click here, then press Ctrl+V</div><small style="margin-top:4px">a screenshot or the copied Excel cells</small><small>For a screenshot, zoom the report to 150% first</small></div><div class="pst" id="pst"></div><div class="prow"><button type="button" id="pclose">Close</button></div></div><button class="btn" id="reset" type="button">Reset to report values</button><input type="file" id="upFile" accept=".xlsx,.xls,.csv,image/*" hidden></div>
   </header>
 
   <div class="legend" id="upMsg" style="margin:-4px 2px 0"></div>
@@ -318,6 +328,11 @@ function imgToCanvas(img){const sc=Math.min(3,Math.max(1,2400/img.naturalWidth))
 function collectWords(d){const out=[],seen=new Set();const walk=n=>{if(!n||typeof n!=='object')return;if(Array.isArray(n)){n.forEach(walk);return;}if(typeof n.text==='string'&&n.bbox&&!Array.isArray(n.words)&&!Array.isArray(n.lines)&&!Array.isArray(n.paragraphs)&&!Array.isArray(n.blocks)){const t=n.text.trim();const k=JSON.stringify(n.bbox)+t;if(t&&!seen.has(k)){seen.add(k);out.push({t,x0:n.bbox.x0,x1:n.bbox.x1,y0:n.bbox.y0,y1:n.bbox.y1});}return;}['blocks','paragraphs','lines','words'].forEach(k=>walk(n[k]));};walk(d);return out;}
 function wordsToRows(ws){if(!ws.length)return[];const hs=ws.map(w=>w.y1-w.y0).sort((a,b)=>a-b);const h=hs[Math.floor(hs.length/2)]||20;const sorted=ws.slice().sort((a,b)=>((a.y0+a.y1)/2)-((b.y0+b.y1)/2));const lines=[];for(const w of sorted){const yc=(w.y0+w.y1)/2;const L=lines.length?lines[lines.length-1]:null;if(L&&Math.abs(yc-L.yc)<h*0.6){L.ws.push(w);L.yc=(L.yc*(L.ws.length-1)+yc)/L.ws.length;}else lines.push({yc,ws:[w]});}
   return lines.map(L=>{const row=L.ws.slice().sort((a,b)=>a.x0-b.x0);const cells=[];let cur=null;for(const w of row){if(cur&&w.x0-cur.x1<Math.max(18,h*1.4)){cur.t+=' '+w.t;cur.x1=w.x1;}else{if(cur)cells.push(cur.t);cur={t:w.t,x1:w.x1};}}if(cur)cells.push(cur.t);return cells;});}
+function binCanvas(img,target){const sc=Math.min(4,Math.max(1,target/img.naturalWidth));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height),p=d.data;const hist=new Array(256).fill(0);const g=new Uint8Array(p.length/4);for(let i=0,j=0;i<p.length;i+=4,j++){g[j]=Math.round(0.299*p[i]+0.587*p[i+1]+0.114*p[i+2]);hist[g[j]]++;}
+  /* Otsu threshold: black text on white, whatever the cell shading */
+  const N=g.length;let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let sB=0,wB=0,best=0,th=128;for(let i=0;i<256;i++){wB+=hist[i];if(!wB)continue;const wF=N-wB;if(!wF)break;sB+=i*hist[i];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)*(mB-mF);if(v>best){best=v;th=i;}}
+  let dark=0;for(let j=0;j<N;j++)if(g[j]<th)dark++;const inv=dark>N/2;
+  for(let i=0,j=0;i<p.length;i+=4,j++){const on=(g[j]<th)!==inv;const v=on?0:255;p[i]=p[i+1]=p[i+2]=v;}x.putImageData(d,0,0);return c;}
 function saveShot(f,img){try{const sc=Math.min(1,1400/img.naturalWidth);const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);const url=c.toDataURL('image/jpeg',0.85);localStorage.setItem(SHOTKEY,JSON.stringify({name:f.name,at:new Date().toISOString(),url}));sqShotDirty=true;return true;}catch(e){try{localStorage.removeItem(SHOTKEY)}catch(_){}return false;}}
 function renderDetails(){const el=$('dtBody');let j=null;try{j=JSON.parse(localStorage.getItem(SHOTKEY)||'null');}catch(e){}if(!j||!j.url){el.innerHTML='<div class="legend">No screenshot uploaded yet. Use "Upload Excel or screenshot" on the Overview to add one; the picture will appear here.</div>';return;}el.innerHTML='<div class="legend" style="margin:0 0 8px">Uploaded: '+esc(j.name)+' · '+fmtDate(j.at)+'</div><img class="dtimg" alt="Uploaded report" src="'+j.url+'">';}
 async function readShot(f){const msg=$('upMsg');msg.textContent='Reading screenshot "'+f.name+'"… this can take a minute.';
@@ -328,14 +343,20 @@ async function readShot(f){const msg=$('upMsg');msg.textContent='Reading screens
     const worker=await T.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text')msg.textContent='Reading screenshot… '+Math.round((m.progress||0)*100)+'%';}});
     try{
       await worker.setParameters({preserve_interword_spaces:'1'});
-      const res=await worker.recognize(canvas,{},{blocks:true});
-      const rows=wordsToRows(collectWords(res.data));
-      if(matchScore(rows)<=0){msg.textContent='No report figures found in "'+f.name+'". Use a clearer screenshot of the full report, or upload the Excel file.';return;}
+      let res=await worker.recognize(canvas,{},{blocks:true});
+      let rows=wordsToRows(collectWords(res.data));let sc=matchScore(rows);
+      /* weak result (common with screen captures): read again, sharper and larger, and keep what both passes find */
+      if(sc<12){msg.textContent='Reading screenshot again, more carefully…';
+        await worker.setParameters({preserve_interword_spaces:'1',tessedit_pageseg_mode:'11'});
+        const r2=await worker.recognize(binCanvas(img,3400),{},{blocks:true});
+        const rows2=wordsToRows(collectWords(r2.data));const sc2=matchScore(rows2);
+        rows=sc2>sc?rows2.concat(rows):rows.concat(rows2);sc=matchScore(rows);}
+      if(sc<=0){const seen=rows.slice(0,4).map(r=>r.join(' ')).join(' / ').slice(0,120);msg.textContent='No report figures found in "'+f.name+'". It read: "'+seen+'". Paste a screenshot of the full sign-off report (zoom the report to 100% or more), or the Excel cells.';return false;}
       const r=applyRows(rows);save();buildTables();syncInputs();paint();
       const kept=saveShot(f,img);renderDetails();
-      msg.textContent='Updated '+r.upd+' values from screenshot "'+f.name+'". Not found: '+(r.miss.length?r.miss.join(', '):'none')+'. Check the figures against the picture.'+(kept?'':' The picture itself was too large to keep in this browser.');
+      msg.textContent='Updated '+r.upd+' values from screenshot "'+f.name+'". Not found: '+(r.miss.length?r.miss.join(', '):'none')+'. Check the figures against the picture.'+(kept?'':' The picture itself was too large to keep in this browser.');return true;
     }finally{await worker.terminate();}
-  }catch(err){msg.textContent='Could not read "'+f.name+'": '+err.message;}
+  }catch(err){msg.textContent='Could not read "'+f.name+'": '+err.message;return false;}
   finally{URL.revokeObjectURL(url);}
 }
 $('upBtn').addEventListener('click',()=>$('upFile').click());
@@ -357,27 +378,31 @@ $('upFile').addEventListener('change',async e=>{
 /* ---- paste: a screenshot (image) or Excel cells (text) from the clipboard ---- */
 function pastedText(t){const msg=$('upMsg');
   const rows=t.replace(/\r/g,'').split('\n').filter(l=>l.trim()).map(l=>l.split('\t').map(c=>{const v=c.trim();const n=toNum(v);return v!==''&&!isNaN(n)?n:v}));
-  if(matchScore(rows)<=0){msg.textContent='No report figures found in the pasted cells. Copy the full report range from Excel, or paste a screenshot.';return;}
+  if(matchScore(rows)<=0){msg.textContent='No report figures found in the pasted cells. Copy the full report range from Excel, or paste a screenshot.';return false;}
   const r=applyRows(rows);save();buildTables();syncInputs();paint();
   try{localStorage.removeItem(SHOTKEY)}catch(_){}sqShotDirty=true;renderDetails();
-  msg.textContent='Updated '+r.upd+' values from the pasted Excel cells. Not found: '+(r.miss.length?r.miss.join(', '):'none')+'.';}
+  msg.textContent='Updated '+r.upd+' values from the pasted Excel cells. Not found: '+(r.miss.length?r.miss.join(', '):'none')+'.';return true;}
 function pastedImage(blob){const ext=(blob.type.split('/')[1]||'png');return readShot(new File([blob],'pasted screenshot.'+ext,{type:blob.type||'image/png'}));}
-document.addEventListener('paste',e=>{
-  const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return; /* normal typing into a box */
-  const cd=e.clipboardData;if(!cd)return;
-  for(const it of cd.items){if(it.kind==='file'&&/^image\//.test(it.type)){e.preventDefault();pastedImage(it.getAsFile());return;}}
-  const tx=cd.getData('text/plain');if(tx&&tx.trim()){e.preventDefault();pastedText(tx);}
-});
-$('pasteBtn').addEventListener('click',async()=>{const msg=$('upMsg');
-  try{
-    if(navigator.clipboard&&navigator.clipboard.read){
-      const items=await navigator.clipboard.read();
-      for(const it of items){const im=it.types.find(x=>/^image\//.test(x));if(im){await pastedImage(await it.getType(im));return;}}
-      for(const it of items){if(it.types.includes('text/plain')){pastedText(await (await it.getType('text/plain')).text());return;}}
-    }else if(navigator.clipboard&&navigator.clipboard.readText){const tx=await navigator.clipboard.readText();if(tx){pastedText(tx);return;}}
-    msg.textContent='Nothing to paste. Copy a screenshot (Win+Shift+S) or the Excel cells first.';
-  }catch(err){msg.textContent='The browser blocked reading the clipboard. Press Ctrl+V on this page instead.';}
-});
+const pbox=$('pbox'),pzone=$('pzone'),pst=$('pst');
+const PZ0=pzone.innerHTML;
+function pmsg(t){pst.textContent=t}
+function openPaste(){pbox.hidden=false;pzone.innerHTML=PZ0;pmsg('');setTimeout(()=>pzone.focus(),0)}
+$('pasteBtn').addEventListener('click',e=>{e.stopPropagation();pbox.hidden?openPaste():(pbox.hidden=true)});
+$('pclose').addEventListener('click',()=>{pbox.hidden=true});
+document.addEventListener('click',e=>{if(!pbox.hidden&&!pbox.contains(e.target)&&e.target.id!=='pasteBtn')pbox.hidden=true});
+pzone.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)&&e.key.length===1)e.preventDefault()}); /* only paste here, no typing */
+async function handlePaste(cd){
+  for(const it of cd.items){if(it.kind==='file'&&/^image\//.test(it.type)){
+    const f=it.getAsFile();const u=URL.createObjectURL(f);pzone.innerHTML='<img alt="Pasted screenshot" src="'+u+'">';
+    pmsg('Reading the screenshot… this can take a minute.');
+    const ok=await pastedImage(f);pmsg($('upMsg').textContent);if(ok)setTimeout(()=>{pbox.hidden=true},1200);return;}}
+  const tx=cd.getData('text/plain');
+  if(tx&&tx.trim()){pzone.innerHTML='<small>Excel cells pasted</small>';const ok=pastedText(tx);pmsg($('upMsg').textContent);if(ok)setTimeout(()=>{pbox.hidden=true},1200);return;}
+  pmsg('Nothing to paste. Copy a screenshot (Win+Shift+S) or the Excel cells first.');
+}
+pzone.addEventListener('paste',e=>{e.preventDefault();e.stopPropagation();handlePaste(e.clipboardData)});
+/* Ctrl+V anywhere else on the page still works */
+document.addEventListener('paste',e=>{const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||pzone.contains(t)))return;if(!e.clipboardData)return;e.preventDefault();openPaste();handlePaste(e.clipboardData)});
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.dataset.p===b.dataset.tab));if(b.dataset.tab==='dt')renderDetails();});
 
 document.getElementById('scope').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#scope button').forEach(t=>t.classList.toggle('on',t===b));S._scope=b.dataset.sc;save();paint();});
