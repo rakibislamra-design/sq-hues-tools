@@ -119,7 +119,7 @@ input[type=number]:focus{outline:2px solid var(--q80);border-color:transparent}
       <h1>Monthly Sign-off Budget vs Actual Sales</h1>
       <small>Order considered up to 28 Feb · Report date <input type="date" id="rdate" data-s="rdate"> · Last update <span id="lastUp">report values</span> · <span id="siteSt"></span> · <a href="sales-signoff-report.html">Original report</a></small>
     </div>
-    <div class="acts"><button class="btn" id="upBtn" type="button">Upload Excel or screenshot</button><button class="btn" id="reset" type="button">Reset to report values</button><input type="file" id="upFile" accept=".xlsx,.xls,.csv,image/*" hidden></div>
+    <div class="acts"><button class="btn" id="upBtn" type="button">Upload Excel or screenshot</button><button class="btn" id="pasteBtn" type="button" title="Copy a screenshot or the Excel cells, then click here (or press Ctrl+V on this page)">&#128203; Paste from Excel / screenshot</button><button class="btn" id="reset" type="button">Reset to report values</button><input type="file" id="upFile" accept=".xlsx,.xls,.csv,image/*" hidden></div>
   </header>
 
   <div class="legend" id="upMsg" style="margin:-4px 2px 0"></div>
@@ -311,7 +311,6 @@ function applyRows(rows){let upd=0;const miss=[];
   let days=null;for(const row of rows)for(const c of row){const m=String(c).match(/(\d+)\s*more days/i);if(m)days=+m[1];}
   if(days!=null){S.days=days;upd++;}
   return{upd,miss};}
-$('upBtn').addEventListener('click',()=>$('upFile').click());
 const TESS_URL='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 let _tess=null;
 function loadTess(){if(window.Tesseract)return Promise.resolve(window.Tesseract);if(_tess)return _tess;_tess=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=TESS_URL;sc.onload=()=>window.Tesseract?res(window.Tesseract):rej(new Error('OCR library did not load'));sc.onerror=()=>rej(new Error('OCR library could not be downloaded'));document.head.appendChild(sc);});return _tess;}
@@ -354,6 +353,30 @@ $('upFile').addEventListener('change',async e=>{
     try{localStorage.removeItem(SHOTKEY)}catch(_){}sqShotDirty=true;renderDetails();
     msg.textContent='Updated '+r.upd+' values from "'+f.name+'" (sheet "'+best.name+'"). Not found: '+(r.miss.length?r.miss.join(', '):'none')+'.';
   }catch(err){msg.textContent='Could not read "'+f.name+'": '+err.message;}
+});
+/* ---- paste: a screenshot (image) or Excel cells (text) from the clipboard ---- */
+function pastedText(t){const msg=$('upMsg');
+  const rows=t.replace(/\r/g,'').split('\n').filter(l=>l.trim()).map(l=>l.split('\t').map(c=>{const v=c.trim();const n=toNum(v);return v!==''&&!isNaN(n)?n:v}));
+  if(matchScore(rows)<=0){msg.textContent='No report figures found in the pasted cells. Copy the full report range from Excel, or paste a screenshot.';return;}
+  const r=applyRows(rows);save();buildTables();syncInputs();paint();
+  try{localStorage.removeItem(SHOTKEY)}catch(_){}sqShotDirty=true;renderDetails();
+  msg.textContent='Updated '+r.upd+' values from the pasted Excel cells. Not found: '+(r.miss.length?r.miss.join(', '):'none')+'.';}
+function pastedImage(blob){const ext=(blob.type.split('/')[1]||'png');return readShot(new File([blob],'pasted screenshot.'+ext,{type:blob.type||'image/png'}));}
+document.addEventListener('paste',e=>{
+  const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return; /* normal typing into a box */
+  const cd=e.clipboardData;if(!cd)return;
+  for(const it of cd.items){if(it.kind==='file'&&/^image\//.test(it.type)){e.preventDefault();pastedImage(it.getAsFile());return;}}
+  const tx=cd.getData('text/plain');if(tx&&tx.trim()){e.preventDefault();pastedText(tx);}
+});
+$('pasteBtn').addEventListener('click',async()=>{const msg=$('upMsg');
+  try{
+    if(navigator.clipboard&&navigator.clipboard.read){
+      const items=await navigator.clipboard.read();
+      for(const it of items){const im=it.types.find(x=>/^image\//.test(x));if(im){await pastedImage(await it.getType(im));return;}}
+      for(const it of items){if(it.types.includes('text/plain')){pastedText(await (await it.getType('text/plain')).text());return;}}
+    }else if(navigator.clipboard&&navigator.clipboard.readText){const tx=await navigator.clipboard.readText();if(tx){pastedText(tx);return;}}
+    msg.textContent='Nothing to paste. Copy a screenshot (Win+Shift+S) or the Excel cells first.';
+  }catch(err){msg.textContent='The browser blocked reading the clipboard. Press Ctrl+V on this page instead.';}
 });
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.dataset.p===b.dataset.tab));if(b.dataset.tab==='dt')renderDetails();});
 
