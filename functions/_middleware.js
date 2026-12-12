@@ -40,9 +40,18 @@ export async function onRequest(ctx) {
 
   /* every page learns who is logged in, and loads the small helper that saves through the site */
   const who = JSON.stringify({ email: s.email, name: s.name || '', role: s.role }).replace(/</g, '\\u003c');
-  const out = new HTMLRewriter().on('head', {
-    element(e) { e.prepend(`<script>window.SQ_USER=${who}</script><script src="/auth.js"></script>`, { html: true }); }
-  }).transform(res);
+  /* every page also gets the phone fixes, and a phone-size setting if the page has none */
+  let hasViewport = false;
+  const out = new HTMLRewriter()
+    .on('meta[name="viewport"]', { element() { hasViewport = true; } })
+    .on('head', {
+      element(e) {
+        e.prepend(`<script>window.SQ_USER=${who}</script><script src="/auth.js"></script>`, { html: true });
+        e.onEndTag(end => {
+          end.before(`${hasViewport ? '' : '<meta name="viewport" content="width=device-width, initial-scale=1">'}<link rel="stylesheet" href="/mobile.css">`, { html: true });
+        });
+      }
+    }).transform(res);
   const r = new Response(out.body, out);
   r.headers.set('Cache-Control', 'private, no-store');
   return r;

@@ -84,7 +84,7 @@ const fmt=ms=>{const d=new Date(ms);return p2(d.getDate())+' '+MN[d.getMonth()]+
 function setTime(t){document.getElementById('lkTime').textContent=t}
 function setSt(t){document.getElementById('lkSt').textContent=t?'· '+t:''}
 /* hide a dashboard's own banner, toolbar and upload panels: this page has its own header now */
-function prep(h){const css='<style>header.ptop,#showControlsRow,label[for=fileInput],#resetBtn,#sourceLine,#dlHtml,#hideControlsBtn{display:none !important}</style>';return /<\/head>/i.test(h)?h.replace(/<\/head>/i,css+'</head>'):css+h}
+function prep(h){const css='<style>header.ptop,#showControlsRow,label[for=fileInput],#resetBtn,#sourceLine,#dlHtml,#hideControlsBtn,header.titleband{display:none !important}</style><link rel="stylesheet" href="/mobile.css">';return /<\/head>/i.test(h)?h.replace(/<\/head>/i,css+'</head>'):css+h}
 const BUILTIN=(()=>{const b=atob(document.getElementById('lkBuiltin').textContent.trim());const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
   /* hide this dashboard's own banner, toolbar and upload panels: this page has its own header now */
   return prep(new TextDecoder('utf-8').decode(u))})();

@@ -93,6 +93,7 @@
     '#sqDlg input{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #D2C7CB;border-radius:8px;font:inherit}' +
     '#sqDlg .r{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}#sqDlg .r button{border:0;border-radius:8px;padding:8px 14px;font:600 12px inherit;cursor:pointer}' +
     '#sqDlg .ok{background:#664356;color:#fff}#sqDlg .no{background:#EFECED;color:#664356}#sqDlg .e{color:#AF4F5A;font-size:12px;min-height:16px;margin-top:8px}' +
+    '@media (max-width:760px){#sqAcc{right:10px;bottom:10px}#sqAcc .b{padding:4px}#sqAcc .b>span:last-child{display:none}#sqAcc .av{width:30px;height:30px}}' +
     '#sqLost{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#AF4F5A;color:#fff;padding:10px 16px;border-radius:10px;z-index:2147483002;font:13px "Segoe UI",Roboto,Arial,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25)}#sqLost a{color:#fff;font-weight:700;margin-left:8px}';
 
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

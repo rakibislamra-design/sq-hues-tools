@@ -1,0 +1,37 @@
+/* Fabric Planning: phone and small-tablet fixes, added to every page by the site.
+   Only applies on narrow screens; desktop is unchanged. */
+@media (max-width: 760px) {
+  /* OTT Updater (Line Plan, T33, PFP, Hanger, Yarn): header wraps instead of squeezing the title */
+  .qtop { flex-wrap: wrap; gap: 8px 10px; padding: 9px 12px; }
+  .qtop .qttl { flex: 1 1 calc(100% - 76px); min-width: 0; }
+  .qtop .qsp { display: none; }
+  .qtop .qcur { white-space: normal; order: 3; }
+  .qtop .qmenu { order: 4; }
+  .qtop .qttl h1 { font-size: 15px !important; line-height: 1.25 !important; overflow-wrap: anywhere; }
+}
+@media (max-width: 760px) {
+  /* OTT overview cards: long labels wrap instead of running into the numbers */
+  .krh > span:first-child, .krh > span:first-child .ed { white-space: normal !important; overflow-wrap: anywhere; }
+  .krh { align-items: center; column-gap: 8px; }
+}
+@media (max-width: 760px) {
+  /* Daily loading plan (Dyeing Planning Tool): header in one column, buttons wrap in rows */
+  .app:has(#list.list) > header { grid-template-columns: 1fr !important; }
+  .app:has(#list.list) > header > * { min-width: 0; max-width: 100%; }
+  .app:has(#list.list) > header * { flex-wrap: wrap; }
+  .app:has(#list.list) > header button, .app:has(#list.list) > header [class*=pill] { white-space: normal; }
+}
+@media (max-width: 760px) {
+  /* Single Raw Yarn Shortage (uploaded file): KPI cards share the width evenly */
+  main.page section.kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  main.page .kpi-stack, main.page .kpi { min-width: 0; }
+}
+@media (max-width: 760px) {
+  /* Home: update cards put the download button under the text */
+  .ub > .u { flex-wrap: wrap; row-gap: 8px; }
+  .ub > .u > :not(button):not(svg):not(.ic) { flex: 1 1 calc(100% - 72px); min-width: 0; }
+  .ub > .u > button.dl { margin-left: auto; }
+  /* Fabric Knit Q (uploaded file): KPI cards in two columns instead of a side-scrolling strip */
+  #kp.kp { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; overflow: visible !important; }
+  #kp.kp > * { min-width: 0; }
+}
