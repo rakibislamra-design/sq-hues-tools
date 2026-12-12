@@ -64,8 +64,9 @@ export function cookieOf(request, name = COOKIE) {
   const m = c.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)'));
   return m ? m[1] : '';
 }
-export const setCookie = (token, secure) =>
-  `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}${secure ? '; Secure' : ''}`;
+/* remember = stay logged in for SESSION_DAYS; otherwise the browser forgets the login when it closes */
+export const setCookie = (token, secure, remember = true) =>
+  `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax${remember ? `; Max-Age=${SESSION_DAYS * 86400}` : ''}${secure ? '; Secure' : ''}`;
 export const clearCookie = secure => `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure ? '; Secure' : ''}`;
 
 /* the logged-in person for this request, or null */
@@ -86,9 +87,10 @@ export async function getSession(request, env) {
   return out;
 }
 
-export async function newSession(env, request, email) {
+export async function newSession(env, request, email, remember = true) {
   const token = randHex(32), id = await sha256(token), now = Date.now(), m = meta(request);
+  const life = remember ? SESSION_DAYS * 86400e3 : 12 * 3600e3;
   await env.DB.prepare('INSERT INTO sessions(id,email,created,last_seen,exp,ua,ip,country,last_page) VALUES(?,?,?,?,?,?,?,?,?)')
-    .bind(id, email, now, now, now + SESSION_DAYS * 86400e3, m.ua, m.ip, m.country, '').run();
+    .bind(id, email, now, now, now + life, m.ua, m.ip, m.country, '').run();
   return token;
 }

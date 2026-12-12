@@ -72,12 +72,13 @@ async function login(ctx) {
       return json({ error: 'Your access is blocked. Please contact the admin.' }, 403);
     }
   }
-  const token = await newSession(env, request, email);
+  const remember = b.remember !== false;
+  const token = await newSession(env, request, email, remember);
   await db.prepare('UPDATE users SET last_login = ? WHERE email = ?').bind(Date.now(), email).run();
   await log(db, email, 'login', '', request);
   /* keep the activity history to one year */
   ctx.waitUntil(db.prepare('DELETE FROM logs WHERE at < ?').bind(Date.now() - 365 * 86400e3).run());
-  return json({ ok: true, role: user.role }, 200, { 'Set-Cookie': setCookie(token, secure) });
+  return json({ ok: true, role: user.role }, 200, { 'Set-Cookie': setCookie(token, secure, remember) });
 }
 
 async function logout(ctx) {

@@ -1,54 +1,151 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Log in · Fabric Planning</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#664356">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2E2028">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#664356;background:radial-gradient(1200px 600px at 15% 0%,#7C5D6D 0%,#664356 45%,#4f3443 100%);display:flex;align-items:center;justify-content:center;padding:20px}
-.card{width:min(400px,100%);background:#fff;border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.35);overflow:hidden}
-.top{background:#664356;padding:26px 24px 22px;text-align:center;color:#fff}
-.top img{width:84px;height:84px;border-radius:20px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
-.top h1{margin:14px 0 2px;font-size:20px;letter-spacing:.3px}
-.top p{margin:0;font-size:12px;color:#E6DFE1;letter-spacing:2px;text-transform:uppercase}
-form{padding:22px 24px 24px}
-label{display:block;font-size:12px;color:#7C5D6D;margin:12px 0 5px;font-weight:600}
-input{width:100%;padding:11px 12px;border:1px solid #D2C7CB;border-radius:10px;font:15px inherit;color:#664356;outline:none;background:#fff}
-input:focus{border-color:#664356;box-shadow:0 0 0 3px #E6DFE1}
-.pw{position:relative}.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:#7C5D6D;font-size:12px;cursor:pointer;padding:6px}
-.go{width:100%;margin-top:18px;background:#664356;color:#fff;border:0;border-radius:10px;padding:12px;font:600 15px inherit;cursor:pointer}
-.go:hover{background:#7C5D6D}.go:disabled{opacity:.6;cursor:wait}
-.msg{min-height:18px;margin-top:12px;font-size:13px;text-align:center}
-.msg.err{color:#AF4F5A}.msg.ok{color:#366083}
-.foot{text-align:center;font-size:11px;color:#957B87;padding:0 24px 18px}
+html,body{margin:0;min-height:100%}
+body{font-family:'Plus Jakarta Sans',"Segoe UI",Roboto,Arial,sans-serif;background:#2E2028;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;color:#F4F1F2;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px}
+a{color:#C4B1AD}a:hover{color:#ECE6E3}
+.card{width:min(1100px,100%);min-height:600px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:28px;overflow:hidden;border:1px solid rgba(255,255,255,.09);background:#3A2A33;box-shadow:0 40px 90px rgba(0,0,0,.45)}
+/* left: fabric panel */
+.art{position:relative;overflow:hidden;padding:52px;background:#5A3E4E;display:flex;flex-direction:column}
+.art svg.d{position:absolute;bottom:0;height:92%;width:110%}
+.brand{position:relative;display:flex;align-items:center;gap:12px}
+.brand img{width:26px;height:46px;object-fit:contain}
+.brand span{font-size:15px;font-weight:700;color:#ECE6E3;letter-spacing:.5px}
+.hello{position:relative;margin-top:110px}
+.hello h1{margin:0;font-size:54px;line-height:1.05;font-weight:800;color:#fff}
+.hello p{margin:18px 0 0;font-size:19px;line-height:1.45;color:#DED5D0}
+.hello .bar{width:64px;height:3px;border-radius:3px;background:#B7A19B;margin-top:22px}
+.fib{position:absolute;bottom:60px;width:2px;height:16px;border-radius:2px;background:#DED5D0;opacity:0;animation:fibre 7s ease-in infinite}
+/* right: form */
+.form{padding:64px 72px;display:flex;flex-direction:column;justify-content:center}
+.form h2{margin:0;font-size:38px;font-weight:800}
+.form .sub{margin:8px 0 32px;font-size:16px;color:#C4B1AD}
+.fieldwrap{position:relative}
+.fieldwrap+.fieldwrap{margin-top:16px}
+.fieldwrap>svg{position:absolute;left:18px;top:17px;pointer-events:none}
+.fld{width:100%;height:54px;padding:0 18px 0 52px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.10);color:#F4F1F2;font:16px 'Plus Jakarta Sans',sans-serif;transition:border-color .2s,background .2s}
+.fld::placeholder{color:#B29EA6}
+.fld:focus{outline:none;border-color:#B29EA6;background:rgba(255,255,255,.14)}
+#pw{padding-right:56px}
+.eye{position:absolute;right:6px;top:5px;width:44px;height:44px;border:0;border-radius:10px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.eye:focus-visible{outline:2px solid #B29EA6}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;font-size:14px}
+.row label{display:flex;align-items:center;gap:10px;color:#E6DFE1;cursor:pointer;min-height:44px}
+.row input{width:18px;height:18px;accent-color:#B29EA6;margin:0}
+.row a{font-weight:600;text-decoration:none;padding:12px 0}
+.note{margin:4px 0 0;padding:10px 14px;border-radius:10px;background:rgba(183,161,155,.16);color:#ECE6E3;font-size:13px}
+.go{width:100%;margin-top:22px;height:56px;border:0;border-radius:14px;background:linear-gradient(90deg,#7C5D6D,#664356 60%,#4F3443);color:#fff;font:700 17px 'Plus Jakarta Sans',sans-serif;cursor:pointer;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 24px rgba(102,67,86,.45)}
+.go:disabled{cursor:wait;opacity:.9}
+.go .lbl{position:relative}
+.spin{display:none;width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite;position:relative}
+.go.busy .spin{display:inline-block}
+.msg{min-height:20px;margin-top:14px;font-size:14px;text-align:center}
+.msg.err{color:#E7B3B8}.msg.ok{color:#C9D7E6}
+.foot{margin:18px 0 0;font-size:13px;color:#B29EA6;text-align:center}
+.sr{position:absolute;left:-9999px}
+/* motion */
+@keyframes drape{0%,100%{transform:translateX(0)}50%{transform:translateX(-24px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes stitch{to{stroke-dashoffset:-56}}
+@keyframes fibre{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-260px);opacity:0}}
+@keyframes flip{0%,55%{transform:perspective(400px) rotateY(0)}75%{transform:perspective(400px) rotateY(180deg)}95%,100%{transform:perspective(400px) rotateY(360deg)}}
+@keyframes grow{from{width:0}to{width:64px}}
+@keyframes shine{0%{left:-40%}60%,100%{left:120%}}
+.drape{animation:drape 10s ease-in-out infinite}.drape2{animation:drape 14s ease-in-out infinite reverse}
+.rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}.d4{animation-delay:.32s}.d5{animation-delay:.4s}
+.stitch{stroke-dasharray:14 14;animation:stitch 1.6s linear infinite}
+.flip{animation:flip 4s ease-in-out infinite;transform-style:preserve-3d}
+.grow{animation:grow 1s .5s ease-out both}
+.shine{position:absolute;top:0;bottom:0;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);animation:shine 3.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none !important}}
+/* phone: fabric band on top, form below */
+@media (max-width:760px){
+  body{padding:0;align-items:stretch;background-image:none}
+  .card{grid-template-columns:1fr;border-radius:0;border:0;min-height:100vh;box-shadow:none;background:#2E2028;align-content:start}
+  .art{height:280px;padding:28px 24px;border-radius:0 0 28px 28px}
+  .art svg.d{width:120%;height:42%}
+  .brand img{width:20px;height:36px}.brand span{font-size:14px}
+  .hello{margin-top:28px}.hello h1{font-size:38px}.hello p{font-size:15px;margin-top:10px}.hello .bar{display:none}
+  .form{padding:28px 24px calc(32px + env(safe-area-inset-bottom))}
+  .form h2{font-size:28px}.form .sub{margin:6px 0 22px;font-size:15px}
+  .fld{height:52px}
+}
 </style></head>
 <body>
-<div class="card">
- <div class="top"><img src="icon-192.png" alt="Q Collection"><h1>Fabric Planning</h1><p>SQ Hues · Q Collection</p></div>
- <form id="f" autocomplete="on">
-  <label for="em">Email</label><input id="em" type="email" autocomplete="username" required autofocus>
-  <label for="pw">Password</label><div class="pw"><input id="pw" type="password" autocomplete="current-password" required><button type="button" id="eye">Show</button></div>
-  <button class="go" id="go" type="submit">Log in</button>
-  <div class="msg" id="msg"></div>
- </form>
- <div class="foot">Forgot your password? Ask the admin to reset it.</div>
-</div>
+<main class="card rise" aria-labelledby="ttl">
+ <section class="art" aria-hidden="true">
+  <svg class="d drape" viewBox="0 0 600 640" preserveAspectRatio="none" style="left:0">
+   <path d="M0 360 C120 300 200 400 320 350 S520 290 600 330 L600 640 L0 640 Z" fill="#7C5D6D" opacity="0.6"/>
+   <path d="M0 430 C140 380 230 470 360 420 S540 380 600 410 L600 640 L0 640 Z" fill="#957B87" opacity="0.5"/>
+  </svg>
+  <svg class="d drape2" viewBox="0 0 600 640" preserveAspectRatio="none" style="left:-5%">
+   <path d="M0 500 C110 460 220 540 340 495 S530 455 600 480 L600 640 L0 640 Z" fill="#41303A" opacity="0.92"/>
+   <path d="M0 500 C110 460 220 540 340 495 S530 455 600 480" fill="none" stroke="#B7A19B" stroke-width="1" opacity="0.35"/>
+   <path class="stitch" d="M0 500 C110 460 220 540 340 495 S530 455 600 480" fill="none" stroke="#ECE6E3" stroke-width="2.4" stroke-linecap="round" opacity="0.8"/>
+  </svg>
+  <span class="fib" style="left:12%;animation-delay:0s"></span><span class="fib" style="left:28%;animation-delay:2.3s"></span>
+  <span class="fib" style="left:46%;animation-delay:4.1s"></span><span class="fib" style="left:63%;animation-delay:1.2s"></span>
+  <span class="fib" style="left:80%;animation-delay:3.4s"></span><span class="fib" style="left:90%;animation-delay:5.2s"></span>
+  <div class="brand"><img class="flip" src="q-mark.png" alt=""><span>Fabric Planning</span></div>
+  <div class="hello"><h1 class="rise d1">Welcome<br>Back!</h1><p>Log in to your fabric<br>planning dashboards.</p><div class="bar grow"></div></div>
+ </section>
+ <section class="form">
+  <h2 id="ttl" class="rise d2">Sign In</h2>
+  <p class="sub">Enter your account details</p>
+  <form id="f" autocomplete="on" novalidate>
+   <div class="fieldwrap rise d3">
+    <label class="sr" for="em">Email address</label>
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C4B1AD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+    <input class="fld" id="em" type="email" autocomplete="username" placeholder="Email address" required autofocus>
+   </div>
+   <div class="fieldwrap rise d4">
+    <label class="sr" for="pw">Password</label>
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C4B1AD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+    <input class="fld" id="pw" type="password" autocomplete="current-password" placeholder="Password" required>
+    <button class="eye" id="eye" type="button" aria-label="Show password" aria-pressed="false">
+     <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#DED5D0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M4 4l16 16" style="display:none"/></svg>
+    </button>
+   </div>
+   <div class="row">
+    <label><input id="rem" type="checkbox" checked>Remember me</label>
+    <a href="#" id="fg">Forgot password?</a>
+   </div>
+   <p class="note" id="fgNote" hidden>Ask your admin to reset it from the Admin page.</p>
+   <button class="go rise d5" id="go" type="submit"><span class="shine" aria-hidden="true"></span><span class="spin" aria-hidden="true"></span><span class="lbl" id="lbl">Login</span></button>
+   <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  </form>
+  <p class="foot">SQ Hues · Q Collection · Quality Seeks Quality</p>
+ </section>
+</main>
 <script>
+const $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search);
-const msg=(t,ok)=>{const m=document.getElementById('msg');m.textContent=t||'';m.className='msg '+(ok?'ok':'err');};
+const msg=(t,ok)=>{const m=$('msg');m.textContent=t||'';m.className='msg '+(ok?'ok':'err');};
 if(q.get('m')==='blocked')msg('Your access is blocked. Please contact the admin.');
-document.getElementById('eye').onclick=()=>{const p=document.getElementById('pw');p.type=p.type==='password'?'text':'password';document.getElementById('eye').textContent=p.type==='password'?'Show':'Hide';};
-document.getElementById('f').addEventListener('submit',async e=>{
-  e.preventDefault();const b=document.getElementById('go');b.disabled=true;msg('');
+try{const r=localStorage.getItem('sqhues.remember');if(r==='0')$('rem').checked=false;}catch(e){}
+$('eye').onclick=()=>{const p=$('pw'),show=p.type==='password';p.type=show?'text':'password';$('slash').style.display=show?'':'none';$('eye').setAttribute('aria-label',show?'Hide password':'Show password');$('eye').setAttribute('aria-pressed',String(show));};
+$('fg').onclick=e=>{e.preventDefault();$('fgNote').hidden=!$('fgNote').hidden;};
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const em=$('em').value.trim(),pw=$('pw').value,rem=$('rem').checked;
+  if(!em||!pw){msg('Enter your email and password.');return;}
+  const b=$('go');b.disabled=true;b.classList.add('busy');$('lbl').textContent='Signing in…';msg('');
+  try{localStorage.setItem('sqhues.remember',rem?'1':'0');}catch(_){}
   try{
-    const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',
-      body:JSON.stringify({email:document.getElementById('em').value,password:document.getElementById('pw').value})});
+    const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email:em,password:pw,remember:rem})});
     const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.ok){msg('Welcome',true);let n=q.get('next')||'/';if(!/^\/(?!\/)/.test(n))n='/';location.replace(n);return;}
+    if(r.ok&&j.ok){$('lbl').textContent='Welcome';let n=q.get('next')||'/';if(!/^\/(?!\/)/.test(n))n='/';location.replace(n);return;}
     msg(j.error||'Could not log in. Try again.');
   }catch(err){msg('No connection. Check the internet and try again.');}
-  b.disabled=false;
+  b.disabled=false;b.classList.remove('busy');$('lbl').textContent='Login';
 });
 </script>
 </body></html>
