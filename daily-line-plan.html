@@ -285,7 +285,7 @@ const pctTxt=(r,p)=>p?`${(r/p*100).toFixed(1)}%`:"–";
 const cls=x=>x>=0.95?"good":x>=0.7?"mid":"bad";
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-const SITE=(()=>{ const h=location.hostname; if(!/\.github\.io$/i.test(h))return null; const owner=h.split(".")[0]; const seg=location.pathname.split("/").filter(Boolean); const repo=seg.length&&!/\.html?$/i.test(seg[0])?seg[0]:`${owner}.github.io`; return {owner,repo}; })();
+const SITE=(()=>{ const h=location.hostname; if(!/\.github\.io$/i.test(h))return /^https?:$/.test(location.protocol)&&location.hostname!=="localhost"?{owner:"rakibislamra-design",repo:"sq-hues-tools"}:null; const owner=h.split(".")[0]; const seg=location.pathname.split("/").filter(Boolean); const repo=seg.length&&!/\.html?$/i.test(seg[0])?seg[0]:`${owner}.github.io`; return {owner,repo}; })();
 const rawURL=f=>SITE?`https://raw.githubusercontent.com/${SITE.owner}/${SITE.repo}/data/${f}`:f;
 
 const EMB=/*PPDATA*/null;   // filled by the OTT Updater when it writes this file

@@ -2608,6 +2608,7 @@ function cfgLoad(){let c={};try{c=JSON.parse(localStorage.getItem(LS)||'{}')}cat
   const h=location.hostname,seg=location.pathname.split('/').filter(Boolean);
   if(!c.owner&&h.endsWith('.github.io'))c.owner=h.split('.')[0];
   if(!c.repo&&h.endsWith('.github.io'))c.repo=seg.length&&!/\.html?$/i.test(seg[0])?seg[0]:h;
+  if(!c.owner&&/^https?:$/.test(location.protocol)&&h!=='localhost'){c.owner='rakibislamra-design';c.repo=c.repo||'sq-hues-tools';}
   c.branch=c.branch||'doc-master-data';if(c.auto===undefined)c.auto=true;return c;}
 let cfg=cfgLoad();
 function cfgSave(){try{localStorage.setItem(LS,JSON.stringify(cfg))}catch(e){}}

@@ -175,6 +175,11 @@ a{color:inherit;text-decoration:none}
 .mc .big input.hk{font:800 26px/1 var(--f);color:var(--q);width:130px}
 .mc .subs .s input.hk{font:700 15px var(--f);color:var(--fg);width:88px}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#664356">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>/* installable app (Windows / Android): register the app helper on the live site */
+if('serviceWorker' in navigator && location.protocol==='https:') addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </head>
 <body>
 <div class="app" id="app">
@@ -234,7 +239,7 @@ const AI_URL = "https://sq-hues-ai.rakib-islamra.workers.dev";   /* paste your W
 /* ============ EDIT HERE: menu ============
    status "live" = opens the page; "soon" = shows "will be live soon". */
 /* every menu link opens inside the live site */
-const BASE = "https://rakibislamra-design.github.io/sq-hues-tools/";
+const BASE = /^https?:$/.test(location.protocol) ? "" : "https://rakibislamra-design.github.io/sq-hues-tools/"; /* on the live site, links stay on whichever address it is served from */
 const MENU = [
   { sec:"REPORT", items:[
     { group:"Line Plan", link:"ott-updater.html?view=pp", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>', items:[

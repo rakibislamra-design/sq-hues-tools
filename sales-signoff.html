@@ -195,7 +195,7 @@ input[type=number]:focus{outline:2px solid var(--q80);border-color:transparent}
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 /* ---- share with everyone: save to the site with the same key as the OTT / 280+217 tools ---- */
-const SQS=(()=>{const h=location.hostname;if(!/\.github\.io$/i.test(h))return null;const o=h.split('.')[0],seg=location.pathname.split('/').filter(Boolean);return{owner:o,repo:seg.length&&!/\.html?$/i.test(seg[0])?seg[0]:o+'.github.io'}})();
+const SQS=(()=>{const h=location.hostname;if(!/\.github\.io$/i.test(h))return /^https?:$/.test(location.protocol)&&location.hostname!=="localhost"?{owner:"rakibislamra-design",repo:"sq-hues-tools"}:null;const o=h.split('.')[0],seg=location.pathname.split('/').filter(Boolean);return{owner:o,repo:seg.length&&!/\.html?$/i.test(seg[0])?seg[0]:o+'.github.io'}})();
 const sqKey=()=>{try{return localStorage.getItem('sqhues.sitekey')||''}catch(e){return''}};
 async function sqGh(k,m,p,b){const r=await fetch(`https://api.github.com/repos/${SQS.owner}/${SQS.repo}${p}`,{method:m,headers:{Authorization:'Bearer '+k,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(r.status===401?'key not accepted (expired?)':r.status===403?'key has no write access':j.message||'GitHub error '+r.status);e.status=r.status;throw e}return j}
 const sqB64=t=>{const u=new TextEncoder().encode(t);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
