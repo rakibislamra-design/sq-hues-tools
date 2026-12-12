@@ -1,7 +1,7 @@
 /* /api/... : login, the GitHub save service and the admin actions. */
 import {
   OWNER, REPO, PROTECTED, ROLES, json, log, hashPw, same, randHex, newSession,
-  setCookie, clearCookie, cookieOf, sha256, ghApi
+  setCookie, clearCookie, cookieOf, sha256, ghApi, forget
 } from '../_core.js';
 
 const EDIT = ['editor', 'admin'];
@@ -85,7 +85,7 @@ async function logout(ctx) {
   const secure = new URL(request.url).protocol === 'https:';
   const t = cookieOf(request);
   if (t) await env.DB.prepare('UPDATE sessions SET revoked = 1 WHERE id = ?').bind(await sha256(t)).run();
-  await log(env.DB, ctx.data.user.email, 'logout', '', request);
+  forget(); await log(env.DB, ctx.data.user.email, 'logout', '', request);
   return json({ ok: true }, 200, { 'Set-Cookie': clearCookie(secure) });
 }
 
@@ -190,7 +190,7 @@ async function admin(ctx, a) {
       await log(db, me.email, 'user-added', `${email} as ${role}`, request);
     } else {
       await db.prepare('UPDATE users SET name = ?, role = ? WHERE email = ?').bind(name, role, email).run();
-      if (ex.role !== role) await log(db, me.email, 'role-changed', `${email}: ${ex.role} → ${role}`, request);
+      forget(); if (ex.role !== role) await log(db, me.email, 'role-changed', `${email}: ${ex.role} → ${role}`, request);
       if (pw) {
         const salt = randHex(16);
         await db.prepare('UPDATE users SET pw = ?, salt = ? WHERE email = ?').bind(await hashPw(pw, salt), salt, email).run();
@@ -206,7 +206,7 @@ async function admin(ctx, a) {
     if (email === me.email) return json({ error: 'You cannot block yourself.' }, 400);
     await db.prepare('UPDATE users SET blocked = ? WHERE email = ?').bind(blocked, email).run();
     if (blocked) await db.prepare('UPDATE sessions SET revoked = 1 WHERE email = ?').bind(email).run();
-    await log(db, me.email, blocked ? 'blocked' : 'unblocked', email, request);
+    forget(); await log(db, me.email, blocked ? 'blocked' : 'unblocked', email, request);
     return json({ ok: true });
   }
 
@@ -217,7 +217,7 @@ async function admin(ctx, a) {
       db.prepare('DELETE FROM users WHERE email = ?').bind(email),
       db.prepare('UPDATE sessions SET revoked = 1 WHERE email = ?').bind(email)
     ]);
-    await log(db, me.email, 'user-removed', email, request);
+    forget(); await log(db, me.email, 'user-removed', email, request);
     return json({ ok: true });
   }
 
@@ -230,7 +230,7 @@ async function admin(ctx, a) {
   if (a === '/revoke' && m === 'POST') {
     if (b.email) await db.prepare('UPDATE sessions SET revoked = 1 WHERE email = ?').bind(clean(b.email)).run();
     else await db.prepare('UPDATE sessions SET revoked = 1 WHERE id = ?').bind(String(b.id || '')).run();
-    await log(db, me.email, 'signed-out', b.email ? clean(b.email) : 'one device', request);
+    forget(); await log(db, me.email, 'signed-out', b.email ? clean(b.email) : 'one device', request);
     return json({ ok: true });
   }
 

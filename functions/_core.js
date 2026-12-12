@@ -69,16 +69,21 @@ export const setCookie = (token, secure) =>
 export const clearCookie = secure => `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure ? '; Secure' : ''}`;
 
 /* the logged-in person for this request, or null */
+/* a save makes several calls in a row: remember each login for 2 minutes so only the first call checks the database */
+const CACHE = new Map(), CACHE_MS = 120000;
+export const forget = () => CACHE.clear();
 export async function getSession(request, env) {
   const token = cookieOf(request);
   if (!token || !/^[0-9a-f]{64}$/.test(token)) return null;
   const id = await sha256(token);
+  const hit = CACHE.get(id);
+  if (hit && Date.now() - hit.t < CACHE_MS) return hit.s;
   const s = await env.DB.prepare(
     `SELECT s.id, s.email, s.last_seen, u.name, u.role, u.blocked FROM sessions s JOIN users u ON u.email = s.email
      WHERE s.id = ? AND s.revoked = 0 AND s.exp > ?`).bind(id, Date.now()).first();
-  if (!s) return null;
-  if (s.blocked) return { blocked: true, email: s.email };
-  return s;
+  const out = !s ? null : s.blocked ? { blocked: true, email: s.email } : s;
+  if (out && !out.blocked) { if (CACHE.size > 500) CACHE.clear(); CACHE.set(id, { s: out, t: Date.now() }); }
+  return out;
 }
 
 export async function newSession(env, request, email) {
