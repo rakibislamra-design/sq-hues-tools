@@ -451,11 +451,13 @@ buildTables();syncInputs();
 renderDetails();
 paint();
 /* open with the newest figures: from the site if someone saved later than this device */
-(async()=>{const j=await sqLoad('sales-data','sales.json');const el=document.getElementById('siteSt');if(!j||!j.d){if(el&&SQS)el.textContent='';return;}
+(async()=>{const j=await sqLoad('sales-data','sales.json');const el=document.getElementById('siteSt');if(!j||!j.d){if(SQS&&S.savedAt&&sqKey()){sqShotDirty=true;sqQueue();}else if(el&&SQS)el.textContent='';return;}
   const lt=Date.parse(S.savedAt||0)||0,st=Date.parse(j.at||j.d.savedAt||0)||0;
   if(st>lt){const sc=S._scope;S=j.d;S._scope=S._scope||sc||'all';try{localStorage.setItem(KEY,JSON.stringify({v:1,d:S}))}catch(e){}buildTables();syncInputs();paint();if(el)el.textContent='latest from the site';
     const sh=await sqLoad('sales-data','sales-shot.json');try{if(sh&&sh.url)localStorage.setItem(SHOTKEY,JSON.stringify(sh));else localStorage.removeItem(SHOTKEY)}catch(e){}renderDetails();}
-  else if(el)el.textContent=st===lt?'same as the site':'this device is newer than the site';})();
+  else if(st===lt){if(el)el.textContent='same as the site';}
+  else if(sqKey()){sqShotDirty=true;sqQueue();} /* this device has newer figures: send them to the site now */
+  else if(el)el.textContent='not shared yet · add the site key once in OTT Updater on this address, then everyone sees it';})();
 </script>
 </body>
 </html>

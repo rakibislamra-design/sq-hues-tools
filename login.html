@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in · Fabric Planning</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#664356">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#664356;background:radial-gradient(1200px 600px at 15% 0%,#7C5D6D 0%,#664356 45%,#4f3443 100%);display:flex;align-items:center;justify-content:center;padding:20px}
+.card{width:min(400px,100%);background:#fff;border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.35);overflow:hidden}
+.top{background:#664356;padding:26px 24px 22px;text-align:center;color:#fff}
+.top img{width:84px;height:84px;border-radius:20px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.top h1{margin:14px 0 2px;font-size:20px;letter-spacing:.3px}
+.top p{margin:0;font-size:12px;color:#E6DFE1;letter-spacing:2px;text-transform:uppercase}
+form{padding:22px 24px 24px}
+label{display:block;font-size:12px;color:#7C5D6D;margin:12px 0 5px;font-weight:600}
+input{width:100%;padding:11px 12px;border:1px solid #D2C7CB;border-radius:10px;font:15px inherit;color:#664356;outline:none;background:#fff}
+input:focus{border-color:#664356;box-shadow:0 0 0 3px #E6DFE1}
+.pw{position:relative}.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:#7C5D6D;font-size:12px;cursor:pointer;padding:6px}
+.go{width:100%;margin-top:18px;background:#664356;color:#fff;border:0;border-radius:10px;padding:12px;font:600 15px inherit;cursor:pointer}
+.go:hover{background:#7C5D6D}.go:disabled{opacity:.6;cursor:wait}
+.msg{min-height:18px;margin-top:12px;font-size:13px;text-align:center}
+.msg.err{color:#AF4F5A}.msg.ok{color:#366083}
+.foot{text-align:center;font-size:11px;color:#957B87;padding:0 24px 18px}
+</style></head>
+<body>
+<div class="card">
+ <div class="top"><img src="icon-192.png" alt="Q Collection"><h1>Fabric Planning</h1><p>SQ Hues · Q Collection</p></div>
+ <form id="f" autocomplete="on">
+  <label for="em">Email</label><input id="em" type="email" autocomplete="username" required autofocus>
+  <label for="pw">Password</label><div class="pw"><input id="pw" type="password" autocomplete="current-password" required><button type="button" id="eye">Show</button></div>
+  <button class="go" id="go" type="submit">Log in</button>
+  <div class="msg" id="msg"></div>
+ </form>
+ <div class="foot">Forgot your password? Ask the admin to reset it.</div>
+</div>
+<script>
+const q=new URLSearchParams(location.search);
+const msg=(t,ok)=>{const m=document.getElementById('msg');m.textContent=t||'';m.className='msg '+(ok?'ok':'err');};
+if(q.get('m')==='blocked')msg('Your access is blocked. Please contact the admin.');
+document.getElementById('eye').onclick=()=>{const p=document.getElementById('pw');p.type=p.type==='password'?'text':'password';document.getElementById('eye').textContent=p.type==='password'?'Show':'Hide';};
+document.getElementById('f').addEventListener('submit',async e=>{
+  e.preventDefault();const b=document.getElementById('go');b.disabled=true;msg('');
+  try{
+    const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',
+      body:JSON.stringify({email:document.getElementById('em').value,password:document.getElementById('pw').value})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.ok){msg('Welcome',true);let n=q.get('next')||'/';if(!/^\/(?!\/)/.test(n))n='/';location.replace(n);return;}
+    msg(j.error||'Could not log in. Try again.');
+  }catch(err){msg('No connection. Check the internet and try again.');}
+  b.disabled=false;
+});
+</script>
+</body></html>

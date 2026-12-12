@@ -1,0 +1,49 @@
+/* Runs before every page, file and API call on the site.
+   Nobody gets past it without logging in; blocked people are sent back to the login page. */
+import { init, getSession, json } from './_core.js';
+
+/* open without logging in: the login page itself and what an installed app needs to show its icon */
+const PUBLIC = /^\/(login(\.html)?|api\/login|manifest\.webmanifest|sw\.js|icon-[\w-]+\.png|apple-touch-icon\.png|favicon\.ico)$/;
+
+export async function onRequest(ctx) {
+  const { request, env } = ctx;
+  const url = new URL(request.url);
+  const p = url.pathname;
+
+  if (!env.DB) return new Response('Setup needed: connect the D1 database to this project with the variable name DB.', { status: 500 });
+  await init(env.DB);
+
+  if (PUBLIC.test(p)) return ctx.next();
+
+  const s = await getSession(request, env);
+  if (!s || s.blocked) {
+    if (p.startsWith('/api/')) return json({ error: s ? 'blocked' : 'login' }, 401);
+    const next = encodeURIComponent(p + url.search);
+    return Response.redirect(new URL(`/login?next=${next}${s ? '&m=blocked' : ''}`, url).href, 302);
+  }
+  ctx.data.user = s;
+
+  /* source code of the login system and repo housekeeping files are not served */
+  if (/^\/(functions\/|\.git|readme)/i.test(p)) return new Response('Not found', { status: 404 });
+  if (/^\/admin(\.html)?$/.test(p) && s.role !== 'admin') return Response.redirect(new URL('/', url).href, 302);
+
+  /* remember when this person was last active, and which page */
+  const now = Date.now();
+  const isPage = !p.startsWith('/api/') && (p === '/' || /\.html$/.test(p) || !/\.[a-z0-9]+$/i.test(p));
+  if (isPage || now - (s.last_seen || 0) > 120000) {
+    ctx.waitUntil(env.DB.prepare('UPDATE sessions SET last_seen = ?, last_page = COALESCE(?, last_page) WHERE id = ?')
+      .bind(now, isPage ? (p === '/' ? '/index' : p.replace(/\.html$/, '')) : null, s.id).run());
+  }
+
+  const res = await ctx.next();
+  if (!(res.headers.get('Content-Type') || '').includes('text/html')) return res;
+
+  /* every page learns who is logged in, and loads the small helper that saves through the site */
+  const who = JSON.stringify({ email: s.email, name: s.name || '', role: s.role }).replace(/</g, '\\u003c');
+  const out = new HTMLRewriter().on('head', {
+    element(e) { e.prepend(`<script>window.SQ_USER=${who}</script><script src="/auth.js"></script>`, { html: true }); }
+  }).transform(res);
+  const r = new Response(out.body, out);
+  r.headers.set('Cache-Control', 'private, no-store');
+  return r;
+}
