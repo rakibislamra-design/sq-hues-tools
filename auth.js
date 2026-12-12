@@ -74,6 +74,32 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   }
 
+  /* dashboards drawn inside frames on the same page get the phone fixes too */
+  function frameCss(f) {
+    var go = function () {
+      try {
+        var d = f.contentDocument;
+        if (!d || !d.head || d.querySelector('link[data-sq-mobile]')) return;
+        var l = d.createElement('link');
+        l.rel = 'stylesheet'; l.href = location.origin + '/mobile.css'; l.setAttribute('data-sq-mobile', '');
+        d.head.appendChild(l);
+      } catch (e) {}
+    };
+    f.addEventListener('load', go); go();
+  }
+  var startFrames = function () {
+    document.querySelectorAll('iframe').forEach(frameCss);
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        m.addedNodes.forEach(function (n) {
+          if (n.nodeType !== 1) return;
+          if (n.tagName === 'IFRAME') frameCss(n); else if (n.querySelectorAll) n.querySelectorAll('iframe').forEach(frameCss);
+        });
+      });
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startFrames); else startFrames();
+
   if (window.top !== window) return; /* the account button only on the main window */
 
   var css = '#sqAcc{position:fixed;right:14px;bottom:14px;z-index:2147483000;font:13px "Segoe UI",Roboto,Arial,sans-serif}' +
