@@ -53,6 +53,8 @@ export async function onRequest(ctx) {
       }
     }).transform(res);
   const r = new Response(out.body, out);
-  r.headers.set('Cache-Control', 'private, no-store');
+  /* pages are always fresh; a saved file read by its commit id may stay in the browser */
+  const keep = p.startsWith('/api/') && /immutable/.test(res.headers.get('Cache-Control') || '');
+  r.headers.set('Cache-Control', keep ? 'private, max-age=31536000, immutable' : 'private, no-store');
   return r;
 }

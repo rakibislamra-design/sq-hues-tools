@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SQ Hues Tools AI</title>
+<title>Fabric Planning Tools</title>
 <style>
 :root{
   --q:#664356;--q80:#7C5D6D;--q60:#957B87;--q40:#B29EA6;--q20:#D2C7CB;--q10:#E6DFE1;--q5:#EFECED;
@@ -17,9 +17,8 @@ html,body{margin:0}
 body{font-family:var(--f);background:var(--bg);color:var(--fg);min-height:100vh}
 [hidden]{display:none!important}
 a{color:inherit;text-decoration:none}
-.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.app{display:grid;grid-template-columns:auto 1fr;min-height:100vh}
 /* sidebar */
-.side{background:var(--side);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow:auto}
 .logo{display:flex;align-items:center;gap:10px;padding:2px 6px 14px}
 .logo .m{width:36px;height:36px;border-radius:10px;background:var(--q);color:#fff;display:grid;place-items:center;font:800 18px var(--f)}
 .logo b{font-size:14.5px;line-height:1.1;display:block}.logo span{font-size:10.5px;color:var(--muted)}
@@ -115,6 +114,8 @@ a{color:inherit;text-decoration:none}
 .toast b{display:block;font-size:13.5px}
 .status{color:var(--muted);font-size:13px;padding:24px 0;text-align:center}
 .menu-btn{display:none}
+@media (max-width:760px){.menu-btn{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;border:0;background:none;padding:0;font:700 15px var(--f);color:var(--q);cursor:pointer}
+  .menu-btn span{width:42px;height:42px;border-radius:11px;background:var(--q);display:grid;place-items:center;box-shadow:0 4px 12px rgba(102,67,86,.28)}.menu-btn img{width:33px}}
 .aiFab{position:fixed;right:22px;bottom:22px;z-index:25;display:inline-flex;align-items:center;gap:8px;background:var(--q);color:#fff;border:0;border-radius:999px;padding:12px 18px;font:600 13.5px var(--f);box-shadow:0 10px 26px rgba(102,67,86,.35);cursor:pointer}
 .aiFab svg,#aiNav svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .aiPanel{position:fixed;right:22px;bottom:22px;z-index:35;width:400px;max-width:calc(100vw - 32px);height:min(620px,calc(100vh - 44px));background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px rgba(43,32,39,.25);display:flex;flex-direction:column;overflow:hidden}
@@ -145,9 +146,6 @@ a{color:inherit;text-decoration:none}
 @media (max-width:900px){.aiPanel{right:8px;bottom:8px;height:calc(100vh - 16px)}.aiFab{right:14px;bottom:14px}}
 @media (max-width:900px){
   .app{grid-template-columns:1fr}
-  .side{position:fixed;inset:0 auto 0 0;width:260px;z-index:40;transform:translateX(-100%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.2)}
-  .app.nav-open .side{transform:none}
-  .menu-btn{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 12px;font:600 13px var(--f);color:var(--q)}
   .main{padding:16px}
   .ub,.kp{grid-template-columns:1fr}
   .clock h1{font-size:22px}
@@ -183,17 +181,10 @@ if('serviceWorker' in navigator && location.protocol==='https:') addEventListene
 </head>
 <body>
 <div class="app" id="app">
-  <aside class="side" id="side">
-    <a class="logo" href="index.html" title="Home" style="text-decoration:none;color:inherit"><div class="m">Q</div><div><b>SQ Hues Tools</b><span>Quality Seeks Quality</span></div></a>
-
-
-    <div id="navMenu"></div>
-
-    <div class="foot">Times in Bangladesh time (Dhaka), taken from the internet</div>
-  </aside>
+  <aside class="side" id="side" data-sqnav="dock" aria-label="Menu"></aside>
 
   <main class="main">
-    <button class="menu-btn" id="menuBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu</button>
+    <button class="menu-btn" id="menuBtn" type="button" title="Menu"><span><img src="q-collection.png" alt=""></span>Fabric Planning Tools</button>
 
     <div class="ub">
       <div class="u">
@@ -236,45 +227,8 @@ if('serviceWorker' in navigator && location.protocol==='https:') addEventListene
 <script>
 /* ============ EDIT HERE: AI helper link (Cloudflare Worker) ============ */
 const AI_URL = "https://sq-hues-ai.rakib-islamra.workers.dev";   /* paste your Worker link here, e.g. "https://sq-hues-ai.yourname.workers.dev" */
-/* ============ EDIT HERE: menu ============
-   status "live" = opens the page; "soon" = shows "will be live soon". */
-/* every menu link opens inside the live site */
+/* the menu (left side bar) is in nav.js: edit the MENU list there */
 const BASE = /^https?:$/.test(location.protocol) ? "" : "https://rakibislamra-design.github.io/sq-hues-tools/"; /* on the live site, links stay on whichever address it is served from */
-const MENU = [
-  { sec:"REPORT", items:[
-    { group:"Line Plan", link:"ott-updater.html?view=pp", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>', items:[
-      { name:"Insight", link:"ott-updater.html?view=lps", status:"live" },
-      { name:"Mill Queue", link:"ott-updater.html?view=mq", status:"live" },
-      { name:"Yarn Shortage", link:"ott-updater.html?view=ys", status:"live" },
-      { name:"Hanger", link:"ott-updater.html?view=hg", status:"live" },
-      { name:"Capacity", link:"ott-updater.html?view=cap", status:"live" },
-      { name:"Plan vs Performance", link:"ott-updater.html?view=pp", status:"live" }
-    ]},
-    { name:"T33", link:"ott-updater.html?view=t33", status:"live", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>' },
-    { group:"AOP / PFP", link:"aop-wip.html", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>', items:[
-      { name:"PFP Plan to Performance", link:"ott-updater.html?view=pfp", status:"live" },
-      { name:"AOP WIP Status", link:"aop-wip.html", status:"live" }
-    ]},
-    { group:"Dye Q / Knit Q", link:"doc-master.html?view=dyeq", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>', items:[
-      { name:"Dye Q", link:"doc-master.html?view=dyeq", status:"live" },
-      { name:"Knit Q", link:"knit-queue.html", status:"live" }
-    ]},
-    { name:"Single Raw Yarn Shortage", link:"single-raw-yarn-shortage.html", status:"live", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>' },
-    { group:"Sales Sign-off", link:"sales-signoff.html", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>', items:[
-      { name:"Dynamic Dashboard", link:"sales-signoff.html", status:"live" },
-      { name:"Original Report", link:"sales-signoff-report.html", status:"live" }
-    ]}
-  ]},
-  { sec:"DAILY UPDATE", items:[
-    { name:"280+217 Update", link:"doc-master.html", status:"live", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>' },
-    { name:"OTT Updater", link:"ott-updater.html?view=pp", status:"live", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>' },
-    { name:"Daily Loading Plan", link:"loading-plan.html", status:"live", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>' }
-  ]},
-  { sec:"WEEKLY PLAN", items:[
-    { name:"Weekly planning meeting", link:"planning-meeting.html", status:"live", icon:'<path d="M4 6h16M4 12h10M4 18h6"/>' }
-  ]}
-];
-/* ========================================= */
 
 const REPO={owner:"rakibislamra-design",repo:"sq-hues-tools"};
 const SITE=(()=>{const h=location.hostname;if(!/\.github\.io$/i.test(h))return REPO;const owner=h.split(".")[0];const seg=location.pathname.split("/").filter(Boolean);const repo=seg.length&&!/\.html?$/i.test(seg[0])?seg[0]:`${owner}.github.io`;return{owner,repo}})();
@@ -296,18 +250,7 @@ const ICON=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
 /* ---- menu ---- */
 function toast(t,b){const el=$("toast");el.innerHTML=`<b>${esc(t)}</b>${esc(b)}`;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),3200)}
 function go(it){ if(it.status==="live"&&it.link){const v=/ott-updater\.html\?view=([a-z0-9]+)/.exec(it.link); if(v){try{localStorage.setItem("sqhues.view",v[1])}catch(e){}} location.href=/^https?:/.test(it.link)?it.link:BASE+it.link;return} toast(`${it.name}`,"This tool will be live soon."); }
-const NAVOPEN=(()=>{try{return JSON.parse(localStorage.getItem("sqhues.navOpen")||"[]")}catch(e){return []}})();
-function drawNav(){
-  const dot=it=>it.status==="live"?'<span class="dot" title="Live"></span>':'<span class="soon-tag">SOON</span>';
-  $("navMenu").innerHTML=MENU.map((sec,si)=>`<div class="sec">${esc(sec.sec)}</div>`+sec.items.map((it,ii)=>(x=>`<div class="rbox">${x}</div>`)(it.group
-    ? `<div class="grp${NAVOPEN.includes(it.group)?" open":""}"><div class="nav gh"><span class="go" data-gl="${si}.${ii}" title="Open ${esc(it.group)}">${ICON(it.icon)}<span class="nm">${esc(it.group)}</span></span><span class="tg" data-g="${esc(it.group)}" title="Show the list"><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div><div class="sub">${it.items.map((c,ci)=>`<button class="nav s" data-n="${si}.${ii}.${ci}"><span class="nm">${esc(c.name)}</span>${dot(c)}${c.sub?`<small>${esc(c.sub)}</small>`:""}</button>`).join("")}</div></div>`
-    : `<button class="nav${it.sub?" s2":""}" data-n="${si}.${ii}">${ICON(it.icon)}<span class="nm">${esc(it.name)}${it.sub?`<small>${esc(it.sub)}</small>`:""}</span>${it.status==="live"||sec.sec==="REPORT"?'<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>':dot(it)}</button>`)).join("")).join("");
-  document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{const [s,i,c]=b.dataset.n.split(".").map(Number);const it=MENU[s].items[i];go(c==null?it:it.items[c])});
-  document.querySelectorAll("[data-gl]").forEach(b=>b.onclick=()=>{const [s,i]=b.dataset.gl.split(".").map(Number);go({...MENU[s].items[i],name:MENU[s].items[i].group,status:"live"})});
-  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=e=>{e.stopPropagation();const g=b.closest(".grp");g.classList.toggle("open");const k=b.dataset.g,o=g.classList.contains("open"),x=NAVOPEN.indexOf(k);if(o&&x<0)NAVOPEN.push(k);if(!o&&x>=0)NAVOPEN.splice(x,1);try{localStorage.setItem("sqhues.navOpen",JSON.stringify(NAVOPEN))}catch(e){}});
-}
-$("menuBtn").onclick=e=>{e.stopPropagation();$("app").classList.toggle("nav-open")};
-document.addEventListener("click",e=>{if(!$("side").contains(e.target))$("app").classList.remove("nav-open")});
+$("menuBtn").onclick=e=>{e.stopPropagation();if(window.SQNav)SQNav.open()};
 
 /* ---- clock: internet time, shown in Bangladesh time (Asia/Dhaka) whatever the PC clock says ---- */
 const TZ="Asia/Dhaka"; let OFF=0, NET=false;
@@ -407,21 +350,25 @@ async function loadSales(){
 }
 /* Dye Q: same rows as the Dye Q Dashboard (default view, Block excluded) */
 async function loadDyeQ(){
+  const sha=SHA['doc-master-data']; if(sha&&SNAP.dyeSha===sha&&LIVE.dye)return;
   try{const r=await fetch(raw('Dye Q Dashboard.html','doc-master-data')+'?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;
     const h=await r.text();const i=h.indexOf('const RAW=');if(i<0)return;const j=h.indexOf(';\nconst _n=',i);if(j<0)return;
     const R=JSON.parse(h.slice(i+10,j));let t=0,ti=0,to=0;
     for(const x of R){if(/^block/i.test(String(x[1]||'')))continue;const q=+x[10]||0;t+=q;if(x[0]==='I')ti+=q;else if(x[0]==='O')to+=q;}
-    LIVE.dye={t,ti,to};renderKpi();}catch(e){}
+    LIVE.dye={t,ti,to};SNAP.dyeSha=sha;renderKpi();}catch(e){}
 }
 /* Knit Q: open the Knit Q page out of sight and read its own KPI cards */
 let KQF=null;
-function loadKnitQ(){
+async function loadKnitQ(){
+  if(KQF)return;
+  const sha=await resolveSha('tab-links');
+  if(sha&&SNAP.knitSha===sha&&LIVE.knit&&Date.now()-(SNAP.knitAt||0)<30*60*1000)return;
   if(KQF)return;
   KQF=document.createElement('iframe');KQF.setAttribute('aria-hidden','true');KQF.tabIndex=-1;
   KQF.style.cssText='position:absolute;left:-10000px;top:0;width:1400px;height:900px;border:0;visibility:hidden';
   let n=0;const poll=()=>{n++;try{const d=KQF.contentDocument,w=KQF.contentWindow,ks=w&&w.kqReady===true&&d&&d.querySelectorAll('#kp .k');
       if(ks&&ks.length>=4){const g={};ks.forEach(k=>{const l=((k.querySelector('span')||{}).textContent||'').trim().toLowerCase();g[l]=((k.querySelector('b')||{}).textContent||'').trim();});
-        LIVE.knit={tot:g['net knitting balance'],ih:g['hues in-house'],h2:g['hues-2'],out:g['outside mills']};renderKpi();
+        LIVE.knit={tot:g['net knitting balance'],ih:g['hues in-house'],h2:g['hues-2'],out:g['outside mills']};SNAP.knitSha=sha;SNAP.knitAt=Date.now();renderKpi();
         setTimeout(()=>{try{KQF.remove()}catch(e){}KQF=null},300);return;}}catch(e){}
     if(n<120)setTimeout(poll,500);else{try{KQF.remove()}catch(e){}KQF=null;}};
   KQF.onload=()=>setTimeout(poll,300);KQF.src='knit-queue.html';document.body.appendChild(KQF);
@@ -455,6 +402,12 @@ const KCARDS=[
   {cls:'c6',t:'Hangers',link:'ott-updater.html?view=hg'}
 ];
 const WAIT='–';
+/* speed: the page shows the last figures at once (kept on this device), then refreshes them */
+const SNAPK='sqhues.home.v1';let SNAP={};
+function restoreSnap(){try{SNAP=JSON.parse(localStorage.getItem(SNAPK)||'{}')||{};}catch(e){SNAP={};}
+  if(SNAP.live)Object.assign(LIVE,SNAP.live); if(SNAP.auto)Object.assign(AUTO,SNAP.auto);
+  for(const id of ['ottStamp','docStamp','lpStamp'])if(SNAP[id]&&$(id))$(id).innerHTML=SNAP[id];}
+let snapT=0;function saveSnap(){clearTimeout(snapT);snapT=setTimeout(()=>{try{SNAP.live=LIVE;SNAP.auto=AUTO;for(const id of ['ottStamp','docStamp','lpStamp'])SNAP[id]=$(id).innerHTML;localStorage.setItem(SNAPK,JSON.stringify(SNAP));}catch(e){}},400);}
 function mcard(c,big,neg,bl,subs){
   return `<div class="mc ${c.cls}" role="link" tabindex="0" data-link="${c.link}" title="Open ${c.t}"><div class="t">${c.t}<span class="go">→</span></div>`+
     `<div class="big ${neg?'neg':''}">${big}</div><div class="bl">${bl}</div>`+
@@ -477,6 +430,7 @@ function renderKpi(){
   { const h=L.hg; out.push(mcard(KCARDS[5],h?nf(h.all):WAIT,false,'total hanger batches',
       [['Line plan pending',h?nf(h.lp):WAIT],['Line plan qty',h?nf(h.kg)+' kg':WAIT]])); }
   g.innerHTML=out.join('');
+  saveSnap();
 }
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.mc[data-link]');if(c)go({name:c.querySelector('.t').firstChild.textContent,status:'live',link:c.dataset.link});});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const c=e.target.closest&&e.target.closest('.mc[data-link]');if(c)c.click();});
@@ -512,7 +466,7 @@ async function load(){
   } else {
     $("docStamp").textContent="Not saved to the site yet";
   }
-  renderKpi(); loadSales(); setTimeout(loadKnitQ,800);
+  renderKpi(); loadSales(); setTimeout(loadKnitQ,(window.requestIdleCallback?0:600));
 }
 /* ---- daily output from 280+217 (same figures as the DOC master page) ---- */
 function parseRep(t){const m=/^(\d{1,2})-([A-Za-z]{3})-(\d{2,4})$/.exec(t||"");if(!m)return null;const y=+m[3]<100?2000+ +m[3]:+m[3];return new Date(Date.UTC(y,MON.indexOf(m[2]),+m[1]))}
@@ -797,7 +751,7 @@ $("aiForm").onsubmit=e=>{e.preventDefault();ask($("aiIn").value)};
 $("aiIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask($("aiIn").value)}});
 $("aiIn").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(120,e.target.scrollHeight)+"px"});
 
-drawNav(); renderKpi(); load(); setInterval(()=>{if(!document.hidden)load()},10*60*1000);
+restoreSnap(); renderKpi(); load(); setInterval(()=>{if(!document.hidden)load()},10*60*1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 </script>
 </body>

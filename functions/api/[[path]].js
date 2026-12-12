@@ -18,6 +18,7 @@ export async function onRequest(ctx) {
     const u = ctx.data.user;
     if (!u) return json({ error: 'login' }, 401);
     if (p === '/logout' && m === 'POST') return await logout(ctx);
+    if (p === '/me' && m === 'POST') return await setName(ctx);
     if (p === '/me') return json({ email: u.email, name: u.name || '', role: u.role });
     if (p === '/password' && m === 'POST') return await changePw(ctx);
     if (p.startsWith('/gh/')) return await ghProxy(ctx, p.slice(3), url.search);
@@ -107,6 +108,34 @@ async function changePw(ctx) {
   return json({ ok: true });
 }
 
+/* everyone can change the name shown for them (not their email or access) */
+async function setName(ctx) {
+  const { request, env } = ctx;
+  const u = ctx.data.user;
+  let b = {};
+  try { b = await request.json(); } catch (e) {}
+  const name = String(b.name || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (!name) return json({ error: 'Type your name.' }, 400);
+  await env.DB.prepare('UPDATE users SET name = ? WHERE email = ?').bind(name, u.email).run();
+  forget();
+  await log(env.DB, u.email, 'name-changed', name, request);
+  return json({ ok: true, name });
+}
+
+/* a file or git object read by its commit id never changes: keep a copy at Cloudflare and in the browser */
+const FOREVER = 'private, max-age=31536000, immutable';
+async function cached(ctx, key, make) {
+  const cache = caches.default, k = new Request('https://sq-cache.invalid/' + key);
+  const hit = await cache.match(k);
+  if (hit) { const h = new Headers(hit.headers); h.set('Cache-Control', FOREVER); return new Response(hit.body, { status: 200, headers: h }); }
+  const r = await make();
+  if (r.status !== 200) return r;
+  const keep = new Response(r.body, r); keep.headers.set('Cache-Control', 'public, max-age=31536000');
+  ctx.waitUntil(cache.put(k, keep.clone()).catch(() => {}));
+  const out = new Response(keep.body, keep); out.headers.set('Cache-Control', FOREVER);
+  return out;
+}
+
 /* ---------- GitHub save and read service ---------- */
 /* Pages still call GitHub the way they always did; the site sends the call on with its own key,
    only the calls the dashboards need are allowed, and only editors and admins can save. */
@@ -132,7 +161,7 @@ async function ghProxy(ctx, rest, search) {
     if (m === 'PATCH') branch = decodeURIComponent(rest.replace('/git/refs/heads/', ''));
     if (branch && PROTECTED.includes(branch.toLowerCase())) return json({ message: 'The site code cannot be changed from the website.' }, 403);
   }
-  const r = await fetch(`${ghApi(env)}/repos/${OWNER}/${REPO}${rest}${m === 'GET' ? search : ''}`, {
+  const send = () => fetch(`${ghApi(env)}/repos/${OWNER}/${REPO}${rest}${m === 'GET' ? search : ''}`, {
     method: m,
     headers: {
       Authorization: 'Bearer ' + env.GH_TOKEN,
@@ -143,6 +172,12 @@ async function ghProxy(ctx, rest, search) {
     },
     body
   });
+  if (m === 'GET' && /^\/git\/(commits|trees|blobs)\/[0-9a-f]{40}$/.test(rest))
+    return cached(ctx, 'gh' + rest + search + '|' + (request.headers.get('Accept') || ''), async () => {
+      const r = await send();
+      return new Response(r.body, { status: r.status, headers: { 'Content-Type': r.headers.get('Content-Type') || 'application/json', 'Cache-Control': 'no-store' } });
+    });
+  const r = await send();
   if (branch && r.ok) ctx.waitUntil(log(env.DB, u.email, 'save', branch, request));
   return new Response(r.body, { status: r.status, headers: { 'Content-Type': r.headers.get('Content-Type') || 'application/json', 'Cache-Control': 'no-store' } });
 }
@@ -154,11 +189,14 @@ async function rawProxy(ctx, rest) {
   if (!mm) return json({ error: 'Not found' }, 404);
   if (!env.GH_TOKEN) return json({ error: 'Setup needed: GH_TOKEN' }, 500);
   const ref = decodeURIComponent(mm[1]), path = mm[2];
+  const get = async () => {
   const r = await fetch(`${ghApi(env)}/repos/${OWNER}/${REPO}/contents/${path}?ref=${encodeURIComponent(ref)}`, {
     headers: { Authorization: 'Bearer ' + env.GH_TOKEN, Accept: 'application/vnd.github.raw+json', 'User-Agent': 'sq-hues-fabric-planning', 'X-GitHub-Api-Version': '2022-11-28' }
   });
   const ext = (path.split('?')[0].split('.').pop() || '').toLowerCase();
   return new Response(r.body, { status: r.status, headers: { 'Content-Type': r.ok ? (TYPES[ext] || 'application/octet-stream') : 'text/plain', 'Cache-Control': 'no-store' } });
+  };
+  return /^[0-9a-f]{40}$/.test(ref) ? cached(ctx, 'raw/' + ref + '/' + path, get) : get();
 }
 
 /* ---------- admin ---------- */
