@@ -497,6 +497,7 @@ header.fover::after{background:rgba(239,230,235,.92)}
 .bcard.hold{outline:1.5px dashed #B8737B;outline-offset:-2px}
 .bend{width:40px;flex:none;align-self:stretch}.bend.over{box-shadow:inset 3px 0 0 var(--qp)}
 .bempty{padding:10px;color:var(--muted);font-size:11.5px}
+.lpsite{font-size:12px;color:#7C5D6D;white-space:nowrap;margin-left:8px}.lpsite b{color:#664356}.lpsite.bad{color:#AF4F5A}
 </style>
 </head>
 <body>
@@ -516,7 +517,7 @@ header.fover::after{background:rgba(239,230,235,.92)}
     </div>
   </div>
   <div class="hcol">
-  <div class="row1"><nav class="mcs" id="mcs" aria-label="Machine"></nav><button class="autop" id="autoPlan" title="Add every ready combo on all machines to the plan: knit done (no KBL), LD given, no “hold” written anywhere, and not over 102% Req Qty Kg. Block orders are never included.">⚡ Auto plan</button><span class="sp qsum" id="qsum"></span></div>
+  <div class="row1"><nav class="mcs" id="mcs" aria-label="Machine"></nav><button class="autop" id="autoPlan" title="Add every ready combo on all machines to the plan: knit done (no KBL), LD given, no “hold” written anywhere, and not over 102% Req Qty Kg. Block orders are never included.">⚡ Auto plan</button><span class="sp qsum" id="qsum"></span><span class="lpsite" id="lpSite" title="The Loading plan file and the plan are saved on the site for everyone"></span></div>
   <div class="row2">
   <span class="hb">
     <button class="hb2 home" id="home" title="Back to the top of the list (Ctrl + Home)">↑ Top</button>
@@ -1504,7 +1505,7 @@ const saveF=()=>{try{localStorage.setItem('mclp-filt3',JSON.stringify(FILT))}cat
 let C=new Map();
 let VIEW=[], VIEWPL=0, pending=0;   // frozen display order until Refresh
 function toast(m,act,fn){const t=$('toast');t.textContent=m;if(act){const b=document.createElement('button');b.className='tact';b.textContent=act;b.onclick=()=>{t.hidden=true;fn();};t.appendChild(b);}t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,act?6000:2400);}
-function save(){store.set('mclp-state',S);}
+function save(){store.set('mclp-state',S); if(window.lpSiteQueue) lpSiteQueue();}
 
 // ---------- combos ----------
 function stRank(c){ if(c.can) return 0; const r=(c.body.rm||'').toUpperCase(); if(r.includes('H/S'))return 1; if(r.includes('LAST'))return 2; if(r.includes('LD'))return 3; if(r==='KBL')return 4; return 5; }
@@ -2903,10 +2904,68 @@ async function loadBuf(name,buf,note){
     const before=MCS.reduce((a,k)=>a+(S.plan[k]||[]).length,0);
     D=d; LABEL=f.name; store.set('mclp-data',{label:LABEL,data:D}); S.plan={}; S.ed={}; S.cx={}; S.over={}; S.del={}; build(); const nf=MCS.reduce((a,k)=>a+(S.plan[k]||[]).length,0); S.seeded=LABEL;
     { const pl=new Set(); for(const k in S.plan) for(const id of S.plan[k]||[]) pl.add(id); for(const id in PIN) if(!pl.has(id)) delete PIN[id]; savePin(); }
-    save(); refreshView(); $('busy').textContent='';
+    save(); refreshView(); $('busy').textContent=''; if(window.lpSiteFile&&!LPSITE_IN) lpSiteFile(f.name,buf);
     toast(note||`Loaded ${f.name}. ${nf} SL with a Plan Date are planned, in the file's M/C and SL order.`);
   }catch(err){ console.error(err); $('busy').textContent=''; toast('Could not read this file: '+(err.message||err)); }
 }
+
+/* ---------- saved on the site (branch loading-data): the Loading plan file + the plan made on it ----------
+   Editors and admins: a loaded file and every change to the plan are saved (a few seconds after the last change).
+   Everyone: opening the page brings the latest saved plan. Only the latest save is kept. */
+let LPSITE_IN=false;
+(function(){
+  const OWNER='rakibislamra-design', REPO='sq-hues-tools', BR='loading-data', XL='loading-plan.xlsx', PJ='plan.json';
+  const U=window.SQ_USER||{}, CAN=U.role==='editor'||U.role==='admin';
+  const A=`https://api.github.com/repos/${OWNER}/${REPO}`, RAW=(sha,f)=>`https://raw.githubusercontent.com/${OWNER}/${REPO}/${sha}/${f}`;
+  const st=(t,bad)=>{ const e=$('lpSite'); if(e){ e.innerHTML=t; e.classList.toggle('bad',!!bad); } };
+  const hm=d=>new Date(d).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+  async function gh(m,path,body){ const r=await fetch(A+path,{method:m,headers:{'Content-Type':'application/json',Accept:'application/vnd.github+json'},body:body?JSON.stringify(body):undefined});
+    const j=await r.json().catch(()=>({})); if(!r.ok){ const e=new Error(j.message||('GitHub '+r.status)); e.status=r.status; throw e; } return j; }
+  async function head(){ try{ const r=await fetch(A+'/commits/'+BR,{headers:{Accept:'application/vnd.github.sha'}}); return r.ok?(await r.text()).trim():null; }catch(e){ return null; } }
+  const b64=buf=>{ const u=new Uint8Array(buf); let s=''; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); };
+  let MARK=store.get('mclp-site')||{}, T=null, BUSY=false, AGAIN=false, NEWFILE=null, READY=false;   /* nothing is saved until the site has been read */
+  const planDoc=()=>({v:1,at:new Date().toISOString(),by:U.name||U.email||'',label:LABEL,fileSha:NEWFILE?null:MARK.fileSha||null,state:S,pin:PIN});
+  async function push(){
+    if(BUSY){ AGAIN=true; return; } BUSY=true; st('Saving to the site…');
+    try{
+      const tree=[]; let base=null;
+      if(!NEWFILE&&!MARK.fileSha){ if(!FILE||!FILE.buf){ try{ FILE=await IDB.get(); }catch(e){} } if(FILE&&FILE.buf) NEWFILE=FILE.buf; }   /* first save from this device: send its file too */
+      if(NEWFILE){ const bl=await gh('POST','/git/blobs',{content:b64(NEWFILE),encoding:'base64'}); MARK.fileSha=bl.sha; tree.push({path:XL,mode:'100644',type:'blob',sha:bl.sha}); NEWFILE=null; }
+      else if(MARK.fileSha) tree.push({path:XL,mode:'100644',type:'blob',sha:MARK.fileSha});
+      else { const h=await head(); if(h){ const c=await gh('GET','/git/commits/'+h); base=c.tree.sha; } }
+      const doc=planDoc(); doc.fileSha=MARK.fileSha||null;
+      tree.push({path:PJ,mode:'100644',type:'blob',content:JSON.stringify(doc)});
+      const t=await gh('POST','/git/trees',base?{base_tree:base,tree}:{tree});
+      const c=await gh('POST','/git/commits',{message:`Loading plan ${doc.at.slice(0,16)} by ${doc.by} (latest only)`,tree:t.sha,parents:[]});
+      try{ await gh('PATCH','/git/refs/heads/'+BR,{sha:c.sha,force:true}); }
+      catch(e){ if(e.status===404||e.status===422) await gh('POST','/git/refs',{ref:'refs/heads/'+BR,sha:c.sha}); else throw e; }
+      MARK.sha=c.sha; MARK.at=doc.at; store.set('mclp-site',MARK); st(`Saved on the site · <b>${hm(doc.at)}</b>`);
+    }catch(e){ st('✕ Not saved on the site: '+esc(e.message||e),true); }
+    finally{ BUSY=false; if(AGAIN){ AGAIN=false; push(); } }
+  }
+  window.lpSiteQueue=()=>{ if(!CAN||LPSITE_IN||!READY) return; st('Changes not saved yet…'); clearTimeout(T); T=setTimeout(push,4000); };
+  window.lpSiteFile=(name,buf)=>{ if(!CAN) return; NEWFILE=buf.slice(0); if(!READY) return; clearTimeout(T); T=setTimeout(push,800); };
+  /* opening the page (or coming back to it): take the latest plan saved on the site */
+  async function pull(){ try{ await pull0(); } finally{ READY=true; if(NEWFILE&&!T&&!BUSY) T=setTimeout(push,800); } }
+  async function pull0(){
+    const h=await head(); if(!h){ st(CAN?'Not on the site yet · load the file to save it for everyone':'No plan saved on the site yet'); return; }
+    if(h===MARK.sha){ st(`On the site · <b>${hm(MARK.at)}</b>`); return; }
+    if(T||BUSY||NEWFILE) return;   /* this device has a file or changes on the way: they win */
+    try{
+      st('Taking the latest plan from the site…');
+      const pj=await (await fetch(RAW(h,PJ))).json();
+      LPSITE_IN=true;
+      if(pj.fileSha&&pj.fileSha!==MARK.fileSha||pj.label!==LABEL){ const r=await fetch(RAW(h,XL)); if(!r.ok) throw new Error('file '+r.status); await loadBuf(pj.label,await r.arrayBuffer(),`Loaded the plan saved by ${pj.by||'someone'} · ${hm(pj.at)}`); }
+      S=Object.assign({plan:{},over:{},split:[],ed:{},del:{},cx:{}},pj.state||{}); S.seeded=LABEL; PIN=pj.pin||{}; store.set('mclp-pin',PIN); store.set('mclp-state',S);
+      build(); refreshView();
+      MARK={sha:h,fileSha:pj.fileSha,at:pj.at}; store.set('mclp-site',MARK);
+      st(`On the site · <b>${hm(pj.at)}</b>${pj.by?' · '+esc(pj.by):''}`);
+    }catch(e){ st('✕ Could not read the site: '+esc(e.message||e),true); }
+    finally{ LPSITE_IN=false; }
+  }
+  setTimeout(pull,300);
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') pull(); });
+})();
 
 build(); if(S.seeded!==LABEL){ S.plan={}; S.ed={}; S.cx={}; S.seeded=LABEL; build(); } save(); refreshView();
 })();

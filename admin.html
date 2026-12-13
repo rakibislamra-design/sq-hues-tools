@@ -150,7 +150,7 @@ function device(ua){ua=ua||'';
   const br=/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/SamsungBrowser/.test(ua)?'Samsung Internet':/CriOS|Chrome\//.test(ua)?'Chrome':/FxiOS|Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'Browser';
   return os+' · '+br;}
 const EV={'login':'Logged in','login-failed':'Wrong password','login-blocked':'Blocked login try','logout':'Logged out','save':'Saved data','user-added':'Added person','role-changed':'Changed role','blocked':'Blocked','unblocked':'Unblocked','user-removed':'Removed person','password-reset':'Reset password','password-changed':'Changed own password','signed-out':'Signed out devices','admin-created':'First admin set up'};
-const BR={'data':'Line plan / OTT','foc-data':'FOC edits','sales-data':'Sales sign-off','knitq-data':'Knit Q','tab-links':'Knit Q / Yarn link','doc-master-data':'280+217 / Dye Q','meeting-data':'Weekly meeting','aop-data':'AOP WIP'};
+const BR={'data':'Line plan / OTT','foc-data':'FOC edits','loading-data':'Loading plan','sales-data':'Sales sign-off','knitq-data':'Knit Q','tab-links':'Knit Q / Yarn link','doc-master-data':'280+217 / Dye Q','meeting-data':'Weekly meeting','aop-data':'AOP WIP'};
 async function api(path,body){const r=await fetch('/api/admin'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Error '+r.status));return j;}
 function amsg(t,ok){const m=$('aMsg');m.textContent=t||'';m.className='msg '+(ok?'ok':'err');}
 

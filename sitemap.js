@@ -67,9 +67,9 @@ window.SITEMAP = [
       by: 'Run on this page: 1 Fabric Plan / Hues Feedback, 2 DOC 280+217, 3 AOP release report (optional), 4 Line Plan-FOC-AOP-Hanger.',
       note: 'This one run feeds Insight, Mill Queue, Yarn Shortage, Hanger, Capacity, Plan vs Performance, T33, PFP and FOC.' },
     { name: 'Daily Loading Plan', open: '/loading-plan.html', code: ['loading-plan.html'],
-      find: ['fileIn (drop the Loading plan .xlsx)', 'mclp- (settings kept in the browser)'],
-      data: [], by: 'Drop the Loading plan .xlsx on the page.',
-      note: 'Not saved to the site: each person works on the file they drop, on their own device.' }
+      find: ['fileIn (drop the Loading plan .xlsx)', 'loadBuf (reads a file)', 'lpSiteQueue, lpSiteFile, pull (saving on the site)', 'mclp- (settings kept in the browser)'],
+      data: [['loading-data', 'loading-plan.xlsx, plan.json (the plan made on it)']], by: 'Load, drop or Update the Loading plan file, then plan (editors and admins); saved a few seconds after each change.',
+      note: 'Everyone opening the page gets the latest saved file and plan. Column filters and view settings stay on each device.' }
   ]},
   { sec: 'WEEKLY PLAN', items: [
     { name: 'Weekly planning meeting', open: '/planning-meeting.html', code: ['planning-meeting.html'],
@@ -100,6 +100,6 @@ window.LINKMAP = [
   ['Globe button', 'HTML file or link', 'tab-links', '*-link.json · html', 'Knit Q · Single Raw Yarn', 'knit-queue · single-raw…'],
   ['Paste screenshot', 'or Excel cells', 'sales-data', 'sales.json', 'Sales Sign-off', 'sales-signoff.html'],
   ['Save in the meeting', 'notes and files', 'meeting-data', 'state.json · files', 'Weekly meeting', 'planning-meeting.html'],
-  ['Drop loading plan', 'this device only', '', '', 'Daily Loading Plan', 'loading-plan.html']
+  ['Load file and plan', 'drop, Update, drag', 'loading-data', 'xlsx · plan.json', 'Daily Loading Plan', 'loading-plan.html']
 ];
 window.LINKMAP_HOME = ['Home page · index.html', 'reads its cards from data, doc-master-data, sales-data and tab-links'];
