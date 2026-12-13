@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FOC Status</title>
+<!-- FOC Status: reads the FOC sheet of the Line Plan-FOC-AOP-Hanger file that the OTT update saves to the site
+     (data branch · line-plan-foc-aop-hanger.xlsx). Type, Location and Qty Kg come from the file's 280 sheet by Batch No,
+     the same way the Hanger sheet does. Nothing to upload here: run the OTT update and this page follows. -->
+<style>
+:root{--q:#664356;--q80:#7C5D6D;--q60:#957B87;--q40:#B29EA6;--q20:#D2C7CB;--q10:#E6DFE1;--q5:#EFECED;--tan:#B7A19B;--blue:#366083;--red:#AF4F5A;--ink:#2B2027;--mut:#7A6F75;--bg:#F4F1F2;--line:#E6E0E2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink)}
+.wrap{padding:10px 12px 30px}
+.hd{display:flex;align-items:center;gap:16px;padding:14px 18px;background:var(--q);border-radius:14px;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18);flex-wrap:wrap}
+.qhome{display:grid;place-items:center;width:58px;height:58px;border-radius:13px;background:#5A3E4E;border:1px solid rgba(255,255,255,.22);flex:none;cursor:pointer;transition:transform .15s}.qhome:hover{transform:scale(1.05)}.qhome img{width:44px}
+.hd h1{font-size:22px;margin:0;font-weight:700}
+.hd .sub{font-size:12px;color:var(--q10);margin-top:3px}
+.hd .act{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;position:relative}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;padding:9px 14px;border-radius:9px;background:#fff;color:var(--q);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.btn:hover{background:var(--q5)}.btn.busy{opacity:.6;pointer-events:none}
+.btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:250px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);padding:5px;display:grid}
+.menu[hidden]{display:none}
+.menu button{all:unset;cursor:pointer;display:grid;gap:1px;padding:8px 10px;border-radius:7px}.menu button:hover{background:var(--q5)}
+.menu b{font-size:13px;color:var(--q)}.menu span{font-size:11.5px;color:var(--mut)}
+.upd{margin:10px 4px 12px;font-size:12.5px;color:var(--q80)}.upd b{color:var(--q)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.kpi{background:#fff;border:1px solid var(--q20);border-left:5px solid var(--q);border-radius:12px;padding:14px 18px}
+.kpi.b{border-left-color:var(--blue)}.kpi.r{border-left-color:var(--red)}.kpi.t{border-left-color:var(--tan)}
+.kpi .v{font-size:28px;font-weight:700;color:var(--q)}.kpi.b .v{color:var(--blue)}.kpi.r .v{color:var(--red)}
+.kpi .l{font-size:12px;color:var(--mut);letter-spacing:.04em;text-transform:uppercase;margin-top:2px}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px}
+.bx{background:#fff;border:1px solid var(--q20);border-radius:12px;padding:12px 16px}
+.bx h3{margin:0 0 8px;font-size:12px;letter-spacing:.06em;color:var(--q80)}
+.br{display:grid;grid-template-columns:minmax(90px,1.2fr) 2fr 44px;gap:8px;align-items:center;font-size:12.5px;padding:3px 0;cursor:pointer;border-radius:6px}
+.br:hover{background:var(--q5)}.br.on{background:var(--q10);font-weight:700}
+.br .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br .g{height:8px;border-radius:4px;background:var(--q5);overflow:hidden}.br .g i{display:block;height:100%;background:var(--q60);border-radius:4px}
+.br .n{text-align:right;font-weight:700;color:var(--q)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 8px;background:#fff;border:1px solid var(--q20);border-radius:12px;padding:10px 12px}
+.tools select,.tools input{font:inherit;font-size:13px;padding:7px 9px;border:1px solid var(--q20);border-radius:8px;color:var(--q);background:#fff}
+.tools input{min-width:220px;flex:1 1 220px}
+.tools .rst{all:unset;cursor:pointer;font-size:13px;color:var(--q80);padding:6px 8px}.tools .rst:hover{color:var(--q)}
+.tools .cnt{margin-left:auto;font-size:12.5px;color:var(--mut)}
+.tw{background:#fff;border:1px solid var(--q20);border-radius:12px;overflow:auto;max-height:75vh}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{position:sticky;top:0;background:var(--q);color:#fff;text-align:left;padding:9px 10px;white-space:nowrap;cursor:pointer;font-weight:600;z-index:1}
+th.r,td.r{text-align:right}
+td{padding:7px 10px;border-bottom:1px solid var(--q5);white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis}
+tbody tr:nth-child(even){background:#FAF8F9}tbody tr:hover{background:var(--q5)}
+tfoot td{position:sticky;bottom:0;background:var(--q10);font-weight:700;color:var(--q)}
+.ch{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:700}
+.ag.ok{color:var(--blue);font-weight:700}.ag.wa{color:#B7791F;font-weight:700}.ag.bad{color:var(--red);font-weight:700}
+.mut{color:var(--q40)}
+.msg{background:#fff;border:1px solid var(--q20);border-radius:12px;padding:30px;text-align:center;color:var(--q80);margin-top:12px}
+@media (max-width:760px){.hd h1{font-size:18px}.hd .act{margin-left:0;width:100%}.tools .cnt{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap" id="shot">
+ <div class="hd">
+  <a href="index.html" class="qhome" title="Menu" aria-label="Menu"><img src="q-collection.png" alt="Q Collection"></a>
+  <div><h1>FOC Status</h1><div class="sub">FOC sheet of the Line Plan-FOC-AOP-Hanger file · updates with every OTT update</div></div>
+  <div class="act" data-html2canvas-ignore>
+   <button class="btn" id="dl" type="button" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download</button>
+   <div class="menu" id="dlMenu" role="menu" hidden>
+    <button type="button" role="menuitem" data-k="both"><b>Picture + HTML</b><span>Both files at once</span></button>
+    <button type="button" role="menuitem" data-k="png"><b>Picture · PNG</b><span>Figures and the list as filtered now</span></button>
+    <button type="button" role="menuitem" data-k="html"><b>HTML file</b><span>Opens on any computer, without login</span></button>
+   </div>
+  </div>
+ </div>
+ <div class="upd">Last update: <b id="upTime">–</b> <span id="upFile"></span></div>
+ <div id="body"><div class="msg" id="msg">Reading the saved Line Plan-FOC-AOP-Hanger file…</div></div>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nf=n=>Math.round(n||0).toLocaleString('en-US');
+const OWNER='rakibislamra-design',REPO='sq-hues-tools',BRANCH='data',FILE='line-plan-foc-aop-hanger.xlsx';
+const CACHE='sqhues.foc.v1';
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ser2d=v=>new Date(Date.UTC(1899,11,30)+v*864e5);
+const dLab=v=>{ if(typeof v!=='number'||!isFinite(v)||v<20000) return v==null?'':String(v); const d=ser2d(v); return String(d.getUTCDate()).padStart(2,'0')+'-'+MON[d.getUTCMonth()]+'-'+String(d.getUTCFullYear()).slice(2); };
+const today=()=>{ const n=new Date(); return Math.floor((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(1899,11,30))/864e5); };
+const slot=a=>a==null?'':a<=7?'0-7 Days':a<=10?'8-10 Days':a<=15?'11-15 Days':'Above 15 Days';
+
+/* ---------- read the file ---------- */
+function lib(src,test){ return test()?Promise.resolve():new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>no(new Error('Could not load '+src)); document.head.appendChild(s); }); }
+async function ghJson(p,acc){ const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/${p}`,{headers:acc?{Accept:acc}:{}}); if(!r.ok) throw new Error('Site read failed ('+r.status+')'); return acc&&/sha/.test(acc)?(await r.text()).trim():r.json(); }
+async function fileInfo(){
+  const sha=await ghJson('commits/'+BRANCH,'application/vnd.github.sha');
+  const c=await ghJson('git/commits/'+sha);
+  const t=await ghJson('git/trees/'+c.tree.sha);
+  const b=(t.tree||[]).find(x=>x.path===FILE);
+  if(!b) throw new Error('No Line Plan-FOC-AOP-Hanger file saved on the site yet. Run the OTT update with that file.');
+  return {commit:sha,blob:b.sha,at:c.committer&&c.committer.date||c.author&&c.author.date};
+}
+async function extract(buf){
+  await lib('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',()=>window.JSZip);
+  const z=await JSZip.loadAsync(buf);
+  const wb=await z.file('xl/workbook.xml').async('string'), rels=await z.file('xl/_rels/workbook.xml.rels').async('string');
+  const path=name=>{ const m=new RegExp('<sheet\\b[^>]*name="'+name+'"[^>]*>').exec(wb); if(!m) return null; const id=/r:id="([^"]+)"/.exec(m[0])[1]; const t=/Target="([^"]+)"/.exec(new RegExp('<Relationship\\b[^>]*Id="'+id+'"[^>]*>').exec(rels)[0])[1]; return t.startsWith('/')?t.slice(1):'xl/'+t.replace(/^\.\//,''); };
+  const unx=t=>t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+  let SS=[]; const sf=z.file('xl/sharedStrings.xml');
+  if(sf){ const t=await sf.async('string'); SS=[...t.matchAll(/<si>([\s\S]*?)<\/si>|<si\/>/g)].map(m=>m[1]?unx([...m[1].matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map(x=>x[1]).join('')):''); }
+  const val=(attr,inner)=>{ if(inner==null) return null; const ty=(/\bt="(\w+)"/.exec(attr)||[])[1];
+    if(ty==='inlineStr') return unx([...inner.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map(x=>x[1]).join(''));
+    const v=/<v>([\s\S]*?)<\/v>/.exec(inner); if(!v) return null;
+    return ty==='s'?(SS[+v[1]]??''):ty==='str'?unx(v[1]):ty==='e'?null:ty==='b'?v[1]==='1':Number(v[1]); };
+  const fp=path('FOC'), p280=path('280'); if(!fp) throw new Error('The saved file has no FOC sheet.');
+  const fx=await z.file(fp).async('string');
+  const colN=c=>{ let n=0; for(const ch of c) n=n*26+ch.charCodeAt(0)-64; return n; };
+  const hidden=new Set(); for(const m of fx.matchAll(/<col\b([^>]*)\/>/g)){ if(!/hidden="1"/.test(m[1])) continue; const a=+/min="(\d+)"/.exec(m[1])[1], b=+/max="(\d+)"/.exec(m[1])[1]; for(let i=a;i<=b;i++) hidden.add(i); }
+  const rows=new Map();
+  for(const m of fx.matchAll(/<row r="(\d+)"[^>]*>([\s\S]*?)<\/row>/g)){ const o={}; for(const c of m[2].matchAll(/<c r="([A-Z]+)\d+"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) o[c[1]]=val(c[2],c[3]); rows.set(+m[1],o); }
+  let hr=[...rows.keys()].sort((a,b)=>a-b).find(r=>Object.values(rows.get(r)).some(v=>/^batch\s*no$/i.test(String(v??'').trim())));
+  if(!hr) throw new Error('No header row with "Batch No" in the FOC sheet.');
+  const H=rows.get(hr), letters=Object.keys(H).sort((a,b)=>colN(a)-colN(b));
+  const name=L=>String(H[L]??'').replace(/\s+/g,' ').trim();
+  const find=re=>letters.find(L=>re.test(name(L)));
+  const K={bn:find(/^batch\s*no$/i),od:find(/^order\s*date$/i),age:find(/^ageing$/i),slot:find(/^ageing\s*slot$/i),type:find(/^type$/i),loc:find(/^location$/i),qty:find(/^qty\s*kg$/i)};
+  /* column titles: the two "PO" columns become FOC No (FOC reference) and PO */
+  const pos=letters.filter(L=>/^po$/i.test(name(L)));
+  const title=L=>{ let n=name(L); if(pos.length>1&&L===pos[0]) return 'FOC No'; if(/^discussion/i.test(n)) return 'Discussion/Remarks'; return n; };
+  const want=new Set(); for(const [r,o] of rows) if(r>hr&&K.bn&&String(o[K.bn]??'').trim()) want.add(String(o[K.bn]).trim());
+  /* 280: Type (D), Location (BB), Qty (W) by Batch No (H) */
+  const F={};
+  if(p280){ const x=await z.file(p280).async('string');
+    for(const m of x.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)){ const hm=/<c r="H\d+"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/.exec(m[1]); if(!hm) continue; const k=String(val(hm[1],hm[2])??'').trim(); if(!k||!want.has(k)||k in F) continue;
+      const e={}; for(const c of m[1].matchAll(/<c r="(D|W|BB)\d+"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) e[c[1]]=val(c[2],c[3]); F[k]=e; } }
+  const T=today(), out=[];
+  const DATE=new Set(letters.filter(L=>/date|plan$/i.test(name(L))&&!/^line plan$/i.test(name(L))));
+  for(const [r,o] of [...rows].sort((a,b)=>a[0]-b[0])){ if(r<=hr) continue; const bn=String(K.bn?o[K.bn]??'':'').trim(); if(!bn) continue;
+    const f=F[bn]||{}, d={};
+    for(const L of letters) d[L]=o[L];
+    if(K.type&&(d[K.type]==null||d[K.type]==='')) d[K.type]=f.D??'';
+    if(K.loc&&(d[K.loc]==null||d[K.loc]==='')) d[K.loc]=f.BB??'';
+    if(K.qty&&(typeof d[K.qty]!=='number')) d[K.qty]=typeof f.W==='number'?f.W:null;
+    const od=K.od?o[K.od]:null; const ag=typeof od==='number'?T-Math.floor(od):null;
+    if(K.age) d[K.age]=ag; if(K.slot) d[K.slot]=slot(ag);
+    out.push(d); }
+  const cols=letters.map(L=>({L,t:title(L),hide:hidden.has(colN(L)),date:DATE.has(L),num:L===K.qty||L===K.age}));
+  return {cols,rows:out,K};
+}
+
+/* ---------- show ---------- */
+let D=null, SEL={}, Q='', SORT={L:null,dir:1};
+const FILTERS=[['loc','Location'],['cust','Customer'],['resp','Responsible'],['slot','Ageing Slot'],['hs','Heatset Status'],['ld','LD Status']];
+function key(t){ if(!D) return null; const c=D.cols.find(c=>c.t.toLowerCase()===t.toLowerCase()); return c&&c.L; }
+function cell(c,v){ if(v==null||v==='') return ''; if(c.date) return dLab(v); if(c.num) return typeof v==='number'?nf(v):esc(v); return String(v); }
+function rowsNow(){
+  let R=D.rows.filter(d=>Object.entries(SEL).every(([L,v])=>!v||String(d[L]??'')===v));
+  if(Q){ const q=Q.toLowerCase(); R=R.filter(d=>D.cols.some(c=>String(cell(c,d[c.L])).toLowerCase().includes(q))); }
+  if(SORT.L){ const c=D.cols.find(x=>x.L===SORT.L); R=[...R].sort((a,b)=>{ const x=a[SORT.L],y=b[SORT.L]; const ex=x==null||x==='', ey=y==null||y===''; if(ex!==ey) return ex?1:-1; return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),undefined,{numeric:true}))*SORT.dir; }); }
+  return R;
+}
+const LOCC=[[/RFD DONE/i,'#70AD47','#fff'],[/KNITTING/i,'#C55A11','#fff'],[/DYEING/i,'#F4B183','#3b1d00'],[/FINISHING/i,'#FFE699','#4a3a00'],[/QAD/i,'#BDD7EE','#1f3b57']];
+function render(){
+  const K=D.K, R=rowsNow(), qty=R.reduce((a,d)=>a+(typeof d[K.qty]==='number'?d[K.qty]:0),0);
+  const old=R.filter(d=>typeof d[K.age]==='number'&&d[K.age]>15).length;
+  const hsL=key('Heatset Status'), hsP=hsL?R.filter(d=>!/h\/s ok/i.test(String(d[hsL]??''))).length:0;
+  const cfg=FILTERS.map(([id,t])=>[id,t,key(t)]).filter(x=>x[2]);
+  const vis=D.cols.filter(c=>!c.hide);
+  const grp=(L,base)=>{ const m={}; base.forEach(d=>{ const v=String(d[L]??'')||'(blank)'; m[v]=(m[v]||0)+1; }); return Object.entries(m).sort((a,b)=>b[1]-a[1]); };
+  const barBox=(t,L)=>{ if(!L) return ''; const base=D.rows.filter(d=>Object.entries(SEL).every(([k,v])=>k===L||!v||String(d[k]??'')===v)); const g=grp(L,base), mx=Math.max(1,...g.map(x=>x[1]));
+    return `<div class="bx"><h3>FOC LINES BY ${esc(t.toUpperCase())}</h3>${g.slice(0,8).map(([v,n])=>`<div class="br${SEL[L]===(v==='(blank)'?'':v)?' on':''}" data-l="${L}" data-v="${esc(v==='(blank)'?'':v)}" title="Click to filter"><span class="t">${esc(v)}</span><span class="g"><i style="width:${(n/mx*100).toFixed(1)}%"></i></span><span class="n">${n}</span></div>`).join('')}</div>`; };
+  $('body').innerHTML=`
+   <div class="kpis">
+    <div class="kpi"><div class="v">${R.length}</div><div class="l">FOC lines</div></div>
+    <div class="kpi b"><div class="v">${nf(qty)}</div><div class="l">Total qty (kg)</div></div>
+    <div class="kpi r"><div class="v">${old}</div><div class="l">Ageing above 15 days</div></div>
+    <div class="kpi t"><div class="v">${hsP}</div><div class="l">Heatset not OK yet</div></div>
+   </div>
+   <div class="bars">${barBox('Customer',key('Customer'))}${barBox('Location',key('Location'))}${barBox('Responsible',key('Responsible'))}</div>
+   <div class="tools" data-html2canvas-ignore>
+    ${cfg.map(([id,t,L])=>{ const vals=[...new Set(D.rows.map(d=>String(d[L]??'')))].sort((a,b)=>t==='Ageing Slot'?parseInt(a)-parseInt(b):a.localeCompare(b));
+      return `<select data-l="${L}" aria-label="${esc(t)}"><option value="">${esc(t)}: all</option>${vals.map(v=>`<option value="${esc(v)}"${SEL[L]===v?' selected':''}>${esc(v||'(blank)')}</option>`).join('')}</select>`; }).join('')}
+    <input type="search" id="q" placeholder="Search batch, shade, PO, FOC no…" value="${esc(Q)}">
+    <button class="rst" type="button" id="rst">↺ Reset filters</button>
+    <span class="cnt">Showing ${R.length} of ${D.rows.length} lines</span>
+   </div>
+   <div class="tw"><table>
+    <thead><tr>${vis.map(c=>`<th data-s="${c.L}" class="${c.num?'r':''}">${esc(c.t)}${SORT.L===c.L?(SORT.dir>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead>
+    <tbody>${R.map(d=>`<tr>${vis.map(c=>{ const v=d[c.L];
+       if(c.L===K.loc&&v){ const m=LOCC.find(x=>x[0].test(v)); return `<td>${m?`<span class="ch" style="background:${m[1]};color:${m[2]}">${esc(v)}</span>`:esc(v)}</td>`; }
+       if(c.L===K.age) return `<td class="r"><span class="ag ${v==null?'':v>15?'bad':v>7?'wa':'ok'}">${v==null?'':v}</span></td>`;
+       const s=cell(c,v); return `<td class="${c.num?'r':''}" title="${esc(s)}">${s?esc(s):'<span class="mut">–</span>'}</td>`; }).join('')}</tr>`).join('')||`<tr><td colspan="${vis.length}" style="text-align:center;padding:24px;color:var(--mut)">No FOC lines for these filters</td></tr>`}</tbody>
+    <tfoot><tr>${vis.map((c,i)=>`<td class="${c.num?'r':''}">${i===0?'Total':c.L===K.qty?nf(qty):''}</td>`).join('')}</tr></tfoot>
+   </table></div>`;
+}
+document.addEventListener('change',e=>{ const s=e.target.closest('.tools select'); if(!s) return; SEL[s.dataset.l]=s.value; render(); });
+document.addEventListener('input',e=>{ if(e.target.id!=='q') return; Q=e.target.value.trim(); const p=e.target.selectionStart; render(); const q=$('q'); q.focus(); try{q.setSelectionRange(p,p);}catch(_){} });
+document.addEventListener('click',e=>{
+  const th=e.target.closest('th[data-s]'); if(th){ const L=th.dataset.s; SORT=SORT.L===L?{L,dir:-SORT.dir}:{L,dir:1}; render(); return; }
+  const br=e.target.closest('.br[data-l]'); if(br){ const L=br.dataset.l, v=br.dataset.v; SEL[L]=SEL[L]===v?'':v; render(); return; }
+  if(e.target.id==='rst'){ SEL={}; Q=''; SORT={L:null,dir:1}; render(); }
+});
+
+/* ---------- downloads ---------- */
+function stamp(){ const n=new Date(); return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'); }
+function save(blob,name){ const u=URL.createObjectURL(blob),a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(u);a.remove();},4000); }
+function htmlSnap(){
+  const d=document.documentElement.cloneNode(true);
+  d.querySelectorAll('script,[data-html2canvas-ignore],.sqn,.sqn-scr,#sqnFab,.sqn-pop,#sqDlg,#sqLost,link[rel="manifest"],link[href="/mobile.css"]').forEach(e=>e.remove());
+  d.querySelectorAll('style').forEach(e=>{ if(/\.sqn\{|#sqLost\{/.test(e.textContent)) e.remove(); });
+  const a=d.querySelector('a.qhome'); if(a) a.removeAttribute('href');
+  const lg=d.querySelector('a.qhome img'); if(lg) lg.src=LOGO64||lg.src;
+  return '<!DOCTYPE html>\n'+d.outerHTML;
+}
+let LOGO64='';
+fetch('q-collection.png').then(r=>r.blob()).then(b=>new Promise(ok=>{ const f=new FileReader(); f.onload=()=>ok(f.result); f.readAsDataURL(b); })).then(u=>LOGO64=u).catch(()=>{});
+async function picture(){
+  await lib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>window.html2canvas);
+  const tw=document.querySelector('.tw'); const mh=tw&&tw.style.maxHeight; if(tw) tw.style.maxHeight='none';
+  try{ const c=await html2canvas($('shot'),{scale:2,backgroundColor:'#F4F1F2',useCORS:true,logging:false,windowWidth:Math.max(1320,document.documentElement.scrollWidth)});
+    return await new Promise(r=>c.toBlob(r,'image/png')); }
+  finally{ if(tw) tw.style.maxHeight=mh||''; }
+}
+async function download(k){
+  const b=$('dl'); $('dlMenu').hidden=true; b.setAttribute('aria-expanded','false'); b.classList.add('busy');
+  try{ if(k==='html'||k==='both') save(new Blob([htmlSnap()],{type:'text/html'}),'FOC_Status_'+stamp()+'.html');
+       if(k==='png'||k==='both') save(await picture(),'FOC_Status_'+stamp()+'.png'); }
+  catch(e){ alert('Download failed: '+(e.message||e)); }
+  finally{ b.classList.remove('busy'); }
+}
+$('dl').addEventListener('click',e=>{ e.stopPropagation(); const m=$('dlMenu'); m.hidden=!m.hidden; $('dl').setAttribute('aria-expanded',String(!m.hidden)); });
+$('dlMenu').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(b) download(b.dataset.k); });
+document.addEventListener('click',e=>{ if(!e.target.closest('#dl,#dlMenu')) $('dlMenu').hidden=true; });
+
+/* ---------- start: last result at once (this device), then check the site for a newer file ---------- */
+function stampTxt(at){ try{ return new Date(at).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}); }catch(e){ return at||'–'; } }
+function show(x){ D=x; $('upTime').textContent=stampTxt(x.at); $('upFile').textContent='· Line Plan-FOC-AOP-Hanger file'; render(); }
+(async()=>{
+  let c=null; try{ c=JSON.parse(localStorage.getItem(CACHE)||'null'); }catch(e){}
+  if(c&&c.rows) show(c);
+  try{
+    const info=await fileInfo();
+    if(c&&c.blob===info.blob){ if(c.at!==info.at){ c.at=info.at; show(c); } return; }
+    if(!c) $('msg').textContent='Reading the saved Line Plan-FOC-AOP-Hanger file… (first time after each update takes a few seconds)';
+    const r=await fetch(`https://raw.githubusercontent.com/${OWNER}/${REPO}/${info.blob.length===40?info.commit:BRANCH}/${FILE}`);
+    if(!r.ok) throw new Error('Could not download the saved file ('+r.status+')');
+    const x=await extract(await r.arrayBuffer()); x.blob=info.blob; x.at=info.at;
+    try{ localStorage.setItem(CACHE,JSON.stringify(x)); }catch(e){}
+    show(x);
+  }catch(e){ if(!D) $('body').innerHTML=`<div class="msg">${esc(e.message||e)}</div>`; console.warn('FOC',e); }
+})();
+})();
+</script>
+</body>
+</html>

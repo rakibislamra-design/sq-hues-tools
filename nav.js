@@ -19,6 +19,7 @@
         { name: 'Plan vs Performance', link: 'ott-updater.html?view=pp' }
       ]},
       { name: 'T33', link: 'ott-updater.html?view=t33', icon: 't33' },
+      { name: 'FOC', link: 'foc.html', icon: 'foc' },
       { group: 'AOP / PFP', link: 'aop-wip.html', icon: 'aop', items: [
         { name: 'PFP Plan to Performance', link: 'ott-updater.html?view=pfp' },
         { name: 'AOP WIP Status', link: 'aop-wip.html' }
@@ -48,6 +49,7 @@
     home: '<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>',
     lp: '<path d="M4 20V10M10 20V5M16 20v-7M22 20H2"/><path d="M4 7l6-3 6 5 5-4"/>',
     t33: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.5 2.5"/>',
+    foc: '<path d="M20 12v8H4v-8M2 7h20v5H2zM12 20V7"/><path d="M12 7H8a2.5 2.5 0 0 1 0-5c3 0 4 5 4 5zM12 7h4a2.5 2.5 0 0 0 0-5c-3 0-4 5-4 5z"/>',
     aop: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     dye: '<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/>',
     yarn: '<circle cx="12" cy="12" r="8.5"/><path d="M5.5 7.5c4 1.5 9 6 11 11.5M9 3.8c1 4 5.5 10 11.2 11"/>',
