@@ -3,7 +3,7 @@
 import { init, getSession, json } from './_core.js';
 
 /* open without logging in: the login page itself and what an installed app needs to show its icon */
-const PUBLIC = /^\/(login(\.html)?|api\/login|manifest\.webmanifest|sw\.js|icon-[\w-]+\.png|apple-touch-icon\.png|q-mark\.png|favicon\.ico)$/;
+const PUBLIC = /^\/(login(\.html)?|api\/login|api\/request-access|manifest\.webmanifest|sw\.js|icon-[\w-]+\.png|apple-touch-icon\.png|q-mark\.png|favicon\.ico)$/;
 
 export async function onRequest(ctx) {
   const { request, env } = ctx;

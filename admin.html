@@ -60,6 +60,10 @@ select,input{font:13px inherit;color:var(--q);border:1px solid var(--q20);border
 .add label{display:block;font-size:11px;color:var(--q80);margin-bottom:4px;font-weight:600}
 .add input,.add select{width:100%}
 .pwrow{display:flex;gap:6px}.pwrow input{flex:1}
+.rq{border:1.5px solid var(--tan);background:#FBF8F7;border-radius:12px;padding:12px;margin-bottom:16px}.rq[hidden]{display:none}
+.rq h2{margin:0 0 8px}.rq table td{vertical-align:middle}.rq .need{max-width:260px;color:var(--q80)}
+.pwbox{display:inline-flex;gap:6px;align-items:center;background:var(--q5);border-radius:8px;padding:4px 8px;font:700 13px ui-monospace,Consolas,monospace;color:var(--q)}
+.tabs .cnt[hidden]{display:none}.tabs .cnt{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;border-radius:9px;background:#AF4F5A;color:#fff;font-size:11px;line-height:18px;text-align:center}
 .msg{font-size:12px;min-height:16px;margin:-8px 0 10px}.msg.err{color:var(--red)}.msg.ok{color:var(--blue)}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .muted{color:var(--q60);font-size:12px}
@@ -82,9 +86,15 @@ select,input{font:13px inherit;color:var(--q);border:1px solid var(--q20);border
   <div class="k c3"><span>Logins today</span><b id="kL">–</b></div>
   <div class="k c4"><span>Blocked</span><b id="kB">–</b></div>
  </div>
- <div class="tabs" id="tabs"><button class="on" data-t="users">Users</button><button data-t="online">Logged-in devices</button><button data-t="act">Activity</button><button data-t="map">Site map</button><button data-t="files">Files on GitHub</button></div>
+ <div class="tabs" id="tabs"><button class="on" data-t="users">Users<span class="cnt" id="rqCnt" hidden></span></button><button data-t="online">Logged-in devices</button><button data-t="act">Activity</button><button data-t="map">Site map</button><button data-t="files">Files on GitHub</button></div>
 
  <div class="panel" id="p-users">
+  <div class="rq" id="rqBox" hidden>
+   <h2>Access requests</h2>
+   <div class="muted" style="margin:-4px 0 8px">People who asked for access on the login page. Approve makes their account and gives you a first password to send them.</div>
+   <div class="msg" id="rqMsg"></div>
+   <div class="scroll"><table><thead><tr><th>Person</th><th>What they need</th><th>Asked</th><th>Give access as</th><th></th></tr></thead><tbody id="rqBody"></tbody></table></div>
+  </div>
   <h2>Add a person</h2>
   <div class="add">
    <div><label>Name</label><input id="aN" placeholder="e.g. Mamun"></div>
@@ -326,7 +336,30 @@ function linkMap(){ const L=window.LINKMAP; if(!L){ $('lMap').innerHTML='<p clas
   if(window.LINKMAP_HOME){ const y=top+L.length*rh+16, h=LINKMAP_HOME; g+=`<rect x="20" y="${y}" width="640" height="${bh}" rx="8" fill="#664356"/><text x="340" y="${y+18}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${esc(h[0])}</text><text x="340" y="${y+36}" text-anchor="middle" font-size="11.5" fill="#E6DFE1">${esc(h[1])}</text>`; }
   $('lMap').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Link map of the site" font-family="Segoe UI, system-ui, sans-serif">${g}</svg>`; }
 
-async function all(){try{await loadUsers();await Promise.all([loadSessions(),loadLogs()]);}catch(e){amsg(e.message);}}
+/* access requests sent from the login page */
+async function loadReqs(){
+  const j=await api('/requests'), R=j.requests||[];
+  $('rqBox').hidden=!R.length; $('rqCnt').hidden=!R.length; $('rqCnt').textContent=R.length;
+  $('rqBody').innerHTML=R.map(r=>`<tr data-id="${r.id}"><td class="who"><b>${esc(r.name)}</b><span>${esc(r.email)}</span></td>
+    <td class="need">${esc(r.need||'—')}</td><td>${esc(ago(r.at))}</td>
+    <td><select data-r><option value="viewer">Viewer</option><option value="editor"${/upload|save|edit/i.test(r.need||'')?' selected':''}>Editor</option></select></td>
+    <td><button class="btn p" data-q="approve">Approve</button> <button class="btn red" data-q="reject">Reject</button></td></tr>`).join('');
+}
+function rmsg(h,ok){const m=$('rqMsg');m.innerHTML=h||'';m.className='msg '+(ok?'ok':'err');}
+$('rqBody').addEventListener('click',async e=>{const b=e.target.closest('button[data-q]');if(!b)return;
+  const tr=b.closest('tr'),id=+tr.dataset.id,act=b.dataset.q,who=tr.querySelector('.who span').textContent;
+  try{
+    if(act==='reject'){ if(!await dialog('Reject '+who+'?','<p>No account is made. You can still add them by hand later.</p>'))return;
+      await api('/requests',{id,action:'reject'}); rmsg(''); amsg('Rejected the request from '+who+'.',true); }
+    else{ const j=await api('/requests',{id,action:'approve',role:tr.querySelector('[data-r]').value});
+      $('rqBox').hidden=false;
+      rmsg(`Added <b>${esc(j.email)}</b> as ${esc(j.role)}. First password: <span class="pwbox" id="pwv">${esc(j.password)}</span> <button class="btn" type="button" id="pwc">Copy</button> Send it to them (WhatsApp or phone). They can change it from their profile.`,true);
+      $('pwc').onclick=()=>{ navigator.clipboard&&navigator.clipboard.writeText(`Fabric Planning login\n${location.origin}/login\nEmail: ${j.email}\nPassword: ${j.password}`).then(()=>{$('pwc').textContent='Copied';}); };
+      loadUsers(); loadLogs(); }
+    await loadReqs(); if(act==='approve') $('rqBox').hidden=false;
+  }catch(err){ rmsg(esc(err.message)); loadReqs(); }
+});
+async function all(){try{loadReqs().catch(()=>{});await loadUsers();await Promise.all([loadSessions(),loadLogs()]);}catch(e){amsg(e.message);}}
 all();setInterval(()=>{loadSessions();},60000);
 </script>
 </body></html>

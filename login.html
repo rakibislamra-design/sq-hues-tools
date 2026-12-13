@@ -1,151 +1,258 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Log in · Fabric Planning</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2E2028">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3A2A33">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <style>
+:root{--bg:#3A2A33;--card:#4B3440;--ink:#2B2027;--paper:#FAF6F8;--q:#664356;--q80:#7C5D6D;--q60:#957B87;--q40:#B29EA6;--q20:#D2C7CB;--tan:#B7A19B;--in:#3A2A33}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
-body{font-family:'Plus Jakarta Sans',"Segoe UI",Roboto,Arial,sans-serif;background:#2E2028;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;color:#F4F1F2;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px}
-a{color:#C4B1AD}a:hover{color:#ECE6E3}
-.card{width:min(1100px,100%);min-height:600px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:28px;overflow:hidden;border:1px solid rgba(255,255,255,.09);background:#3A2A33;box-shadow:0 40px 90px rgba(0,0,0,.45)}
-/* left: fabric panel */
-.art{position:relative;overflow:hidden;padding:52px;background:#5A3E4E;display:flex;flex-direction:column}
-.art svg.d{position:absolute;bottom:0;height:92%;width:110%}
-.brand{position:relative;display:flex;align-items:center;gap:12px}
-.brand img{width:26px;height:46px;object-fit:contain}
-.brand span{font-size:15px;font-weight:700;color:#ECE6E3;letter-spacing:.5px}
-.hello{position:relative;margin-top:110px}
-.hello h1{margin:0;font-size:54px;line-height:1.05;font-weight:800;color:#fff}
-.hello p{margin:18px 0 0;font-size:19px;line-height:1.45;color:#DED5D0}
-.hello .bar{width:64px;height:3px;border-radius:3px;background:#B7A19B;margin-top:22px}
-.fib{position:absolute;bottom:60px;width:2px;height:16px;border-radius:2px;background:#DED5D0;opacity:0;animation:fibre 7s ease-in infinite}
-/* right: form */
-.form{padding:64px 72px;display:flex;flex-direction:column;justify-content:center}
-.form h2{margin:0;font-size:38px;font-weight:800}
-.form .sub{margin:8px 0 32px;font-size:16px;color:#C4B1AD}
-.fieldwrap{position:relative}
-.fieldwrap+.fieldwrap{margin-top:16px}
-.fieldwrap>svg{position:absolute;left:18px;top:17px;pointer-events:none}
-.fld{width:100%;height:54px;padding:0 18px 0 52px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.10);color:#F4F1F2;font:16px 'Plus Jakarta Sans',sans-serif;transition:border-color .2s,background .2s}
-.fld::placeholder{color:#B29EA6}
-.fld:focus{outline:none;border-color:#B29EA6;background:rgba(255,255,255,.14)}
-#pw{padding-right:56px}
-.eye{position:absolute;right:6px;top:5px;width:44px;height:44px;border:0;border-radius:10px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.eye:focus-visible{outline:2px solid #B29EA6}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;font-size:14px}
-.row label{display:flex;align-items:center;gap:10px;color:#E6DFE1;cursor:pointer;min-height:44px}
-.row input{width:18px;height:18px;accent-color:#B29EA6;margin:0}
-.row a{font-weight:600;text-decoration:none;padding:12px 0}
-.note{margin:4px 0 0;padding:10px 14px;border-radius:10px;background:rgba(183,161,155,.16);color:#ECE6E3;font-size:13px}
-.go{width:100%;margin-top:22px;height:56px;border:0;border-radius:14px;background:linear-gradient(90deg,#7C5D6D,#664356 60%,#4F3443);color:#fff;font:700 17px 'Plus Jakarta Sans',sans-serif;cursor:pointer;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 24px rgba(102,67,86,.45)}
-.go:disabled{cursor:wait;opacity:.9}
-.go .lbl{position:relative}
-.spin{display:none;width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite;position:relative}
-.go.busy .spin{display:inline-block}
-.msg{min-height:20px;margin-top:14px;font-size:14px;text-align:center}
-.msg.err{color:#E7B3B8}.msg.ok{color:#C9D7E6}
-.foot{margin:18px 0 0;font-size:13px;color:#B29EA6;text-align:center}
-.sr{position:absolute;left:-9999px}
-/* motion */
-@keyframes drape{0%,100%{transform:translateX(0)}50%{transform:translateX(-24px)}}
+html,body{margin:0;height:100%}
+body{background:var(--bg);font-family:"Plus Jakarta Sans","Segoe UI",sans-serif;color:#fff;display:grid;place-items:center;min-height:100vh;overflow:hidden}
+.bok{position:fixed;border-radius:50%;background:#fff;opacity:.05;pointer-events:none}
+.card{position:relative;width:min(1000px,94vw);height:620px;background:var(--card);border-radius:26px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.35)}
+svg.liq{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.art{position:absolute;top:0;bottom:0;width:440px;z-index:2;pointer-events:none;color:var(--q);transition:opacity .3s ease}
+.art.moving{opacity:.15}
+.brand{position:absolute;top:30px;left:34px;display:flex;align-items:center;gap:11px}
+.brand .lg{width:46px;height:46px;border-radius:12px;background:var(--q);display:grid;place-items:center;perspective:300px}
+.brand .lg img{height:32px;width:auto;animation:flip 6s ease-in-out infinite}
+.brand b{font-family:Fraunces,serif;font-weight:600;font-size:19px;color:var(--q);display:block;line-height:1.05}
+.brand small{font-size:10px;letter-spacing:.16em;color:var(--q60);font-weight:600}
+.scene{position:absolute;left:50%;top:52%;width:330px;height:330px;transform:translate(-50%,-50%)}
+.foot{position:absolute;bottom:22px;left:34px;font-size:10.5px;color:var(--q60);line-height:1.5}
+.form{position:absolute;top:0;bottom:0;width:50%;display:flex;flex-direction:column;justify-content:center;padding:0 70px;z-index:3;transition:opacity .35s ease,transform .45s ease}
+.form.l{left:0}.form.r{right:0}
+.form.off{opacity:0;transform:translateY(14px);pointer-events:none}
+.form h1{font-family:Fraunces,serif;font-weight:500;font-size:40px;margin:0 0 6px;letter-spacing:-.01em}
+.form .sub{color:#D2C7CB;font-size:13px;margin:0 0 22px}
+label{display:block;font-size:12px;font-weight:600;color:#EFE6EA;margin:12px 0 6px}
+.in{position:relative}
+input{width:100%;font:inherit;font-size:13.5px;color:#fff;background-color:var(--in);border:1.5px solid transparent;border-radius:12px;padding:12px 15px;outline:none;transition:border-color .2s,background .2s}
+input::placeholder{color:#957B87}
+input:focus{border-color:var(--q20);background-color:#32242C}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--q40);cursor:pointer;padding:6px;display:grid}
+.row{display:flex;justify-content:space-between;align-items:center;margin:12px 0 4px;font-size:12px;color:#D2C7CB}
+.row label{margin:0;display:flex;align-items:center;gap:7px;font-weight:500;color:#D2C7CB;cursor:pointer}
+.row input{width:15px;height:15px;accent-color:var(--tan)}
+a,.lk{color:#EFE6EA;font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;background:none;border:0;font-family:inherit;padding:0}
+.go{margin-top:20px;width:100%;border:0;border-radius:12px;padding:13px;font:700 14px "Plus Jakarta Sans",sans-serif;color:var(--ink);background:var(--tan);cursor:pointer;position:relative;overflow:hidden;transition:transform .15s,background .2s}
+.go:hover{background:#C6B3AD;transform:translateY(-1px)}
+.go::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shine 3.2s ease-in-out infinite}
+.alt{text-align:center;margin-top:16px;font-size:12.5px;color:#D2C7CB}
+.alt .lk{font-size:12.5px;font-weight:700;margin-left:4px}
+.note{min-height:18px;margin-top:10px;font-size:12px;color:#F0C9CF;text-align:center}
+.note.ok{color:#CFE7D6}
+.help{position:absolute;bottom:22px;font-size:10.5px;color:#B29EA6;text-align:right;right:34px;z-index:3;line-height:1.5}
+.help.l{right:auto;left:34px;text-align:left}
+
+svg.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;overflow:visible}
+input:not([type=checkbox]){background-image:repeating-linear-gradient(90deg,var(--tan) 0 6px,transparent 6px 10px);background-repeat:no-repeat;background-position:15px calc(100% - 5px);background-size:0 1.5px;transition:border-color .2s,background-color .2s,background-size .45s ease}
+input:not([type=checkbox]):focus{background-size:calc(100% - 30px) 1.5px}
+.card.wob{animation:wob .6s ease}
+@keyframes wob{20%{transform:translateX(-9px) skewX(2deg)}40%{transform:translateX(8px) skewX(-1.6deg)}60%{transform:translateX(-4px) skewX(1deg)}80%{transform:translateX(2px) skewX(-.4deg)}}
+.go.ok{background:#CFE7D6}
+.go .tk{display:inline-flex;align-items:center;gap:8px}
+.go .tk path{stroke-dasharray:4 3;stroke-dashoffset:40;animation:tick .6s ease forwards}
+@keyframes tick{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
+
+@keyframes flip{0%,60%{transform:rotateY(0)}80%,100%{transform:rotateY(360deg)}}
+@keyframes shine{0%,55%{left:-60%}85%,100%{left:130%}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@keyframes stitch{to{stroke-dashoffset:-56}}
-@keyframes fibre{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-260px);opacity:0}}
-@keyframes flip{0%,55%{transform:perspective(400px) rotateY(0)}75%{transform:perspective(400px) rotateY(180deg)}95%,100%{transform:perspective(400px) rotateY(360deg)}}
-@keyframes grow{from{width:0}to{width:64px}}
-@keyframes shine{0%{left:-40%}60%,100%{left:120%}}
-.drape{animation:drape 10s ease-in-out infinite}.drape2{animation:drape 14s ease-in-out infinite reverse}
-.rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
-.d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}.d4{animation-delay:.32s}.d5{animation-delay:.4s}
-.stitch{stroke-dasharray:14 14;animation:stitch 1.6s linear infinite}
-.flip{animation:flip 4s ease-in-out infinite;transform-style:preserve-3d}
-.grow{animation:grow 1s .5s ease-out both}
-.shine{position:absolute;top:0;bottom:0;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);animation:shine 3.2s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){*{animation:none !important}}
-/* phone: fabric band on top, form below */
+@keyframes fall{0%{transform:translateY(-30px);opacity:0}15%{opacity:.8}100%{transform:translateY(330px);opacity:0}}
+@keyframes dash{to{stroke-dashoffset:-40}}
+.bob{animation:bob 4s ease-in-out infinite}.bob2{animation:bob 5s ease-in-out infinite .8s}
+.spool{transform-box:fill-box;transform-origin:center;animation:spin 9s linear infinite}
+.fib{animation:fall 7s linear infinite}
+.thread{stroke-dasharray:6 7;animation:dash 1.6s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:760px){
-  body{padding:0;align-items:stretch;background-image:none}
-  .card{grid-template-columns:1fr;border-radius:0;border:0;min-height:100vh;box-shadow:none;background:#2E2028;align-content:start}
-  .art{height:280px;padding:28px 24px;border-radius:0 0 28px 28px}
-  .art svg.d{width:120%;height:42%}
-  .brand img{width:20px;height:36px}.brand span{font-size:14px}
-  .hello{margin-top:28px}.hello h1{font-size:38px}.hello p{font-size:15px;margin-top:10px}.hello .bar{display:none}
-  .form{padding:28px 24px calc(32px + env(safe-area-inset-bottom))}
-  .form h2{font-size:28px}.form .sub{margin:6px 0 22px;font-size:15px}
-  .fld{height:52px}
+ body{overflow:hidden;place-items:center;padding:0;height:100dvh;min-height:0}
+ .card{width:calc(100vw - 20px);height:calc(100dvh - 20px);max-height:780px;display:flex;flex-direction:column;border-radius:22px}
+ svg.liq{display:none}
+ .art{position:relative;flex:1 1 auto;min-height:0;width:100%;background:var(--paper);left:0!important;border-radius:0 0 34px 34px;display:flex;flex-direction:column;align-items:center;padding:clamp(10px,2.2dvh,20px) 18px 6px}
+ .brand{position:static;align-self:flex-start;gap:9px}
+ .brand .lg{width:38px;height:38px;border-radius:10px}.brand .lg img{height:27px;width:auto}
+ .brand b{font-size:16px}.brand small{font-size:9px}
+ .scene{position:static;transform:none;flex:1 1 auto;min-height:0;width:auto;height:auto;max-height:190px;aspect-ratio:1;margin-top:4px}
+ .foot{display:none}
+ .form{position:relative;flex:0 0 auto;width:100%;padding:clamp(12px,2.4dvh,22px) 22px 6px;justify-content:flex-start}
+ .form.off{display:none}
+ .form h1{font-size:clamp(26px,4.2dvh,34px);margin:0 0 2px}
+ .form .sub{font-size:12px;margin:0 0 clamp(4px,1.2dvh,12px)}
+ label{margin:clamp(6px,1.2dvh,10px) 0 4px;font-size:11.5px}
+ input{padding:clamp(9px,1.5dvh,12px) 14px;font-size:16px}
+ .row{margin:8px 0 0}
+ .go{margin-top:clamp(10px,1.8dvh,16px);padding:clamp(10px,1.6dvh,13px)}
+ .note{min-height:0;margin-top:6px}.note:empty{display:none}
+ .alt{margin-top:clamp(6px,1.4dvh,12px)}
+ .help,.help.l{position:relative;flex:0 0 auto;bottom:auto;right:auto;left:auto!important;text-align:center;padding:4px 0 clamp(8px,1.6dvh,14px);font-size:10px}
 }
-</style></head>
+</style>
+</head>
 <body>
-<main class="card rise" aria-labelledby="ttl">
- <section class="art" aria-hidden="true">
-  <svg class="d drape" viewBox="0 0 600 640" preserveAspectRatio="none" style="left:0">
-   <path d="M0 360 C120 300 200 400 320 350 S520 290 600 330 L600 640 L0 640 Z" fill="#7C5D6D" opacity="0.6"/>
-   <path d="M0 430 C140 380 230 470 360 420 S540 380 600 410 L600 640 L0 640 Z" fill="#957B87" opacity="0.5"/>
+<span class="bok" style="width:420px;height:420px;left:-140px;top:-120px"></span>
+<span class="bok" style="width:260px;height:260px;right:-60px;bottom:-40px"></span>
+<span class="bok" style="width:120px;height:120px;right:18%;top:8%"></span>
+
+<main class="card" id="card">
+ <svg class="liq" id="liq" aria-hidden="true"><path id="blob" fill="#FAF6F8"/></svg>
+
+ <div class="art" id="art" aria-hidden="true">
+  <div class="brand"><span class="lg"><img src="q-mark.png" alt=""></span><span><b>Fabric Planning</b><small>SQ HUES · TOOLS</small></span></div>
+  <svg class="scene" viewBox="0 0 330 330">
+   <circle class="sc1" cx="165" cy="165" r="150" fill="#EFE6EA"/>
+   <circle class="sc2" cx="165" cy="165" r="112" fill="#F6F0F3"/>
+   <line class="fib" x1="70" y1="20" x2="70" y2="34" stroke="#B29EA6" stroke-width="2" stroke-linecap="round"/>
+   <line class="fib" x1="250" y1="10" x2="250" y2="22" stroke="#B7A19B" stroke-width="2" stroke-linecap="round" style="animation-delay:2.4s"/>
+   <line class="fib" x1="160" y1="0" x2="160" y2="12" stroke="#957B87" stroke-width="2" stroke-linecap="round" style="animation-delay:4.6s"/>
+   <!-- fabric rolls -->
+   <g class="bob2">
+    <rect x="70" y="196" width="190" height="36" rx="18" fill="#664356"/><ellipse cx="260" cy="214" rx="11" ry="18" fill="#4B3440"/><ellipse cx="260" cy="214" rx="4" ry="7" fill="#D2C7CB"/>
+    <rect x="82" y="160" width="170" height="36" rx="18" fill="#B7A19B"/><ellipse cx="252" cy="178" rx="11" ry="18" fill="#8E7770"/><ellipse cx="252" cy="178" rx="4" ry="7" fill="#F6F0F3"/>
+    <rect x="96" y="124" width="146" height="36" rx="18" fill="#366083"/><ellipse cx="242" cy="142" rx="11" ry="18" fill="#264763"/><ellipse cx="242" cy="142" rx="4" ry="7" fill="#E6E9F0"/>
+    <path d="M96 142 C 70 150, 58 190, 76 232 L 96 232" fill="none" stroke="#366083" stroke-width="3" opacity=".35"/>
+   </g>
+   <!-- spool and thread -->
+   <g class="bob">
+    <g class="spool"><rect x="228" y="58" width="46" height="10" rx="3" fill="#7C5D6D"/><rect x="234" y="68" width="34" height="34" rx="4" fill="#AF4F5A"/><rect x="228" y="102" width="46" height="10" rx="3" fill="#7C5D6D"/></g>
+    <path class="thread" d="M234 86 C 190 70, 150 110, 120 92 S 70 80, 58 120" fill="none" stroke="#AF4F5A" stroke-width="2" stroke-linecap="round"/>
+   </g>
+   <!-- swatch tags -->
+   <g class="bob" style="animation-delay:1.4s"><rect x="58" y="62" width="44" height="34" rx="6" fill="#fff" stroke="#D2C7CB"/><rect x="64" y="68" width="32" height="14" rx="3" fill="#957B87"/><rect x="64" y="86" width="20" height="4" rx="2" fill="#D2C7CB"/></g>
+   <ellipse cx="165" cy="262" rx="110" ry="9" fill="#E3D8DD"/>
   </svg>
-  <svg class="d drape2" viewBox="0 0 600 640" preserveAspectRatio="none" style="left:-5%">
-   <path d="M0 500 C110 460 220 540 340 495 S530 455 600 480 L600 640 L0 640 Z" fill="#41303A" opacity="0.92"/>
-   <path d="M0 500 C110 460 220 540 340 495 S530 455 600 480" fill="none" stroke="#B7A19B" stroke-width="1" opacity="0.35"/>
-   <path class="stitch" d="M0 500 C110 460 220 540 340 495 S530 455 600 480" fill="none" stroke="#ECE6E3" stroke-width="2.4" stroke-linecap="round" opacity="0.8"/>
-  </svg>
-  <span class="fib" style="left:12%;animation-delay:0s"></span><span class="fib" style="left:28%;animation-delay:2.3s"></span>
-  <span class="fib" style="left:46%;animation-delay:4.1s"></span><span class="fib" style="left:63%;animation-delay:1.2s"></span>
-  <span class="fib" style="left:80%;animation-delay:3.4s"></span><span class="fib" style="left:90%;animation-delay:5.2s"></span>
-  <div class="brand"><img class="flip" src="q-mark.png" alt=""><span>Fabric Planning</span></div>
-  <div class="hello"><h1 class="rise d1">Welcome<br>Back!</h1><p>Log in to your fabric<br>planning dashboards.</p><div class="bar grow"></div></div>
- </section>
- <section class="form">
-  <h2 id="ttl" class="rise d2">Sign In</h2>
-  <p class="sub">Enter your account details</p>
-  <form id="f" autocomplete="on" novalidate>
-   <div class="fieldwrap rise d3">
-    <label class="sr" for="em">Email address</label>
-    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C4B1AD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-    <input class="fld" id="em" type="email" autocomplete="username" placeholder="Email address" required autofocus>
-   </div>
-   <div class="fieldwrap rise d4">
-    <label class="sr" for="pw">Password</label>
-    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C4B1AD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-    <input class="fld" id="pw" type="password" autocomplete="current-password" placeholder="Password" required>
-    <button class="eye" id="eye" type="button" aria-label="Show password" aria-pressed="false">
-     <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#DED5D0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M4 4l16 16" style="display:none"/></svg>
-    </button>
-   </div>
-   <div class="row">
-    <label><input id="rem" type="checkbox" checked>Remember me</label>
-    <a href="#" id="fg">Forgot password?</a>
-   </div>
-   <p class="note" id="fgNote" hidden>Ask your admin to reset it from the Admin page.</p>
-   <button class="go rise d5" id="go" type="submit"><span class="shine" aria-hidden="true"></span><span class="spin" aria-hidden="true"></span><span class="lbl" id="lbl">Login</span></button>
-   <div class="msg" id="msg" role="status" aria-live="polite"></div>
-  </form>
-  <p class="foot">SQ Hues · Q Collection · Quality Seeks Quality</p>
- </section>
+  <div class="foot">© 2026 SQ Hues · Q Collection<br>Fabric Planning Tools</div>
+ </div>
+
+ <!-- Login (right side; art on the left) -->
+ <form class="form r" id="fLogin" autocomplete="on" novalidate method="post" action="#">
+  <h1>Login</h1><p class="sub">Welcome back. Sign in to see today's plan.</p>
+  <label for="em">Email</label><input id="em" type="email" placeholder="you@sq.com" autocomplete="username">
+  <label for="pw">Password</label>
+  <div class="in"><input id="pw" type="password" placeholder="Enter your password" autocomplete="current-password"><button class="eye" type="button" id="eye" aria-label="Show password"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+  <div class="row"><label><input type="checkbox" id="rem" checked>Remember me</label><button class="lk" type="button" id="forgot">Forgot password?</button></div>
+  <button class="go" type="submit" id="go">Login</button>
+  <div class="note" id="nLogin" role="status" aria-live="polite"></div>
+  <div class="alt">No account yet?<button class="lk" type="button" data-go="req">Request access</button></div>
+ </form>
+
+ <!-- Request access (left side; art on the right) -->
+ <form class="form l off" id="fReq" novalidate>
+  <h1>Request access</h1><p class="sub">Tell the admin who you are. They add you and send your password.</p>
+  <label for="rn">Full name</label><input id="rn" placeholder="Enter your full name" autocomplete="name">
+  <label for="re">Work email</label><input id="re" type="email" placeholder="you@sq.com" autocomplete="email">
+  <label for="rr">What do you need?</label><input id="rr" placeholder="View dashboards / upload and save" maxlength="200">
+  <input id="rw" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+  <button class="go" type="submit" id="goR">Send request</button>
+  <div class="note" id="nReq" role="status"></div>
+  <div class="alt">Already have an account?<button class="lk" type="button" data-go="login">Login</button></div>
+ </form>
+
+ <svg class="fx" id="fx" aria-hidden="true"><defs>
+ <linearGradient id="rollG" x1="0" x2="1"><stop offset="0" stop-color="#6F5A54"/><stop offset=".4" stop-color="#D7C6C0"/><stop offset=".7" stop-color="#B7A19B"/><stop offset="1" stop-color="#5E4A45"/></linearGradient>
+ <radialGradient id="dyeG"><stop offset="0" stop-color="#4E2A42"/><stop offset=".7" stop-color="#664356"/><stop offset="1" stop-color="#8A5C74"/></radialGradient>
+</defs><g id="fxg"></g></svg>
+ <div class="help" id="help">Have a problem?<br>Contact the admin.</div>
 </main>
+
 <script>
-const $=id=>document.getElementById(id);
+(function(){
+const $=id=>document.getElementById(id), card=$('card'), blob=$('blob'), art=$('art'), liq=$('liq'), fxg=$('fxg');
+const NS='http://www.w3.org/2000/svg', ROWS=26, F=12/ROWS;
+let W=0,H=0, side='left', anim=false, ROW=[];
+const clamp=v=>Math.max(0,Math.min(1,v)), lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const easeOut=t=>1-Math.pow(1-t,3);
+const backIO=x=>{const c=1.0*1.525;return x<.5?(Math.pow(2*x,2)*((c+1)*2*x-c))/2:(Math.pow(2*x-2,2)*((c+1)*(x*2-2)+c)+2)/2;};
+const phone=()=>matchMedia('(max-width:760px)').matches;
+function bnd(y){ return W*0.475+W*0.045*Math.sin((y/H)*Math.PI*1.15+0.35); }   /* gentle curve that never reaches the form */
+function edges(s,y){ return s==='left'?[-2,bnd(y)]:[W-bnd(H-y),W+2]; }
+const Y=i=>i/(ROWS-1)*H;
+function setRows(s){ ROW=[...Array(ROWS)].map((_,i)=>edges(s,Y(i))); }
+function curve(P){ let d=''; for(let i=0;i<P.length-1;i++){ const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;
+  d+=` C${p1[0]+(p2[0]-p0[0])/6},${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6},${p2[1]-(p3[1]-p1[1])/6} ${p2[0]},${p2[1]}`; } return d; }
+function draw(){
+  const L=ROW.map((r,i)=>[r[0],Y(i)]), R=ROW.map((r,i)=>[r[1],Y(i)]).reverse();
+  L.unshift([L[0][0],-4]); L.push([L[L.length-1][0],H+4]); R.unshift([R[0][0],H+4]); R.push([R[R.length-1][0],-4]);
+  const d=`M${L[0][0].toFixed(1)},${L[0][1]}`+curve(L)+` L${R[0][0].toFixed(1)},${R[0][1]}`+curve(R)+'Z';
+  blob.setAttribute('d',d);
+  const c=ROW.reduce((a,r)=>a+(Math.max(-2,r[0])+Math.min(W+2,r[1]))/2,0)/ROWS; art.style.left=(c-art.offsetWidth/2)+'px';
+}
+function size(){ W=card.clientWidth; H=card.clientHeight; if(!anim){ setRows(side); draw(); } }
+function run(dur,frame){ return new Promise(res=>{ const t0=performance.now(); const f=now=>{ const k=Math.min(1,(now-t0)/dur); frame(k); k<1?requestAnimationFrame(f):res(); }; requestAnimationFrame(f); }); }
+function el(tag,attrs){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); fxg.appendChild(e); return e; }
+function finish(to){ side=to; setRows(side); draw(); art.style.transform=''; liq.style.filter=''; fxg.innerHTML=''; fxg.style.opacity=1; anim=false; forms(); }
+
+/* 1. Drape: the panel moves like a cloth sheet, with ripples, a moving fold shadow, a tilt and a soft settle */
+async function drape(to){ const from=ROW.map(r=>r.slice()), dir=to==='right'?1:-1, D=1150;
+  await run(D,k=>{ const t=k*D;
+    ROW=from.map((r,i)=>{ const y=Y(i), kk=clamp((t-i/(ROWS-1)*150)/1000), q=backIO(kk), e=edges(to,y);
+      const rip=Math.sin(Math.PI*kk)*W*0.045*Math.sin(y/H*Math.PI*2.6-kk*Math.PI*3);
+      return [lerp(r[0],e[0],q)+rip, lerp(r[1],e[1],q)+rip]; });
+    draw(); const s=Math.sin(Math.PI*k);
+    liq.style.filter=`drop-shadow(${dir*(6+16*s)}px 0 ${6+20*s}px rgba(25,12,20,${.18+.4*s}))`;
+    art.style.transform=`rotate(${dir*5*s}deg)`; });
+  finish(to); }
+
+/* phone: a cloth curtain drops with a wavy hem, the form swaps, and it lifts again */
+async function curtain(to){ const p=el('path',{fill:'#FAF6F8'}); p.style.filter='drop-shadow(0 6px 10px rgba(25,12,20,.35))';
+  const hem=(h,k)=>{ let d=`M-2,-2 L${W+2},-2`; for(let j=0;j<=24;j++){ const x=W+2-j/24*(W+4); d+=` L${x.toFixed(1)},${(h+16*Math.sin(x/W*Math.PI*2.2+k*7)*Math.sin(Math.PI*Math.min(1,h/(H+40)))).toFixed(1)}`; } return d+'Z'; };
+  await run(480,k=>p.setAttribute('d',hem((H+40)*ease(k),k)));
+  side=to; forms();
+  await run(440,k=>p.setAttribute('d',hem((H+40)*(1-ease(k)),k+1)));
+  finish(to); }
+
+function swap(to,ev){
+  if(anim||to===side) return; anim=true;
+  document.querySelectorAll('.form').forEach(f=>f.classList.add('off')); $('help').style.opacity=0;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return finish(to);
+  if(phone()) return curtain(to);
+  drape(to);
+}
+function forms(){ const login=side==='left';
+  $('fLogin').classList.toggle('off',!login); $('fReq').classList.toggle('off',login);
+  const h=$('help'); h.classList.toggle('l',!login); h.style.opacity=1; }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(b) swap(b.dataset.go==='req'?'right':'left',e); });
+$('eye').onclick=()=>{ const p=$('pw'); p.type=p.type==='password'?'text':'password'; $('eye').setAttribute('aria-label',p.type==='password'?'Show password':'Hide password'); };
+$('forgot').onclick=()=>{ $('nLogin').className='note'; $('nLogin').textContent='Ask the admin to reset your password.'; };
+function wobble(){ card.classList.remove('wob'); void card.offsetWidth; card.classList.add('wob'); }
+function okBtn(btn,txt,back){ btn.classList.add('ok'); btn.innerHTML=`<span class="tk"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#2B2027" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>${txt}</span>`;
+  setTimeout(()=>{ btn.classList.remove('ok'); btn.textContent=back; },2400); }
 const q=new URLSearchParams(location.search);
-const msg=(t,ok)=>{const m=$('msg');m.textContent=t||'';m.className='msg '+(ok?'ok':'err');};
-if(q.get('m')==='blocked')msg('Your access is blocked. Please contact the admin.');
-try{const r=localStorage.getItem('sqhues.remember');if(r==='0')$('rem').checked=false;}catch(e){}
-$('eye').onclick=()=>{const p=$('pw'),show=p.type==='password';p.type=show?'text':'password';$('slash').style.display=show?'':'none';$('eye').setAttribute('aria-label',show?'Hide password':'Show password');$('eye').setAttribute('aria-pressed',String(show));};
-$('fg').onclick=e=>{e.preventDefault();$('fgNote').hidden=!$('fgNote').hidden;};
-$('f').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const em=$('em').value.trim(),pw=$('pw').value,rem=$('rem').checked;
-  if(!em||!pw){msg('Enter your email and password.');return;}
-  const b=$('go');b.disabled=true;b.classList.add('busy');$('lbl').textContent='Signing in…';msg('');
-  try{localStorage.setItem('sqhues.remember',rem?'1':'0');}catch(_){}
+function note(id,t,ok){ const n=$(id); n.className='note'+(ok?' ok':''); n.textContent=t||''; }
+if(q.get('m')==='blocked') note('nLogin','Your access is blocked. Please contact the admin.');
+try{ if(localStorage.getItem('sqhues.remember')==='0') $('rem').checked=false; }catch(e){}
+$('fLogin').onsubmit=async e=>{ e.preventDefault(); note('nLogin','');
+  const em=$('em').value.trim(), pw=$('pw').value, rem=$('rem').checked, b=$('go');
+  if(!em||!pw){ note('nLogin','Type your email and password.'); wobble(); return; }
+  b.disabled=true; b.textContent='Signing in…';
+  try{ localStorage.setItem('sqhues.remember',rem?'1':'0'); }catch(_){}
   try{
     const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email:em,password:pw,remember:rem})});
     const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.ok){$('lbl').textContent='Welcome';let n=q.get('next')||'/';if(!/^\/(?!\/)/.test(n))n='/';location.replace(n);return;}
-    msg(j.error||'Could not log in. Try again.');
-  }catch(err){msg('No connection. Check the internet and try again.');}
-  b.disabled=false;b.classList.remove('busy');$('lbl').textContent='Login';
-});
+    if(r.ok&&j.ok){ okBtn(b,'Welcome','Login'); let n=q.get('next')||'/'; if(!/^\/(?!\/)/.test(n)) n='/'; setTimeout(()=>location.replace(n),450); return; }
+    note('nLogin',j.error||'Could not log in. Try again.'); wobble();
+  }catch(err){ note('nLogin','No connection. Check the internet and try again.'); }
+  b.disabled=false; b.textContent='Login'; };
+$('fReq').onsubmit=async e=>{ e.preventDefault(); note('nReq','');
+  const name=$('rn').value.trim(), email=$('re').value.trim(), b=$('goR');
+  if(!name||!/^\S+@\S+\.\S+$/.test(email)){ note('nReq','Type your name and a valid work email.'); wobble(); return; }
+  b.disabled=true; b.textContent='Sending…';
+  try{
+    const r=await fetch('/api/request-access',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,need:$('rr').value.trim(),website:$('rw').value})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.ok){ b.disabled=false; okBtn(b,'Request sent','Send request'); note('nReq','The admin will add you and send your password.',true); $('rn').value=$('rr').value=''; return; }
+    note('nReq',j.error||'Could not send. Try again.'); wobble();
+  }catch(err){ note('nReq','No connection. Check the internet and try again.'); }
+  b.disabled=false; b.textContent='Send request'; };
+addEventListener('resize',size); size(); forms();
+})();
 </script>
-</body></html>
+</body>
+</html>

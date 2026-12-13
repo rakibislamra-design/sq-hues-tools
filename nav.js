@@ -135,6 +135,8 @@
     '.sqn-pop a,.sqn-pop button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;padding:9px 8px;border-radius:8px;color:#664356;font:inherit;cursor:pointer;text-decoration:none}' +
     '.sqn-pop a:hover,.sqn-pop button:hover{background:#EFECED}.sqn-pop svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}' +
     '.sqn-pop .lo{color:#AF4F5A}' +
+    '.sqn-rq{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#AF4F5A;color:#fff;font:700 10.5px/18px "Segoe UI",sans-serif;font-style:normal;text-align:center}.sqn-rq[hidden]{display:none}' +
+    '.sqn-has{position:relative}.sqn-has::after{content:"";position:absolute;top:-1px;right:-1px;width:10px;height:10px;border-radius:50%;background:#AF4F5A;border:2px solid #fff}' +
     '#sqDlg{position:fixed;inset:0;background:rgba(61,41,51,.45);z-index:2147482800;display:flex;align-items:center;justify-content:center;font:13px "Segoe UI",Roboto,Arial,sans-serif}' +
     '#sqDlg .c{background:#fff;border-radius:14px;border-top:5px solid #664356;width:min(360px,92vw);padding:18px;color:#664356}' +
     '#sqDlg h3{margin:0 0 12px;font-size:16px}#sqDlg label{display:block;font-size:12px;margin:8px 0 4px;color:#7C5D6D}' +
@@ -242,6 +244,16 @@
 
   /* ---------- profile ---------- */
   var pop = null;
+  /* admins: red dot when people have asked for access on the login page (checked at most once a minute) */
+  var RQN = 0;
+  function rqDots() { document.querySelectorAll('.sqn-av').forEach(function (a) { if (!a.closest('.sqn-pop')) a.classList.toggle('sqn-has', RQN > 0); }); }
+  if (U.role === 'admin') {
+    var rqc = null; try { rqc = JSON.parse(sessionStorage.getItem('sqhues.rq') || 'null'); } catch (e) {}
+    if (rqc && Date.now() - rqc.t < 60000 && !/\/admin/.test(location.pathname)) { RQN = rqc.n; setTimeout(rqDots, 0); setTimeout(rqDots, 1500); }
+    else fetch('/api/admin/requests', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j) return; RQN = (j.requests || []).length; try { sessionStorage.setItem('sqhues.rq', JSON.stringify({ t: Date.now(), n: RQN })); } catch (e) {} rqDots();
+    }).catch(function () {});
+  }
   function closePop() { if (pop) { pop.remove(); pop = null; } }
   function profile(btn) {
     if (pop) { closePop(); return; }
@@ -250,9 +262,10 @@
       '</span><span class="tag">' + esc(ROLE) + (CAN ? ' · can upload and save' : ' · view only') + '</span></div></div>' +
       '<button type="button" data-a="name">' + ic('edit') + 'Edit name</button>' +
       '<button type="button" data-a="pw">' + ic('key') + 'Change password</button>' +
-      (U.role === 'admin' ? '<a href="/admin">' + ic('shield') + 'Admin: users and activity</a>' : '') +
+      (U.role === 'admin' ? '<a href="/admin" id="sqnAdm">' + ic('shield') + 'Admin: users and activity<i class="sqn-rq" hidden></i></a>' : '') +
       '<button type="button" data-a="out" class="lo">' + ic('out') + 'Log out</button>';
     pop.querySelectorAll('svg').forEach(function (s) { s.removeAttribute('class'); });
+    var rq = pop.querySelector('.sqn-rq'); if (rq && RQN) { rq.hidden = false; rq.textContent = RQN; }
     document.body.appendChild(pop);
     var r = btn.getBoundingClientRect();
     pop.style.left = Math.max(8, Math.min(r.left, innerWidth - 268)) + 'px';

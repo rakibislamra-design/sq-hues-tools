@@ -19,6 +19,8 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS users(email TEXT PRIMARY KEY, name TEXT, role TEXT NOT NULL DEFAULT 'viewer', pw TEXT, salt TEXT, blocked INTEGER NOT NULL DEFAULT 0, created INTEGER, last_login INTEGER)`,
   `CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, email TEXT NOT NULL, created INTEGER, last_seen INTEGER, exp INTEGER, ua TEXT, ip TEXT, country TEXT, last_page TEXT, revoked INTEGER NOT NULL DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS logs(id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER, email TEXT, event TEXT, detail TEXT, ua TEXT, ip TEXT, country TEXT)`,
+  `CREATE TABLE IF NOT EXISTS requests(id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER, name TEXT, email TEXT, need TEXT, status TEXT NOT NULL DEFAULT 'new', ip TEXT, ua TEXT, done_by TEXT, done_at INTEGER)`,
+  `CREATE INDEX IF NOT EXISTS req_status ON requests(status, at)`,
   `CREATE INDEX IF NOT EXISTS logs_at ON logs(at)`,
   `CREATE INDEX IF NOT EXISTS logs_email ON logs(email, event, at)`,
   `CREATE INDEX IF NOT EXISTS sess_email ON sessions(email)`

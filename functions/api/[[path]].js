@@ -15,6 +15,7 @@ export async function onRequest(ctx) {
   const m = request.method;
   try {
     if (p === '/login' && m === 'POST') return await login(ctx);
+    if (p === '/request-access' && m === 'POST') return await requestAccess(ctx);
     const u = ctx.data.user;
     if (!u) return json({ error: 'login' }, 401);
     if (p === '/logout' && m === 'POST') return await logout(ctx);
@@ -31,6 +32,29 @@ export async function onRequest(ctx) {
   } catch (e) {
     return json({ error: e.message || 'Server error' }, 500);
   }
+}
+
+/* ---------- request access (open without login) ---------- */
+async function requestAccess(ctx) {
+  const { request, env } = ctx;
+  const db = env.DB, now = Date.now();
+  let b = {};
+  try { b = await request.json(); } catch (e) {}
+  const ok = json({ ok: true });              /* same answer every time: never tells a stranger which emails exist */
+  if (b.website) return ok;                   /* hidden field only bots fill in */
+  const name = String(b.name || '').trim().slice(0, 80), email = clean(b.email).slice(0, 120), need = String(b.need || '').trim().slice(0, 200);
+  if (!name || !okEmail(email)) return json({ error: 'Type your name and a valid work email.' }, 400);
+  const ip = request.headers.get('CF-Connecting-IP') || '';
+  const byIp = await db.prepare('SELECT COUNT(*) n FROM requests WHERE ip = ? AND at > ?').bind(ip, now - 3600e3).first();
+  if (byIp.n >= 3) return json({ error: 'Too many requests from this device. Try again later.' }, 429);
+  const dup = await db.prepare('SELECT COUNT(*) n FROM requests WHERE email = ? AND at > ?').bind(email, now - 86400e3).first();
+  if (dup.n) return ok;
+  const user = await db.prepare('SELECT email FROM users WHERE email = ?').bind(email).first();
+  if (user) return ok;
+  await db.prepare('INSERT INTO requests(at,name,email,need,status,ip,ua) VALUES(?,?,?,?,?,?,?)')
+    .bind(now, name, email, need, 'new', ip, (request.headers.get('User-Agent') || '').slice(0, 300)).run();
+  await log(db, email, 'access-requested', need, request);
+  return ok;
 }
 
 /* ---------- login ---------- */
@@ -246,6 +270,39 @@ async function admin(ctx, a) {
       }
     }
     return json({ ok: true });
+  }
+
+  if (a === '/requests' && m === 'GET') {
+    const r = await db.prepare("SELECT id, at, name, email, need FROM requests WHERE status = 'new' ORDER BY at DESC LIMIT 200").all();
+    return json({ requests: r.results });
+  }
+
+  if (a === '/requests' && m === 'POST') {
+    const id = +b.id, act = String(b.action || '');
+    const rq = await db.prepare("SELECT * FROM requests WHERE id = ? AND status = 'new'").bind(id).first();
+    if (!rq) return json({ error: 'This request was already handled.' }, 404);
+    if (act === 'reject') {
+      await db.prepare("UPDATE requests SET status = 'rejected', done_by = ?, done_at = ? WHERE id = ?").bind(me.email, now, id).run();
+      await log(db, me.email, 'request-rejected', rq.email, request);
+      return json({ ok: true });
+    }
+    if (act !== 'approve') return json({ error: 'Unknown action.' }, 400);
+    const role = String(b.role || 'viewer');
+    if (!['viewer', 'editor'].includes(role)) return json({ error: 'Choose Viewer or Editor.' }, 400);
+    const ex = await db.prepare('SELECT email FROM users WHERE email = ?').bind(rq.email).first();
+    if (ex) {
+      await db.prepare("UPDATE requests SET status = 'approved', done_by = ?, done_at = ? WHERE id = ?").bind(me.email, now, id).run();
+      return json({ error: rq.email + ' already has an account. Use Reset password if they need a new one.' }, 409);
+    }
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+    const pw = [...crypto.getRandomValues(new Uint8Array(10))].map(x => chars[x % chars.length]).join('');
+    const salt = randHex(16);
+    await db.batch([
+      db.prepare('INSERT INTO users(email,name,role,pw,salt,blocked,created) VALUES(?,?,?,?,?,0,?)').bind(rq.email, rq.name, role, await hashPw(pw, salt), salt, now),
+      db.prepare("UPDATE requests SET status = 'approved', done_by = ?, done_at = ? WHERE id = ?").bind(me.email, now, id)
+    ]);
+    await log(db, me.email, 'user-added', `${rq.email} as ${role} (from request)`, request);
+    return json({ ok: true, email: rq.email, name: rq.name, role, password: pw });
   }
 
   if (a === '/block' && m === 'POST') {
