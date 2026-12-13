@@ -18,6 +18,16 @@ body{margin:0;background:#F4F1F2;color:var(--q);font:14px "Segoe UI",Roboto,Aria
 .tabs{display:flex;gap:6px;margin:6px 0 10px}
 .tabs button{border:1px solid var(--q20);background:#fff;color:var(--q);border-radius:999px;padding:7px 16px;font:600 13px inherit;cursor:pointer}
 .tabs button.on{background:var(--q);color:#fff;border-color:var(--q)}
+.mtop{font-size:13px;color:var(--q);background:var(--q5,#EFECED);border-radius:10px;padding:10px 12px;margin:0 0 6px}.mtop a{color:var(--q)}
+.msec{margin:18px 0 8px;font-size:12px;letter-spacing:.08em;color:#957B87}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px}
+.mcard{border:1px solid #E6DFE1;border-radius:12px;padding:12px 14px;background:#fff;display:grid;gap:8px;align-content:start}
+.mh{display:flex;align-items:center;gap:10px;justify-content:space-between}.mh b{font-size:14.5px;color:#664356}.mh .btn{padding:5px 12px;font-size:12px;text-decoration:none}
+.mr{display:grid;grid-template-columns:128px 1fr;gap:10px;font-size:12.5px;line-height:1.45}.mr>span{color:#957B87;font-weight:600}
+.fchip{display:inline-flex;gap:4px;align-items:center;margin:0 10px 4px 0;white-space:nowrap}.fchip code{background:#EFECED;color:#664356;padding:2px 7px;border-radius:6px;font-size:12px}.fchip a{color:#366083;font-size:12px}
+.fk{display:inline-block;background:#F6F3F4;border:1px solid #E6DFE1;border-radius:6px;padding:1px 7px;margin:0 5px 4px 0;font-size:12px;color:#4a3f45}
+.dl{margin-bottom:3px}.dl code{background:#E6E9F0;color:#366083;padding:1px 6px;border-radius:5px;font-size:12px}.dl a{text-decoration:none}
+@media (max-width:760px){.mr{grid-template-columns:1fr;gap:2px}}
 .panel{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .panel[hidden]{display:none}
 h2{font-size:15px;margin:2px 0 12px}
@@ -61,7 +71,7 @@ select,input{font:13px inherit;color:var(--q);border:1px solid var(--q20);border
   <div class="k c3"><span>Logins today</span><b id="kL">–</b></div>
   <div class="k c4"><span>Blocked</span><b id="kB">–</b></div>
  </div>
- <div class="tabs" id="tabs"><button class="on" data-t="users">Users</button><button data-t="online">Logged-in devices</button><button data-t="act">Activity</button></div>
+ <div class="tabs" id="tabs"><button class="on" data-t="users">Users</button><button data-t="online">Logged-in devices</button><button data-t="act">Activity</button><button data-t="map">Site map</button></div>
 
  <div class="panel" id="p-users">
   <h2>Add a person</h2>
@@ -90,10 +100,19 @@ select,input{font:13px inherit;color:var(--q);border:1px solid var(--q20);border
   </div>
   <div class="scroll"><table><thead><tr><th>Time</th><th>Person</th><th>What</th><th>Detail</th><th>Device</th><th>Location</th></tr></thead><tbody id="lBody"></tbody></table></div>
  </div>
+
+ <div class="panel" id="p-map" hidden>
+  <div class="filters"><b>Site map</b> <span class="muted">which code runs each dashboard, where its data is saved and what updates it</span>
+   <input id="mQ" type="search" placeholder="Search a dashboard, file or word…" style="margin-left:auto;min-width:240px">
+  </div>
+  <div class="mtop" id="mTop">Checking the site…</div>
+  <div id="mBody"></div>
+ </div>
 </div>
 
 <div id="dlg" hidden><div class="c"><h3 id="dT"></h3><div id="dB"></div><div class="r"><button class="btn" id="dNo" type="button">Cancel</button><button class="btn p" id="dOk" type="button">OK</button></div></div></div>
 
+<script src="/sitemap.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -174,7 +193,40 @@ $('csv').onclick=()=>{const rows=[['Time','Person','What','Detail','Device','Cou
   const csv=rows.map(r=>r.map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(',')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='fabric-planning-activity.csv';a.click();};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
-  ['users','online','act'].forEach(t=>$('p-'+t).hidden=t!==b.dataset.t);});
+  ['users','online','act','map'].forEach(t=>$('p-'+t).hidden=t!==b.dataset.t); if(b.dataset.t==='map') mapLoad();});
+/* ---------- site map ---------- */
+const GH='https://github.com/rakibislamra-design/sq-hues-tools';
+let MAPLIVE=null;
+async function last(br){ try{ const r=await fetch('/api/gh/commits/'+encodeURIComponent(br)); if(!r.ok) return null; const j=await r.json(); const c=j.commit||{}; return {at:Date.parse((c.committer||c.author||{}).date)||null,msg:(c.message||'').split('\n')[0]}; }catch(e){ return null; } }
+async function mapLoad(){
+  if(!window.SITEMAP){ $('mBody').innerHTML='<p class="muted">sitemap.js did not load.</p>'; return; }
+  mapDraw();
+  if(MAPLIVE) return; MAPLIVE={};
+  const brs=new Set(['main']); SITEMAP.forEach(s=>s.items.forEach(i=>(i.data||[]).forEach(d=>brs.add(d[0]))));
+  await Promise.all([...brs].map(async b=>{ MAPLIVE[b]=await last(b); }));
+  const m=MAPLIVE.main; $('mTop').innerHTML=m?`Code last uploaded to GitHub main: <b>${esc(when(m.at))}</b> (${esc(ago(m.at))}) · “${esc(m.msg)}” · <a href="${GH}/commits/main" target="_blank" rel="noopener">history</a>`:'Could not read GitHub just now.';
+  mapDraw();
+}
+function mapDraw(){
+  const q=($('mQ').value||'').trim().toLowerCase();
+  const chip=f=>`<span class="fchip"><code>${esc(f)}</code> <a href="${GH}/edit/main/${encodeURI(f)}" target="_blank" rel="noopener" title="Open this file in the GitHub editor">edit</a> · <a href="${GH}/blob/main/${encodeURI(f)}" target="_blank" rel="noopener" title="Read the file on GitHub">view</a></span>`;
+  const live=b=>{ const x=MAPLIVE&&MAPLIVE[b]; return x===undefined||!MAPLIVE?'<span class="muted">checking…</span>':x?`last saved <b>${esc(ago(x.at))}</b>`:'<span class="muted">no save found</span>'; };
+  let html='';
+  for(const s of SITEMAP){
+    const items=s.items.filter(i=>!q||JSON.stringify(i).toLowerCase().includes(q)); if(!items.length) continue;
+    html+=`<h3 class="msec">${esc(s.sec)}</h3><div class="mgrid">`+items.map(i=>`<div class="mcard">
+      <div class="mh"><b>${esc(i.name)}</b>${i.open?`<a class="btn" href="${esc(i.open)}" target="_blank" rel="noopener">Open</a>`:''}</div>
+      <div class="mr"><span>Code to edit</span><div>${(i.code||[]).map(chip).join('')}</div></div>
+      ${(i.find||[]).length?`<div class="mr"><span>Look for in the code</span><div>${i.find.map(f=>`<span class="fk">${esc(f)}</span>`).join('')}</div></div>`:''}
+      <div class="mr"><span>Data saved in</span><div>${(i.data||[]).length?i.data.map(d=>`<div class="dl"><a href="${GH}/tree/${encodeURIComponent(d[0])}" target="_blank" rel="noopener"><code>${esc(d[0])}</code></a> ${esc(d[1])} · ${live(d[0])}</div>`).join(''):'<span class="muted">nothing saved on the site</span>'}</div></div>
+      ${i.by&&i.by!=='–'?`<div class="mr"><span>Updated by</span><div>${esc(i.by)}</div></div>`:''}
+      ${i.note?`<div class="mr"><span>Note</span><div class="muted">${esc(i.note)}</div></div>`:''}
+    </div>`).join('')+'</div>';
+  }
+  $('mBody').innerHTML=html||'<p class="muted">Nothing matches.</p>';
+}
+$('mQ').addEventListener('input',mapDraw);
+
 async function all(){try{await loadUsers();await Promise.all([loadSessions(),loadLogs()]);}catch(e){amsg(e.message);}}
 all();setInterval(()=>{loadSessions();},60000);
 </script>
