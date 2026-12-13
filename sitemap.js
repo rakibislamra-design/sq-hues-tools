@@ -89,3 +89,17 @@ window.SITEMAP = [
       note: 'Old files. Safe to keep; nothing links to them.' }
   ]}
 ];
+
+/* Link map (under the site map table): one row per flow — what you do → where it is saved → which dashboard shows it.
+   [what you do, detail, branch ('' = not saved on GitHub), files, dashboard, code file, also feeds (optional dashboard row index)] */
+window.LINKMAP = [
+  ['OTT Updater run', '4 files · Hanger edits', 'data', 'dashboard.json · 2 xlsx', 'Line Plan · T33 · PFP', 'ott-updater.html'],
+  ['Cell edits on FOC', 'editors, on the page', 'foc-data', 'foc-edits.json', 'FOC', 'foc.html', 0],
+  ['280+217 Update run', 'DOC 280 · TAPS files', 'doc-master-data', 'DOC xlsx · Dye Q html', '280+217 · Dye Q', 'doc-master.html'],
+  ['Upload AOP WIP', 'button on the page', 'aop-data', 'aop-wip.json · xlsx', 'AOP WIP Status', 'aop-wip.html'],
+  ['Globe button', 'HTML file or link', 'tab-links', '*-link.json · html', 'Knit Q · Single Raw Yarn', 'knit-queue · single-raw…'],
+  ['Paste screenshot', 'or Excel cells', 'sales-data', 'sales.json', 'Sales Sign-off', 'sales-signoff.html'],
+  ['Save in the meeting', 'notes and files', 'meeting-data', 'state.json · files', 'Weekly meeting', 'planning-meeting.html'],
+  ['Drop loading plan', 'this device only', '', '', 'Daily Loading Plan', 'loading-plan.html']
+];
+window.LINKMAP_HOME = ['Home page · index.html', 'reads its cards from data, doc-master-data, sales-data and tab-links'];
