@@ -425,10 +425,14 @@ function calcHg(H){
   if(!H||!Array.isArray(H.d)||!H.d.length)return null;
   const cols=Array.isArray(H.cols)?H.cols:null;
   const obj=d=>Array.isArray(d)&&cols?Object.fromEntries(cols.map((c,i)=>[c,d[i]])):d;
-  let lp=0,kg=0;
-  for(const r of H.d){const d=obj(r)||{};let cat=d['Hanger Category'];if(!cat||/^false$|^#N/i.test(String(cat)))cat='Fresh';
-    if(String(cat)==='Fresh'&&/line\s*plan/i.test(d['Hanger Requirements']||'')){lp++;kg+=typeof d['Qty Kg']==='number'?d['Qty Kg']:(parseFloat(d['Qty Kg'])||0);}}
-  return {all:H.d.length,lp,kg};
+  /* same filter the Hanger dashboard opens with: Line Plan · every hanger category · not approved */
+  let lp=0,kg=0,ns=0;
+  for(const r of H.d){const d=obj(r)||{};
+    if(!/line\s*plan/i.test(d['Hanger Requirements']||''))continue;
+    if(/^\s*approved\s*$/i.test(String(d['Approved/Non Approved']??'')))continue;
+    lp++;kg+=typeof d['Qty Kg']==='number'?d['Qty Kg']:(parseFloat(d['Qty Kg'])||0);
+    if(!(d['Hanger Submission Date']||'')&&!/QAD/i.test(d.Location||''))ns++;}
+  return {all:H.d.length,lp,kg,ns};
 }
 const KCARDS=[
   {cls:'c1',t:'Sales sign-off',link:'sales-signoff.html'},
@@ -464,8 +468,8 @@ function renderKpi(){
       [['Hues in-house',k&&k.ih?k.ih:WAIT],['Hues-2',k&&k.h2?k.h2:WAIT],['Outside mills',k&&k.out?k.out:WAIT]])); }
   { const y=L.yarn; out.push(mcard(KCARDS[4],y&&y.req!=null?nf(y.req)+' <span class="unit">kg</span>':WAIT,false,'total yarn requirement',
       [['Shortage as of today',y&&y.short!=null?nfs(y.short)+' kg':WAIT,y&&y.short<0]])); }
-  { const h=L.hg; out.push(mcard(KCARDS[5],h?nf(h.all):WAIT,false,'total hanger batches',
-      [['Line plan pending',h?nf(h.lp):WAIT],['Line plan qty',h?nf(h.kg)+' kg':WAIT]])); }
+  { const h=L.hg; out.push(mcard(KCARDS[5],h&&h.ns!=null?nf(h.lp):WAIT,false,'line plan hangers pending',
+      [['Total qty',h&&h.ns!=null?nf(h.kg)+' kg':WAIT],['Not yet submitted',h&&h.ns!=null?nf(h.ns):WAIT]])); }
   g.innerHTML=out.join('');
   saveSnap();
 }
