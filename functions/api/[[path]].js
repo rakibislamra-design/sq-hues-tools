@@ -148,7 +148,9 @@ async function ghProxy(ctx, rest, search) {
     m === 'GET' ? new RegExp(`^/(commits/${ref}|git/ref/heads/${ref}|git/(commits|trees|blobs)/[0-9a-f]{40})$`).test(rest) :
     m === 'POST' ? /^\/git\/(blobs|trees|commits|refs)$/.test(rest) :
     m === 'PATCH' ? new RegExp(`^/git/refs/heads/${ref}$`).test(rest) : false;
-  if (!allowed) return json({ message: 'This action is not allowed from the website.' }, 403);
+  /* admin panel (Files tab): list the branches, and when a file last changed — read only, admins only */
+  const adminRead = m === 'GET' && u.role === 'admin' && /^\/(branches|commits)$/.test(rest);
+  if (!allowed && !adminRead) return json({ message: 'This action is not allowed from the website.' }, 403);
   if (!env.GH_TOKEN) return json({ message: 'Setup needed: add the GitHub key (GH_TOKEN) in the Cloudflare project settings.' }, 500);
 
   const write = m !== 'GET';
@@ -196,7 +198,13 @@ async function rawProxy(ctx, rest) {
   const ext = (path.split('?')[0].split('.').pop() || '').toLowerCase();
   return new Response(r.body, { status: r.status, headers: { 'Content-Type': r.ok ? (TYPES[ext] || 'application/octet-stream') : 'text/plain', 'Cache-Control': 'no-store' } });
   };
-  return /^[0-9a-f]{40}$/.test(ref) ? cached(ctx, 'raw/' + ref + '/' + path, get) : get();
+  const res = await (/^[0-9a-f]{40}$/.test(ref) ? cached(ctx, 'raw/' + ref + '/' + path, get) : get());
+  /* ?dl=1 (admin Files tab): save the file exactly as stored — no page scripts added to HTML files */
+  if (new URL(ctx.request.url).searchParams.get('dl') === '1' && res.ok) {
+    const name = decodeURIComponent(path.split('/').pop()).replace(/["\\\r\n]/g, '');
+    return new Response(res.body, { status: 200, headers: { 'Content-Type': 'application/octet-stream', 'Content-Disposition': `attachment; filename="${name}"; filename*=UTF-8''${encodeURIComponent(name)}`, 'Cache-Control': 'private, no-store' } });
+  }
+  return res;
 }
 
 /* ---------- admin ---------- */

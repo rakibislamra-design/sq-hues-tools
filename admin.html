@@ -18,16 +18,25 @@ body{margin:0;background:#F4F1F2;color:var(--q);font:14px "Segoe UI",Roboto,Aria
 .tabs{display:flex;gap:6px;margin:6px 0 10px}
 .tabs button{border:1px solid var(--q20);background:#fff;color:var(--q);border-radius:999px;padding:7px 16px;font:600 13px inherit;cursor:pointer}
 .tabs button.on{background:var(--q);color:#fff;border-color:var(--q)}
-.mtop{font-size:13px;color:var(--q);background:var(--q5,#EFECED);border-radius:10px;padding:10px 12px;margin:0 0 6px}.mtop a{color:var(--q)}
-.msec{margin:18px 0 8px;font-size:12px;letter-spacing:.08em;color:#957B87}
-.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px}
-.mcard{border:1px solid #E6DFE1;border-radius:12px;padding:12px 14px;background:#fff;display:grid;gap:8px;align-content:start}
-.mh{display:flex;align-items:center;gap:10px;justify-content:space-between}.mh b{font-size:14.5px;color:#664356}.mh .btn{padding:5px 12px;font-size:12px;text-decoration:none}
-.mr{display:grid;grid-template-columns:128px 1fr;gap:10px;font-size:12.5px;line-height:1.45}.mr>span{color:#957B87;font-weight:600}
-.fchip{display:inline-flex;gap:4px;align-items:center;margin:0 10px 4px 0;white-space:nowrap}.fchip code{background:#EFECED;color:#664356;padding:2px 7px;border-radius:6px;font-size:12px}.fchip a{color:#366083;font-size:12px}
-.fk{display:inline-block;background:#F6F3F4;border:1px solid #E6DFE1;border-radius:6px;padding:1px 7px;margin:0 5px 4px 0;font-size:12px;color:#4a3f45}
-.dl{margin-bottom:3px}.dl code{background:#E6E9F0;color:#366083;padding:1px 6px;border-radius:5px;font-size:12px}.dl a{text-decoration:none}
-@media (max-width:760px){.mr{grid-template-columns:1fr;gap:2px}}
+.mtop{font-size:13px;color:#664356;background:#EFECED;border-radius:10px;padding:10px 12px;margin:0 0 10px}.mtop a{color:#664356}
+.filters .sp{flex:1}.filters input[type=search]{min-width:220px}
+table.mt td{vertical-align:top}
+tr.msec td{background:#F6F3F4;color:#957B87;font:700 11.5px "Segoe UI",sans-serif;letter-spacing:.08em;padding:8px 10px!important}
+tr.mrow{cursor:pointer}tr.mrow:hover td{background:#FAF7F8}
+tr.mrow td:first-child b{color:#664356;font-size:13.5px}tr.mrow .ar{display:inline-block;width:14px;color:#957B87;transition:transform .15s}tr.mrow.open .ar{transform:rotate(90deg)}
+tr.mrow .op{font-size:12px;margin-left:6px;color:#366083}
+tr.mdet td{background:#FCFAFB;padding:4px 10px 12px 34px!important;font-size:12.5px}
+.fchip{display:inline-flex;gap:4px;align-items:center;margin:0 8px 4px 0;white-space:nowrap}.fchip code{background:#EFECED;color:#664356;padding:2px 7px;border-radius:6px;font-size:12px}.fchip a{color:#366083;font-size:12px}
+.fk{display:inline-block;background:#fff;border:1px solid #E6DFE1;border-radius:6px;padding:1px 7px;margin:0 5px 4px 0;font-size:12px;color:#4a3f45}
+.dl{margin-bottom:4px;font-size:12.5px}.dl code{background:#E6E9F0;color:#366083;padding:1px 6px;border-radius:5px;font-size:12px}.dl a{text-decoration:none}.dl .t{color:#7A6F75}
+.fsum{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:0 0 10px}
+.fsum button{all:unset;cursor:pointer;background:#fff;border:1px solid #E6DFE1;border-radius:10px;padding:9px 12px;display:grid;gap:2px}.fsum button:hover,.fsum button.on{border-color:#664356;background:#F6F1F4}
+.fsum b{color:#664356;font-size:13px}.fsum span{font-size:12px;color:#7A6F75}.fsum .tot,.fsum .tot.on,.fsum .tot:hover{background:#664356;border-color:#664356}.fsum .tot.on{box-shadow:0 0 0 2px #D2C7CB}
+tr.fc td{background:#664356;color:#fff;font-weight:700;font-size:13px;padding:9px 10px!important}tr.fc td span{font-weight:400;color:#E6DFE1;margin-left:8px}
+tr.fg td{background:#F6F3F4;color:#664356;font-weight:700;padding:7px 10px!important}tr.fg td span{font-weight:400;color:#7A6F75;margin-left:6px}.fsum .tot b,.fsum .tot span{color:#fff}
+table.ft th[data-s]{cursor:pointer}table.ft td.r,table.ft th.r{text-align:right}
+table.ft td code{font-size:12px;color:#664356}table.ft td:last-child{white-space:nowrap}.dlk{font-weight:600}.big{color:#AF4F5A;font-weight:700}
+@media (max-width:760px){.filters input[type=search]{min-width:0;width:100%}}
 .panel{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .panel[hidden]{display:none}
 h2{font-size:15px;margin:2px 0 12px}
@@ -71,7 +80,7 @@ select,input{font:13px inherit;color:var(--q);border:1px solid var(--q20);border
   <div class="k c3"><span>Logins today</span><b id="kL">–</b></div>
   <div class="k c4"><span>Blocked</span><b id="kB">–</b></div>
  </div>
- <div class="tabs" id="tabs"><button class="on" data-t="users">Users</button><button data-t="online">Logged-in devices</button><button data-t="act">Activity</button><button data-t="map">Site map</button></div>
+ <div class="tabs" id="tabs"><button class="on" data-t="users">Users</button><button data-t="online">Logged-in devices</button><button data-t="act">Activity</button><button data-t="map">Site map</button><button data-t="files">Files on GitHub</button></div>
 
  <div class="panel" id="p-users">
   <h2>Add a person</h2>
@@ -102,11 +111,23 @@ select,input{font:13px inherit;color:var(--q);border:1px solid var(--q20);border
  </div>
 
  <div class="panel" id="p-map" hidden>
-  <div class="filters"><b>Site map</b> <span class="muted">which code runs each dashboard, where its data is saved and what updates it</span>
-   <input id="mQ" type="search" placeholder="Search a dashboard, file or word…" style="margin-left:auto;min-width:240px">
+  <div class="filters"><b>Site map</b> <span class="muted">which file to change for each dashboard</span>
+   <span class="sp"></span><input id="mQ" type="search" placeholder="Search a dashboard, file or word…">
+   <button class="btn" id="mAll" type="button">Show all details</button>
   </div>
-  <div class="mtop" id="mTop">Checking the site…</div>
-  <div id="mBody"></div>
+  <div class="mtop" id="mTop">Checking GitHub…</div>
+  <div class="scroll"><table class="mt"><thead><tr><th style="width:24%">Dashboard</th><th style="width:22%">Code to change</th><th style="width:30%">Data saved in</th><th>Updated by</th></tr></thead><tbody id="mBody"></tbody></table></div>
+  <p class="muted" style="margin:8px 2px 0">Click a row to see what to search for inside the code. The list itself is in <code>sitemap.js</code>.</p>
+ </div>
+
+ <div class="panel" id="p-files" hidden>
+  <div class="filters"><b>Files on GitHub</b> <span class="muted">every saved file, its size and when it last changed · loads only when you open this tab</span>
+   <span class="sp"></span><select id="fS"><option value="">All places</option></select><input id="fQ" type="search" placeholder="Search a file…">
+   <button class="btn" id="fRe" type="button">Refresh</button>
+  </div>
+  <div class="fsum" id="fSum"></div>
+  <div class="scroll"><table class="ft"><thead><tr><th data-s="st">Place</th><th data-s="path">File</th><th data-s="size" class="r">Size</th><th data-s="at">Last changed</th><th></th></tr></thead><tbody id="fBody"><tr><td colspan="5" class="muted">Open this tab to load the list.</td></tr></tbody></table></div>
+  <p class="muted" style="margin:8px 2px 0">GitHub limits: a file over 50 MB gets a warning, over 100 MB is refused; keep the whole repository under about 1 GB. Data places keep only their latest save, so their files show the time of that save.</p>
  </div>
 </div>
 
@@ -125,7 +146,7 @@ function device(ua){ua=ua||'';
   const br=/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/SamsungBrowser/.test(ua)?'Samsung Internet':/CriOS|Chrome\//.test(ua)?'Chrome':/FxiOS|Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'Browser';
   return os+' · '+br;}
 const EV={'login':'Logged in','login-failed':'Wrong password','login-blocked':'Blocked login try','logout':'Logged out','save':'Saved data','user-added':'Added person','role-changed':'Changed role','blocked':'Blocked','unblocked':'Unblocked','user-removed':'Removed person','password-reset':'Reset password','password-changed':'Changed own password','signed-out':'Signed out devices','admin-created':'First admin set up'};
-const BR={'data':'Line plan / OTT','sales-data':'Sales sign-off','knitq-data':'Knit Q','tab-links':'Knit Q / Yarn link','doc-master-data':'280+217 / Dye Q','meeting-data':'Weekly meeting','aop-data':'AOP WIP'};
+const BR={'data':'Line plan / OTT','foc-data':'FOC edits','sales-data':'Sales sign-off','knitq-data':'Knit Q','tab-links':'Knit Q / Yarn link','doc-master-data':'280+217 / Dye Q','meeting-data':'Weekly meeting','aop-data':'AOP WIP'};
 async function api(path,body){const r=await fetch('/api/admin'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Error '+r.status));return j;}
 function amsg(t,ok){const m=$('aMsg');m.textContent=t||'';m.className='msg '+(ok?'ok':'err');}
 
@@ -193,38 +214,97 @@ $('csv').onclick=()=>{const rows=[['Time','Person','What','Detail','Device','Cou
   const csv=rows.map(r=>r.map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(',')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='fabric-planning-activity.csv';a.click();};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
-  ['users','online','act','map'].forEach(t=>$('p-'+t).hidden=t!==b.dataset.t); if(b.dataset.t==='map') mapLoad();});
+  ['users','online','act','map','files'].forEach(t=>$('p-'+t).hidden=t!==b.dataset.t); if(b.dataset.t==='map') mapLoad(); if(b.dataset.t==='files') filesLoad();});
 /* ---------- site map ---------- */
 const GH='https://github.com/rakibislamra-design/sq-hues-tools';
-let MAPLIVE=null;
-async function last(br){ try{ const r=await fetch('/api/gh/commits/'+encodeURIComponent(br)); if(!r.ok) return null; const j=await r.json(); const c=j.commit||{}; return {at:Date.parse((c.committer||c.author||{}).date)||null,msg:(c.message||'').split('\n')[0]}; }catch(e){ return null; } }
+let MAPLIVE=null, MAPALL=false;
+async function ghj(path){ const r=await fetch('/api/gh/'+path); if(!r.ok) throw new Error('GitHub '+r.status); return r.json(); }
+async function last(br){ try{ const j=await ghj('commits/'+encodeURIComponent(br)); const c=j.commit||{}; return {sha:j.sha,tree:c.tree&&c.tree.sha,at:Date.parse((c.committer||c.author||{}).date)||null,msg:(c.message||'').split('\n')[0]}; }catch(e){ return null; } }
 async function mapLoad(){
-  if(!window.SITEMAP){ $('mBody').innerHTML='<p class="muted">sitemap.js did not load.</p>'; return; }
-  mapDraw();
-  if(MAPLIVE) return; MAPLIVE={};
+  if(!window.SITEMAP){ $('mBody').innerHTML='<tr><td colspan="4" class="muted">sitemap.js did not load.</td></tr>'; return; }
+  mapDraw(); if(MAPLIVE) return; MAPLIVE={};
   const brs=new Set(['main']); SITEMAP.forEach(s=>s.items.forEach(i=>(i.data||[]).forEach(d=>brs.add(d[0]))));
   await Promise.all([...brs].map(async b=>{ MAPLIVE[b]=await last(b); }));
-  const m=MAPLIVE.main; $('mTop').innerHTML=m?`Code last uploaded to GitHub main: <b>${esc(when(m.at))}</b> (${esc(ago(m.at))}) · “${esc(m.msg)}” · <a href="${GH}/commits/main" target="_blank" rel="noopener">history</a>`:'Could not read GitHub just now.';
+  const m=MAPLIVE.main; $('mTop').innerHTML=m?`Code last uploaded to GitHub: <b>${esc(when(m.at))}</b> (${esc(ago(m.at))}) · “${esc(m.msg)}” · <a href="${GH}/commits/main" target="_blank" rel="noopener">history</a>`:'Could not read GitHub just now.';
   mapDraw();
 }
 function mapDraw(){
   const q=($('mQ').value||'').trim().toLowerCase();
-  const chip=f=>`<span class="fchip"><code>${esc(f)}</code> <a href="${GH}/edit/main/${encodeURI(f)}" target="_blank" rel="noopener" title="Open this file in the GitHub editor">edit</a> · <a href="${GH}/blob/main/${encodeURI(f)}" target="_blank" rel="noopener" title="Read the file on GitHub">view</a></span>`;
-  const live=b=>{ const x=MAPLIVE&&MAPLIVE[b]; return x===undefined||!MAPLIVE?'<span class="muted">checking…</span>':x?`last saved <b>${esc(ago(x.at))}</b>`:'<span class="muted">no save found</span>'; };
-  let html='';
+  const chip=f=>`<span class="fchip"><code>${esc(f)}</code> <a href="${GH}/edit/main/${encodeURI(f)}" target="_blank" rel="noopener" title="Open in the GitHub editor">edit</a>·<a href="${GH}/blob/main/${encodeURI(f)}" target="_blank" rel="noopener">view</a></span>`;
+  const live=b=>{ const x=MAPLIVE&&MAPLIVE[b]; return !MAPLIVE||x===undefined?'':x?` <span class="t">· ${esc(ago(x.at))}</span>`:''; };
+  let h='', n=0;
   for(const s of SITEMAP){
     const items=s.items.filter(i=>!q||JSON.stringify(i).toLowerCase().includes(q)); if(!items.length) continue;
-    html+=`<h3 class="msec">${esc(s.sec)}</h3><div class="mgrid">`+items.map(i=>`<div class="mcard">
-      <div class="mh"><b>${esc(i.name)}</b>${i.open?`<a class="btn" href="${esc(i.open)}" target="_blank" rel="noopener">Open</a>`:''}</div>
-      <div class="mr"><span>Code to edit</span><div>${(i.code||[]).map(chip).join('')}</div></div>
-      ${(i.find||[]).length?`<div class="mr"><span>Look for in the code</span><div>${i.find.map(f=>`<span class="fk">${esc(f)}</span>`).join('')}</div></div>`:''}
-      <div class="mr"><span>Data saved in</span><div>${(i.data||[]).length?i.data.map(d=>`<div class="dl"><a href="${GH}/tree/${encodeURIComponent(d[0])}" target="_blank" rel="noopener"><code>${esc(d[0])}</code></a> ${esc(d[1])} · ${live(d[0])}</div>`).join(''):'<span class="muted">nothing saved on the site</span>'}</div></div>
-      ${i.by&&i.by!=='–'?`<div class="mr"><span>Updated by</span><div>${esc(i.by)}</div></div>`:''}
-      ${i.note?`<div class="mr"><span>Note</span><div class="muted">${esc(i.note)}</div></div>`:''}
-    </div>`).join('')+'</div>';
+    h+=`<tr class="msec"><td colspan="4">${esc(s.sec)}</td></tr>`;
+    for(const i of items){ const id='m'+(n++), open=MAPALL||!!q;
+      h+=`<tr class="mrow${open?' open':''}" data-d="${id}"><td><span class="ar">▸</span><b>${esc(i.name)}</b>${i.open?`<a class="op" href="${esc(i.open)}" target="_blank" rel="noopener">open ↗</a>`:''}</td>
+        <td>${(i.code||[]).map(chip).join('')}</td>
+        <td>${(i.data||[]).length?i.data.map(d=>`<div class="dl"><a href="${GH}/tree/${encodeURIComponent(d[0])}" target="_blank" rel="noopener"><code>${esc(d[0])}</code></a> ${esc(d[1])}${live(d[0])}</div>`).join(''):'<span class="muted">not saved on the site</span>'}</td>
+        <td>${i.by&&i.by!=='–'?esc(i.by):'<span class="muted">–</span>'}</td></tr>
+        <tr class="mdet" id="${id}"${open?'':' hidden'}><td colspan="4">${(i.find||[]).length?`<b style="color:#957B87">Search in the code:</b> ${i.find.map(f=>`<span class="fk">${esc(f)}</span>`).join('')}`:''}${i.note?`<div class="muted" style="margin-top:4px">${esc(i.note)}</div>`:''}${!(i.find||[]).length&&!i.note?'<span class="muted">Nothing more.</span>':''}</td></tr>`; }
   }
-  $('mBody').innerHTML=html||'<p class="muted">Nothing matches.</p>';
+  $('mBody').innerHTML=h||'<tr><td colspan="4" class="muted">Nothing matches.</td></tr>';
 }
+$('mBody').addEventListener('click',e=>{ if(e.target.closest('a')) return; const r=e.target.closest('tr.mrow'); if(!r) return; const d=$(r.dataset.d); d.hidden=!d.hidden; r.classList.toggle('open',!d.hidden); });
+$('mAll').onclick=()=>{ MAPALL=!MAPALL; $('mAll').textContent=MAPALL?'Hide details':'Show all details'; mapDraw(); };
+
+/* ---------- files on GitHub (admin only, loads on demand) ---------- */
+const NAME={main:'Site code'}; Object.assign(NAME,BR);
+let FILES=null, FSORT={k:'st',d:1}, FPLACE='';
+const kb=n=>n==null?'–':n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(n<10485760?2:1)+' MB';
+async function filesLoad(force){
+  if(FILES&&!force){ filesDraw(); return; }
+  $('fBody').innerHTML='<tr><td colspan="5" class="muted">Reading GitHub…</td></tr>'; $('fSum').innerHTML='';
+  try{
+    let brs; try{ brs=(await ghj('branches?per_page=100')).map(b=>b.name); }catch(e){ brs=['main',...Object.keys(BR),'foc-data']; }
+    brs=['main',...brs.filter(b=>b!=='main'&&!/^gh-pages$/.test(b))];
+    const out=[], places=[];
+    await Promise.all(brs.map(async b=>{ const c=await last(b); if(!c||!c.tree) return;
+      const t=await ghj(`git/trees/${c.tree}?recursive=1`);
+      const f=(t.tree||[]).filter(x=>x.type==='blob').map(x=>({st:b,c:c.sha,path:x.path,size:x.size,sha:x.sha,at:b==='main'?null:c.at}));
+      places.push({b,at:c.at,n:f.length,size:f.reduce((a,x)=>a+(x.size||0),0),msg:c.msg,sha:c.sha}); out.push(...f); }));
+    places.sort((a,b)=>a.b==='main'?-1:b.b==='main'?1:a.b.localeCompare(b.b));
+    FILES={rows:out,places}; filesDraw(); fileTimes();
+  }catch(e){ $('fBody').innerHTML=`<tr><td colspan="5" class="muted">Could not read GitHub: ${esc(e.message)}</td></tr>`; }
+}
+/* when each code file last changed: one small look-up per file, remembered until the next code upload */
+async function fileTimes(){
+  const main=FILES.places.find(p=>p.b==='main'); if(!main) return;
+  let memo={}; try{ memo=JSON.parse(localStorage.getItem('sqhues.ftimes')||'{}'); }catch(e){}
+  if(memo.sha!==main.sha) memo={sha:main.sha,t:{}};
+  const todo=FILES.rows.filter(r=>r.st==='main');
+  todo.forEach(r=>{ const m=memo.t[r.path]; if(m&&m.sha===r.sha) r.at=m.at; });
+  const need=todo.filter(r=>r.at==null); let i=0;
+  const work=async()=>{ while(i<need.length){ const r=need[i++];
+    try{ const j=await ghj(`commits?sha=main&per_page=1&path=${encodeURIComponent(r.path)}`); const c=j[0]&&j[0].commit; r.at=c?Date.parse((c.committer||c.author).date):0; r.msg=c?c.message.split('\n')[0]:''; memo.t[r.path]={sha:r.sha,at:r.at}; }catch(e){ r.at=0; }
+    if(i%5===0) filesDraw(); } };
+  await Promise.all([work(),work(),work(),work()]);
+  try{ localStorage.setItem('sqhues.ftimes',JSON.stringify(memo)); }catch(e){}
+  filesDraw();
+}
+function filesDraw(){
+  if(!FILES) return; const q=($('fQ').value||'').trim().toLowerCase();
+  const P=FILES.places, all=P.reduce((a,p)=>a+p.size,0);
+  $('fSum').innerHTML=`<button class="tot${FPLACE?'':' on'}" data-p=""><b>Everything · ${kb(all)}</b><span>${FILES.rows.length} files in ${P.length} places</span></button>`+
+    P.map(p=>`<button data-p="${esc(p.b)}" class="${FPLACE===p.b?'on':''}"><b>${esc(NAME[p.b]||p.b)} · ${kb(p.size)}</b><span><code>${esc(p.b)}</code> · ${p.n} file${p.n===1?'':'s'} · ${esc(ago(p.at))}</span></button>`).join('');
+  const sel=$('fS'); if(sel.options.length!==P.length+1) sel.innerHTML='<option value="">All places</option>'+P.map(p=>`<option value="${esc(p.b)}">${esc(NAME[p.b]||p.b)}</option>`).join(''); sel.value=FPLACE;
+  let R=FILES.rows.filter(r=>(!FPLACE||r.st===FPLACE)&&(!q||r.path.toLowerCase().includes(q)));
+  const k=FSORT.k, d=FSORT.d; R.sort((a,b)=>{ const x=k==='st'?(a.st==='main'?' ':a.st)+a.path:a[k], y=k==='st'?(b.st==='main'?' ':b.st)+b.path:b[k]; return (x==null?-1:y==null?1:x<y?-1:x>y?1:0)*d; });
+  const grp=k==='st', XL=/\.(xlsx|xlsm|xls|xlsb|csv)$/i;
+  const row=(r,g)=>`<tr><td>${g?'':esc(NAME[r.st]||r.st)}</td><td><code>${esc(r.path)}</code></td>
+    <td class="r ${r.size>50*1048576?'big':''}">${kb(r.size)}</td><td>${r.at==null?'<span class="muted">checking…</span>':r.at?esc(when(r.at))+` <span class="muted">· ${esc(ago(r.at))}</span>`:'–'}</td>
+    <td><a class="dlk" href="/api/raw/${esc(r.c)}/${encodeURI(r.path)}?dl=1" download="${esc(r.path.split('/').pop())}" title="Download this file">download</a> · <a href="${GH}/blob/${encodeURIComponent(r.st)}/${encodeURI(r.path)}" target="_blank" rel="noopener">view</a>${r.st==='main'?` · <a href="${GH}/edit/main/${encodeURI(r.path)}" target="_blank" rel="noopener">edit</a>`:''}</td></tr>`;
+  const part=(title,list)=>{ if(!list.length) return ''; const sz=list.reduce((a,r)=>a+(r.size||0),0); let cur=null;
+    return `<tr class="fc"><td colspan="5">${esc(title)}<span>${list.length} file${list.length===1?'':'s'} · ${kb(sz)}</span></td></tr>`+list.map(r=>{ let g='';
+      if(grp&&r.st!==cur){ cur=r.st; const n=list.filter(x=>x.st===r.st); g=`<tr class="fg"><td colspan="5">${esc(NAME[r.st]||r.st)}<span><code>${esc(r.st)}</code> · ${n.length} file${n.length===1?'':'s'} · ${kb(n.reduce((a,x)=>a+(x.size||0),0))}</span></td></tr>`; }
+      return g+row(r,grp); }).join(''); };
+  $('fBody').innerHTML=(part('Excel files',R.filter(r=>XL.test(r.path)))+part('Other files',R.filter(r=>!XL.test(r.path))))||'<tr><td colspan="5" class="muted">No files match.</td></tr>';
+}
+$('fSum').addEventListener('click',e=>{ const b=e.target.closest('button[data-p]'); if(!b) return; FPLACE=b.dataset.p; filesDraw(); });
+$('fS').onchange=e=>{ FPLACE=e.target.value; filesDraw(); };
+$('fQ').addEventListener('input',()=>filesDraw());
+$('fRe').onclick=()=>filesLoad(true);
+document.querySelector('table.ft thead').addEventListener('click',e=>{ const th=e.target.closest('th[data-s]'); if(!th) return; const k=th.dataset.s; FSORT={k,d:FSORT.k===k?-FSORT.d:(k==='size'||k==='at'?-1:1)}; filesDraw(); });
 $('mQ').addEventListener('input',mapDraw);
 
 async function all(){try{await loadUsers();await Promise.all([loadSessions(),loadLogs()]);}catch(e){amsg(e.message);}}
