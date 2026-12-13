@@ -150,7 +150,13 @@ td .pb s i{display:block;height:100%;background:var(--purple-2)}
 @media (max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.frow{grid-template-columns:96px minmax(0,1fr) 84px}.drop{margin-left:106px}header h1{font-size:1.2rem}header h1 .tgt{white-space:normal}}
 @media (prefers-reduced-motion:reduce){.bar i,.stack i{transition:none}}
 </style>
-<style>#page1 .htop .tgt,#page1 .htop .sub,#page1 .htop .navr,#left{display:none!important}</style><style>.qlgh{display:inline-flex;align-items:center;flex:none;text-decoration:none}.qlgb{width:74px;height:58px;border-radius:12px;background:#664356;border:1px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;flex:none}.qlgb img{height:42px;width:auto;display:block}#page1 .htop{justify-content:flex-start;gap:16px}.wrap{max-width:none}</style></head>
+<style>#page1 .htop .tgt,#page1 .htop .sub,#page1 .htop .navr,#left{display:none!important}</style>
+<style>.qtools{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qtb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:.82rem;font-weight:700;padding:9px 14px;border-radius:9px;background:#fff;color:#664356;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.qtb:hover{background:#EFECED}.qtb:focus-visible{outline:2px solid #fff;outline-offset:2px}.qtb[hidden]{display:none}.qtb.busy{opacity:.6;pointer-events:none}
+.qtb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.qtb .cv{width:13px;height:13px;margin-left:-2px}
+#upBtn{background:rgba(255,255,255,.14);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.35)}#upBtn:hover{background:rgba(255,255,255,.24)}
+@media (max-width:760px){.qtools{margin-left:0;width:100%}}</style><style>.qlgh{display:inline-flex;align-items:center;flex:none;text-decoration:none}.qlgb{width:74px;height:58px;border-radius:12px;background:#664356;border:1px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;flex:none}.qlgb img{height:42px;width:auto;display:block}#page1 .htop{justify-content:flex-start;gap:16px}.wrap{max-width:none}</style></head>
 <body>
 <div class="overlay" id="overlay" hidden>Drop the AOP WIP file to load it</div>
 <div class="wrap">
@@ -161,6 +167,17 @@ td .pb s i{display:block;height:100%;background:var(--purple-2)}
         <h1>AOP Plan to Performance <span class="tgt" id="tgt">(Balance Completion Target: –)</span></h1>
         <input type="date" id="tgtIn" tabindex="-1" aria-hidden="true">
         <div class="sub">Q Collection · Quality Seeks Quality · Order to RFD flow through the AOP mill</div>
+      </div>
+      <div class="qtools" data-html2canvas-ignore>
+        <button type="button" class="qtb" id="upBtn" title="Upload the AOP WIP Excel file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M5 20h14"/></svg>Upload AOP WIP</button>
+        <div class="dlwrap">
+          <button type="button" class="qtb" id="qDl" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download<svg class="cv" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
+          <div class="dlmenu" id="qDlMenu" role="menu" hidden>
+            <button type="button" role="menuitem" data-q="both"><b>Picture + HTML</b><span>Both files at once</span></button>
+            <button type="button" role="menuitem" data-q="png"><b>Picture · PNG</b><span>Header, figures, order flow and balance</span></button>
+            <button type="button" role="menuitem" data-q="html"><b>HTML file</b><span>The dashboard as a web page, opens without login</span></button>
+          </div>
+        </div>
       </div>
       <div class="navr" data-html2canvas-ignore>
         <div class="dlwrap">
@@ -340,7 +357,7 @@ function drawLast(){
     try{ const r=await fetch(rawURL(SNAP.xlsx)+"?ts="+Date.now(),{cache:"no-store"}); if(!r.ok)throw 0; const u=URL.createObjectURL(await r.blob()), x=document.createElement("a"); x.href=u; x.download=SNAP.file||XLS_PATH; document.body.appendChild(x); x.click(); setTimeout(()=>{URL.revokeObjectURL(u);x.remove()},4000); }
     catch(e){ location.href=rawURL(SNAP.xlsx); } finally{ a.lastChild.textContent=t; } });
 }
-function applyRole(){ $("upRow").classList.toggle("off",!isOwner()); drawTarget(); }
+function applyRole(){ $("upRow").classList.toggle("off",!isOwner()); $("upBtn").hidden=!isOwner(); drawTarget(); }
 
 function render(){
   const M = MONTHS[idx]; if(!M) return;
@@ -524,6 +541,7 @@ function loadFile(f){
   rd.readAsArrayBuffer(f);
 }
 $("file").addEventListener("change",e=>{loadFile(e.target.files[0]);e.target.value="";});
+$("upBtn").addEventListener("click",()=>$("file").click());
 const ov=$("overlay"); let depth=0;
 window.addEventListener("dragenter",e=>{if(!isOwner()||![...e.dataTransfer.types].includes("Files"))return;e.preventDefault();depth++;ov.hidden=false;});
 window.addEventListener("dragover",e=>{e.preventDefault();});
@@ -689,6 +707,29 @@ async function download(kind){
   finally{ btn.classList.remove("busy"); }
 }
 $("dlPng").addEventListener("click",()=>download("png1"));
+/* HTML: the dashboard as it is on screen, as one file that opens anywhere (no scripts, no login) */
+function htmlSnap(){
+  const d=document.documentElement.cloneNode(true);
+  d.querySelectorAll('script,[data-html2canvas-ignore],#setDlg,#overlay,.sqn,.sqn-scr,#sqnFab,.sqn-pop,#sqDlg,#sqLost,style[data-bx],link[rel="manifest"],link[href="/mobile.css"],input[type="file"]').forEach(e=>e.remove());
+  d.querySelectorAll('style').forEach(e=>{ if(/\.sqn\{|#sqLost\{/.test(e.textContent)) e.remove(); });
+  d.querySelectorAll('select').forEach(sel=>{ const o=sel.querySelector('option[value="'+sel.value+'"]')||sel.options[sel.selectedIndex]; sel.querySelectorAll('option').forEach(x=>x.removeAttribute('selected')); if(o) o.setAttribute('selected',''); sel.disabled=true; });
+  d.querySelectorAll('.seg button,#month').forEach(b=>b.setAttribute('tabindex','-1'));
+  const a=d.querySelector('a.qlgh'); if(a) a.removeAttribute('href');
+  d.querySelectorAll('#lastbar a,#lastbar button').forEach(e=>e.remove()); /* the Excel file needs the site login */
+  const t=d.querySelector('title'); if(t) t.textContent=fileBase().replace(/_/g,' ');
+  return '<!DOCTYPE html>\n'+d.outerHTML;
+}
+async function qDownload(kind){
+  const btn=$("qDl"); $("qDlMenu").hidden=true; btn.setAttribute("aria-expanded","false"); btn.classList.add("busy");
+  try{
+    if(kind==="html"||kind==="both") saveBlob(new Blob([htmlSnap()],{type:"text/html"}),fileBase()+".html");
+    if(kind==="png"||kind==="both"){ const b=await shot("page1"); saveBlob(b,fileBase()+".png"); }
+  }catch(e){ setChip("bad","✕ Download failed: "+(e.message||e)); }
+  finally{ btn.classList.remove("busy"); }
+}
+$("qDl").addEventListener("click",e=>{ e.stopPropagation(); const m=$("qDlMenu"); m.hidden=!m.hidden; $("qDl").setAttribute("aria-expanded",String(!m.hidden)); if(!m.hidden) m.querySelector("button").focus(); });
+$("qDlMenu").addEventListener("click",e=>{ const b=e.target.closest("[data-q]"); if(b) qDownload(b.dataset.q); });
+document.addEventListener("click",e=>{ if(!e.target.closest("#qDl,#qDlMenu")){ $("qDlMenu").hidden=true; $("qDl").setAttribute("aria-expanded","false"); } });
 $("dlMore").addEventListener("click",e=>{ e.stopPropagation(); const m=$("dlMenu"); m.hidden=!m.hidden; $("dlMore").setAttribute("aria-expanded",String(!m.hidden)); if(!m.hidden) m.querySelector("button").focus(); });
 $("dlMenu").addEventListener("click",e=>{ const b=e.target.closest("[data-dl]"); if(b) download(b.dataset.dl); });
 document.addEventListener("click",e=>{ if(!e.target.closest(".dlwrap")){ $("dlMenu").hidden=true; $("dlMore").setAttribute("aria-expanded","false"); } });
