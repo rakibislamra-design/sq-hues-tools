@@ -335,7 +335,7 @@ header .brk{flex-basis:100%;height:0}
 header{display:grid!important;grid-template-columns:auto minmax(0,1fr);align-items:start!important;gap:6px 10px!important;position:relative;transition:transform .2s cubic-bezier(.3,1.5,.5,1),box-shadow .2s}
 header .qbrand{grid-row:1;align-self:start}
 header .hcol{display:flex;flex-direction:column;gap:6px;min-width:0}
-header .row2{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+header .row2{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}.row2>.hb{flex:none;white-space:nowrap}
 header .row2 .qsum{margin-left:auto;flex:0 0 auto!important;justify-content:flex-end}
 .qs{font-size:12px!important;padding:3px 8px!important;border-radius:6px!important}
 .qs b{font-size:12.5px}
@@ -397,7 +397,7 @@ header.fover::after{background:rgba(239,230,235,.92)}
 #dlg .lnk{border:0;background:none;color:#AF4F5A;font-weight:600;cursor:pointer;padding:0 0 0 4px}
 #dlg.mgw{width:1100px}.mwf{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:12px;margin:6px 0}.mwf label{display:inline-flex;gap:5px;align-items:center;color:var(--muted)}.mwf select{font:12px var(--f-ui);padding:2px 4px;border:1px solid #D9CBD2;border-radius:6px;max-width:300px;color:var(--fg)}
 /* quick type chips */
-.qf{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;margin-left:10px}
+.qf{display:inline-flex;align-items:center;gap:4px;flex-wrap:nowrap;margin-left:8px;flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding:2px 0}.qf .qfc{flex:none;padding:2px 6px;font-size:11.5px}.row2>.hb .hb2{padding:3px 6px!important}.qf{gap:3px}.qf .qgap{width:8px;flex:none}.qf .qend{position:sticky;right:0;display:inline-flex;gap:3px;flex:none;padding-left:8px;background:var(--hdr-bg,#F4EFF2)}
 .qfc{font:600 12px var(--f-ui);border:1px solid var(--hdr-line);background:var(--surface);color:var(--fg);border-radius:14px;padding:3px 10px;cursor:pointer;white-space:nowrap;display:inline-flex;gap:5px;align-items:baseline}
 .qfc small{font-weight:500;color:var(--muted);font-size:10.5px}
 .qfc:hover{border-color:var(--qp-line)}
@@ -513,7 +513,7 @@ header.fover::after{background:rgba(239,230,235,.92)}
       <button class="qi" data-act="export"><span>⤓</span>Export File<em>Loading plan with your plan</em></button>
       <button class="qi" data-act="update"><span>⟳</span>Update File<em>Loading plan + DOC 280+217 + Line Plan</em></button>
       <div class="qsep"></div><a class="qi" href="index.html"><span>←</span>SQ Hues Tools</a>
-      <div class="qver">Version 14 Dec 14:05</div>
+      <div class="qver">Version 14 Dec 14:20</div>
     </div>
   </div>
   <div class="hcol">
@@ -523,8 +523,8 @@ header.fover::after{background:rgba(239,230,235,.92)}
     <button class="hb2 home" id="home" title="Back to the top of the list (Ctrl + Home)">↑ Top</button>
     <button class="hb2" id="refresh" title="Move ticked combos up into the plan by priority">Refresh</button>
     <button class="hb2" id="auto" title="Sort every machine: FOC (and buyer Rawbought) → Hanger / PP → PSI → AOP with Line Plan backlog → Line Plan by DL delivery date (today, tomorrow, day after, backlog, later dates nearest first) → AOP → Convert → Urgent → other Plan Type → rest">Auto-order</button>
-    <button class="hb2" id="aupd" title="Auto update: choose the day's DOC 280+217 file — batches already dyed (Dye Date) or no longer in Dye Q (Dye Q 0 / blank / not in the 280) are removed from the plan. Plan order is kept.">⟳ Auto update</button><input type="file" id="aupdF" accept=".xlsx,.xlsm" hidden>
-    <button class="hb2" id="clrF" title="Remove all column filters">Clear filters</button>
+    <button class="hb2" id="aupd" title="Auto remove: reads the DOC 280+217 saved on the site (or a file you choose) — batches already dyed (Dye Date) or no longer in Dye Q (Dye Q 0 / blank / not in the 280) are removed from the plan. Plan order is kept.">⟳ Auto remove</button><input type="file" id="aupdF" accept=".xlsx,.xlsm" hidden>
+    <button class="hb2" id="clrF" title="Remove all column filters">Clear</button>
   </span>
   <span class="qf" id="qf"></span>
   <span class="file" id="fileLbl" hidden></span>
@@ -2184,11 +2184,11 @@ let BMC={};
 const cval=(c,k)=>k==='s'?[c.can?'Can dye':'Not ready']:c.p.map(x=>String(cellText(k,x)||'(blank)'));
 // quick type filters (any of the chosen types)
 let QF=new Set(store.get('mclp-qf')||[]);
-const QFDEF=[['FOC','FOC',c=>c.p.some(x=>/FOC/i.test((x.pt||'')+' '+(x.cat||''))||/raw\s*bought/i.test(x.by||''))],['HANGER','Hanger',c=>c.p.some(x=>/HANGER/i.test((x.pt||'')+' '+(x.cat||'')))],['PSI','PSI',c=>c.p.some(x=>/\bPSI\b/i.test((x.pt||'')+' '+(x.cat||'')+' '+(x.n1||'')))],['AOP','AOP',c=>c.p.some(x=>/AOP/i.test((x.sh||'')+' '+(x.pt||'')))],['LP','Line Plan',c=>c.p.some(x=>x.lp||x.lpt||/LINE\s*PLAN/i.test(x.pt||''))],['URG','Urgent',c=>c.p.some(x=>/URGENT/i.test(x.pt||''))],['CONVERT','Convert',c=>c.p.some(x=>/convert/i.test((x.pt||'')+' '+(x.cat||'')+' '+(x.n1||'')))],['PP','PP',c=>c.p.some(x=>/\bPP\b/i.test((x.pt||'')+' '+(x.cat||'')+' '+(x.n1||'')))],['PLN','Planned',c=>{ for(const k in S.plan) if((S.plan[k]||[]).includes(c.id)) return true; return false; }],['PIN','📌 Pinned',c=>!!PIN[c.id]],['NKQ','Not in KQ',c=>c.p.some(x=>/not\s*in\s*kq/i.test((x.cat||'')+' '+(x.rmk||'')))],['LDP','LD Pending',c=>c.p.some(x=>!String(x.ld||'').trim())],['PROB','Problematic Batch',c=>overReq(c)]];
+const QFDEF=[['FOC','FOC',c=>c.p.some(x=>/FOC/i.test((x.pt||'')+' '+(x.cat||''))||/raw\s*bought/i.test(x.by||''))],['HANGER','Hanger',c=>c.p.some(x=>/HANGER/i.test((x.pt||'')+' '+(x.cat||'')))],['PSI','PSI',c=>c.p.some(x=>/\bPSI\b/i.test((x.pt||'')+' '+(x.cat||'')+' '+(x.n1||'')))],['AOP','AOP',c=>c.p.some(x=>/AOP/i.test((x.sh||'')+' '+(x.pt||'')))],['LP','Line Plan',c=>c.p.some(x=>x.lp||x.lpt||/LINE\s*PLAN/i.test(x.pt||''))],['URG','Urgent',c=>c.p.some(x=>/URGENT/i.test(x.pt||''))],['CONVERT','Convert',c=>c.p.some(x=>/convert/i.test((x.pt||'')+' '+(x.cat||'')+' '+(x.n1||'')))],['PP','PP',c=>c.p.some(x=>/\bPP\b/i.test((x.pt||'')+' '+(x.cat||'')+' '+(x.n1||'')))],['PLN','Planned',c=>{ for(const k in S.plan) if((S.plan[k]||[]).includes(c.id)) return true; return false; }],['PIN','📌 Pinned',c=>!!PIN[c.id]],['NKQ','Not in KQ',c=>c.p.some(x=>/not\s*in\s*kq/i.test((x.cat||'')+' '+(x.rmk||'')))],['LDP','LD Pending',c=>c.p.some(x=>!String(x.ld||'').trim())],['PROB','Problematic',c=>overReq(c)]];
 function qfPass(c){ if(!QF.size) return true; for(const [k,,f] of QFDEF) if(QF.has(k)&&f(c)) return true; return false; }
 function drawQF(){ const pool=[...C.values()].filter(c=>cur==='ALL'||c.mc===cur);
   const nSug=mergeSuggest().length;
-  $('qf').innerHTML=QFDEF.map(([k,n,f])=>{ const cnt=pool.filter(f).length; return `${k==='NKQ'?'<span class="qgap"></span>':''}<button class="qfc${QF.has(k)?' on':''}${k==='PROB'||k==='LDP'||k==='NKQ'?' prob':''}" data-q="${k}" title="${k==='NKQ'?'Knit done in 280 but no Greige from and no knit qty — not in the knit queue':k==='LDP'?'Combos with no LD / Matching given':k==='PIN'?'Pinned combos — their SL is kept by Auto-order':k==='PROB'?'Combos that take their order item above the 102% Req Qty Kg (planned ones already over, not planned ones if added)':'Show only '+n+' combos'} — click again to clear · Ctrl+click to add more">${n}<small>${cnt}</small></button>`; }).join('')+`<span class="qgap"></span><button class="qfc mgb" id="mgBtn" title="Same buyer + shade + fabrication that fit one machine together">⧉ Merge batches<small>${nSug}</small></button><button class="qfc mgb" id="abBtn" title="Add a batch that is not in the day's file — Batch No, Buyer, Shade, Fabric, Qty">＋ Add batch${Object.keys(S.add||{}).filter(b=>D.batches[b]&&D.batches[b].manual).length?`<small>${Object.keys(S.add||{}).filter(b=>D.batches[b]&&D.batches[b].manual).length}</small>`:''}</button>`; }
+  $('qf').innerHTML=QFDEF.map(([k,n,f])=>{ const cnt=pool.filter(f).length; return `${k==='NKQ'?'<span class="qgap"></span>':''}<button class="qfc${QF.has(k)?' on':''}${k==='PROB'||k==='LDP'||k==='NKQ'?' prob':''}" data-q="${k}" title="${k==='NKQ'?'Knit done in 280 but no Greige from and no knit qty — not in the knit queue':k==='LDP'?'Combos with no LD / Matching given':k==='PIN'?'Pinned combos — their SL is kept by Auto-order':k==='PROB'?'Combos that take their order item above the 102% Req Qty Kg (planned ones already over, not planned ones if added)':'Show only '+n+' combos'} — click again to clear · Ctrl+click to add more">${n}<small>${cnt}</small></button>`; }).join('')+`<span class="qend"><button class="qfc mgb" id="mgBtn" title="Same buyer + shade + fabrication that fit one machine together">⧉ Merge<small>${nSug}</small></button><button class="qfc mgb" id="abBtn" title="Add a batch that is not in the day's file — Batch No, Buyer, Shade, Fabric, Qty">＋ Add batch${Object.keys(S.add||{}).filter(b=>D.batches[b]&&D.batches[b].manual).length?`<small>${Object.keys(S.add||{}).filter(b=>D.batches[b]&&D.batches[b].manual).length}</small>`:''}</button></span>`; }
 function passes(c,skip){ if(!qfPass(c)) return false; for(const k in FILT){ if(k===skip) continue; const set=FILT[k]; if(!set) continue; if(!(k==='s'||COLS.some(cc=>cc.k===k))) continue; if(!cval(c,k).some(v=>set.includes(v))) return false; } return true; }
 const sp=(v,cls)=>`<span${cls?' class="'+cls+'"':''} title="${esc(v)}">${esc(v)}</span>`;
 // Load Day for planned batches: SL order ÷ (MCs × batches per MC per day), working days from the plan start; every planned batch gets its date
@@ -2252,7 +2252,7 @@ function drawChrome(){
   if(keepIn){const el=$('mcs').querySelector(`input[data-k="${keepIn[0]}"][data-cap="${keepIn[1]}"]`); if(el) el.focus();}
   const cs=ids.map(id=>C.get(id)); const kg=cs.reduce((x,c)=>x+c.q,0); const nb=cs.reduce((x,c)=>x+c.m.length,0); const ls=cs.map(loadPct).filter(x=>x!=null);
   $('foot').innerHTML=`<span><b>${esc(NAME(cur))}</b></span><span>Planned <b>${cs.length}</b> SL · <b>${nb}</b> batches · <b>${fmt(Math.round(kg))}</b> kg</span><span>Avg load <b>${ls.length?(ls.reduce((x,y)=>x+y,0)/ls.length).toFixed(0)+'%':'–'}</b></span><span>Can dye <b>${cs.filter(c=>c.can).length}</b></span><span>${esc(LABEL)}</span>`;
-  $('refresh').innerHTML='Refresh'+(pending?`<span class="badge">${pending}</span>`:''); $('refresh').classList.toggle('hot',!!pending); {const n=Object.keys(FILT).length+QF.size;$('clrF').disabled=!n;$('clrF').innerHTML='Clear filters'+(n?`<span class="badge">${n}</span>`:'');}
+  $('refresh').innerHTML='Refresh'+(pending?`<span class="badge">${pending}</span>`:''); $('refresh').classList.toggle('hot',!!pending); {const n=Object.keys(FILT).length+QF.size;$('clrF').disabled=!n;$('clrF').innerHTML='Clear'+(n?`<span class="badge">${n}</span>`:'');}
 }
 function draw(){
   calcLoadDays();
@@ -2558,7 +2558,7 @@ function autoKey(c,simple){
 }
 const cmpAuto=(a,b,simple)=>{const x=autoKey(a,simple),y=autoKey(b,simple);for(let i=0;i<x.length;i++){if(x[i]<y[i])return -1;if(x[i]>y[i])return 1;}return cmpRank(a,b);};
 /* ---- Auto update: remove dyed / not-in-Dye-Q batches with the day's DOC 280+217 file; the plan order stays ---- */
-$('aupd').addEventListener('click',()=>{ if(!D||!D.batches||!Object.keys(D.batches).length){ toast('Load the day\'s Loading plan file first.'); return; } $('aupdF').click(); });
+$('aupd').addEventListener('click',async()=>{ if(!D||!D.batches||!Object.keys(D.batches).length){ toast('Load the day\'s Loading plan file first.'); return; } if(!(await dqPick())) $('aupdF').click(); });   /* on the site: the DOC saved there; elsewhere: choose the file */
 /* Auto update: remove batches dyed / not in Dye Q, from a Map batch(lowercase) → {dd: Dye Date serial, dq: Dye Q} */
 async function auApply(st,fname,auto){ S.gone=S.gone||{}; const before=JSON.parse(JSON.stringify(S.gone));
     const plSL={}; for(const k of MCS) (S.plan[k]||[]).forEach((id,i)=>{ const c=C.get(id); if(c) for(const b of c.m) plSL[b]=[k,i+1]; });
@@ -2568,41 +2568,39 @@ async function auApply(st,fname,auto){ S.gone=S.gone||{}; const before=JSON.pars
       const c=[...C.values()].find(c=>c.m.includes(b)); out.push({b,why,mc:(plSL[b]||[c?c.mc:x.mc0])[0],sl:plSL[b]?plSL[b][1]:'',by:x.by,sh:x.sh,q:x.q}); }
     /* a wrong or old file would empty the plan: above 15% of the batches, ask first */
     const tot=Object.keys(D.batches).length; if(out.length>Math.max(20,tot*0.15)){ const nNo=out.filter(o=>o.why==='Not in 280').length;
-      const ok=await new Promise(res=>{ const d=$('dlg'); d.className=''; d.innerHTML=`<div class="dlgt"><h3>⟳ Auto update — check the file</h3><button class="dlgx" id="dlgX" aria-label="Close">×</button></div><p><b>${out.length}</b> of ${tot} batches would be removed (${nNo} are not in this file's 280 at all).</p><p class="mut" style="font-size:12.5px">The Loading plan file and ${esc(fname)} look far apart in date — one of them may be old. Remove them anyway?</p><div class="dlgb"><span></span><span><button class="hb2" id="dlgN">Cancel</button> <button class="okb" id="auGo">Remove ${out.length}</button></span></div>`;
+      const ok=await new Promise(res=>{ const d=$('dlg'); d.className=''; d.innerHTML=`<div class="dlgt"><h3>⟳ Auto remove — check the file</h3><button class="dlgx" id="dlgX" aria-label="Close">×</button></div><p><b>${out.length}</b> of ${tot} batches would be removed (${nNo} are not in this file's 280 at all).</p><p class="mut" style="font-size:12.5px">The Loading plan file and ${esc(fname)} look far apart in date — one of them may be old. Remove them anyway?</p><div class="dlgb"><span></span><span><button class="hb2" id="dlgN">Cancel</button> <button class="okb" id="auGo">Remove ${out.length}</button></span></div>`;
         $('dlgW').hidden=false; $('dlgX').onclick=$('dlgN').onclick=()=>{ $('dlgW').hidden=true; res(false); }; $('auGo').onclick=()=>res(true); });
-      if(!ok){ toast('Auto update cancelled — nothing removed.'); return; } }
+      if(!ok){ toast('Auto remove cancelled — nothing removed.'); return; } }
     for(const o of out) S.gone[o.b]={why:o.why,at:fname};
     S.au={file:fname,at:new Date().toLocaleString()}; build(); save(); refreshView();
     const n1=out.filter(o=>/^Dyed/.test(o.why)).length, n2=out.filter(o=>o.why==='Dye Q 0 / blank').length, n3=out.filter(o=>o.why==='Not in 280').length, np=out.filter(o=>o.sl).length;
     if(auto&&!out.length){ toast('Dye Q checked ('+fname+') — nothing to remove.'); return 0; }
-    const d=$('dlg'); d.className=out.length?'wide':''; d.innerHTML=`<div class="dlgt"><h3>⟳ Auto update</h3><button class="dlgx" id="dlgX" aria-label="Close">×</button></div>
-      <div class="mut" style="font-size:12px">${esc(fname)} · ${st.size.toLocaleString()} batches in its 280${auto?' · picked up automatically from the DOC 280+217 update on the site':''}</div>
+    const d=$('dlg'); d.className=out.length?'wide':''; d.innerHTML=`<div class="dlgt"><h3>⟳ Auto remove</h3><button class="dlgx" id="dlgX" aria-label="Close">×</button></div>
+      <div class="mut" style="font-size:12px">${esc(fname)} · ${st.size.toLocaleString()} batches in its 280${auto?' · from the DOC 280+217 update saved on the site':''}</div>
       <ul class="aul"><li><b>${out.length}</b> batch${out.length===1?'':'es'} removed from the plan${np?` (${np} were planned)`:''}</li><li>${n1} already dyed (Dye Date in the 280)</li><li>${n2} Dye Q 0 or blank</li><li>${n3} not in the 280 any more</li></ul>
       ${out.length?`<div class="abtw"><table class="abt"><thead><tr><th>Batch No</th><th>Buyer</th><th>Shade</th><th class="num">kg</th><th>M/C</th><th>Was</th><th>Why</th></tr></thead><tbody>${out.map(o=>`<tr><td>${esc(o.b)}</td><td>${esc(o.by||'')}</td><td>${esc(o.sh||'')}</td><td class="num">${fmt(Math.round(+o.q||0))}</td><td>${esc(String(o.mc||''))}</td><td>${o.sl?'Planned · SL '+o.sl:'Not planned'}</td><td>${esc(o.why)}</td></tr>`).join('')}</tbody></table></div>`:'<p>Nothing to remove — every batch in the plan is still in Dye Q.</p>'}
       <div class="mut" style="font-size:12px;margin-top:8px">Removed rows are left out of the exported file. The plan order of the other batches is kept. Loading a new Loading plan file starts fresh.</div>
       <div class="dlgb"><span>${out.length?'<button class="hb2" id="auUndo">Undo</button>':''}</span><span><button class="okb" id="dlgN">OK</button></span></div>`;
     $('dlgW').hidden=false; $('dlgX').onclick=$('dlgN').onclick=()=>{ $('dlgW').hidden=true; };
-    if($('auUndo')) $('auUndo').onclick=()=>{ S.gone=before; build(); save(); refreshView(); $('dlgW').hidden=true; toast('Auto update undone — '+out.length+' batches back in the plan.'); };
+    if($('auUndo')) $('auUndo').onclick=()=>{ S.gone=before; build(); save(); refreshView(); $('dlgW').hidden=true; toast('Auto remove undone — '+out.length+' batches back in the plan.'); };
   return out.length; }
 /* Dye Q straight from the site: the DOC 280+217 update publishes "DOC -280+217.xlsx" to the branch doc-master-data of this repo.
    Each new publish (new commit) is read once: batches dyed / not in Dye Q leave the plan (report + Undo). Runs on open, on return to the tab, and after a new Loading plan file. */
 const DQSRC={api:'https://api.github.com/repos/rakibislamra-design/sq-hues-tools/commits/doc-master-data',raw:sha=>'https://raw.githubusercontent.com/rakibislamra-design/sq-hues-tools/'+sha+'/'+encodeURIComponent('DOC -280+217.xlsx')};
-async function dqPick(force){ if(dqPick.busy) return; const now=Date.now(); if(!force&&now-(dqPick.last||0)<120000) return; dqPick.last=now;
-  if(!D||!D.batches||!Object.keys(D.batches).length) return; dqPick.busy=true; const btn=$('aupd');
-  try{ const r=await fetch(DQSRC.api+'?t='+now,{headers:{Accept:'application/vnd.github.sha'},cache:'no-store'}); if(!r.ok) return; const sha=(await r.text()).trim(); if(!/^[0-9a-f]{40}$/.test(sha)) return;
-    if(sha===S.dqSha) return;
+async function dqPick(){ if(dqPick.busy) return true; const now=Date.now();
+  if(!D||!D.batches||!Object.keys(D.batches).length) return true; dqPick.busy=true; const btn=$('aupd'); let got=false;
+  try{ const r=await fetch(DQSRC.api+'?t='+now,{headers:{Accept:'application/vnd.github.sha'},cache:'no-store'}); if(!r.ok) return false; const sha=(await r.text()).trim(); if(!/^[0-9a-f]{40}$/.test(sha)) return false; got=true;
     if(btn){ btn.textContent='⟳ Reading Dye Q…'; btn.disabled=true; }
-    const f=await fetch(DQSRC.raw(sha)); if(!f.ok) return;
+    const f=await fetch(DQSRC.raw(sha)); if(!f.ok){ toast('Auto remove: could not read the DOC file on the site ('+f.status+').'); return true; }
     let when=''; try{ const c=await fetch(DQSRC.api.replace('/commits/doc-master-data','/git/commits/'+sha)); if(c.ok){ const j=await c.json(); when=j.committer&&j.committer.date?new Date(j.committer.date).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):''; } }catch(e){}
     const st=await LPUpdate.dyeStatus(JSZip,await f.arrayBuffer()); S.dqSha=sha; save();
     await auApply(st,'DOC -280+217 on the site'+(when?' · '+when:''),true);
-  }catch(e){ /* not on the site (or offline): the ⟳ Auto update button still works with a chosen file */ }
-  finally{ dqPick.busy=false; if(btn){ btn.disabled=false; btn.textContent='⟳ Auto update'; } } }
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden) dqPick(); }); setTimeout(()=>dqPick(true),4000);
+  }catch(e){ if(got) toast('Auto remove: '+(e.message||e)); }   /* not on the site (or offline): a file is chosen instead */
+  finally{ dqPick.busy=false; if(btn){ btn.disabled=false; btn.textContent='⟳ Auto remove'; } } return got; }
 $('aupdF').addEventListener('change',async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
   const btn=$('aupd'); btn.disabled=true; const t0=btn.textContent; btn.textContent='⟳ Reading 280…';
   try{ const st=await LPUpdate.dyeStatus(JSZip,await f.arrayBuffer()); await auApply(st,f.name,false);
-  }catch(err){ toast('Auto update: '+(err.message||err)); }
+  }catch(err){ toast('Auto remove: '+(err.message||err)); }
   finally{ btn.disabled=false; btn.textContent=t0; btn.title=btn.title.replace(/\n?Last:.*$/,'')+(S.au?'\nLast: '+S.au.file+' · '+S.au.at:''); }
 });
 $('auto').addEventListener('click',()=>{let n=0;for(const k of MCS){const L=S.plan[k]||[];n+=L.length;autoSort(k);}if(!n){toast('Tick combos first.');return;}save();refreshView();toast(AUTO_NOTE+' (all machines)');});
@@ -3019,7 +3017,7 @@ async function loadBuf(name,buf,note){
     const d=await LPEngine.parseLoadingPlan(JSZip,buf.slice(0),m=>{$('busy').textContent=m;});
     FILE={label:f.name,buf}; IDB.put(FILE);
     const before=MCS.reduce((a,k)=>a+(S.plan[k]||[]).length,0);
-    D=d; LABEL=f.name; store.set('mclp-data',{label:LABEL,data:D}); S.plan={}; S.ed={}; S.cx={}; S.over={}; S.del={}; S.gone={}; S.lab={}; S.dqSha=null; build(); setTimeout(()=>dqPick(true),2500); const nf=MCS.reduce((a,k)=>a+(S.plan[k]||[]).length,0); S.seeded=LABEL;
+    D=d; LABEL=f.name; store.set('mclp-data',{label:LABEL,data:D}); S.plan={}; S.ed={}; S.cx={}; S.over={}; S.del={}; S.gone={}; S.lab={}; S.dqSha=null; build(); const nf=MCS.reduce((a,k)=>a+(S.plan[k]||[]).length,0); S.seeded=LABEL;
     { const pl=new Set(); for(const k in S.plan) for(const id of S.plan[k]||[]) pl.add(id); for(const id in PIN) if(!pl.has(id)) delete PIN[id]; savePin(); }
     save(); refreshView(); $('busy').textContent=''; if(window.lpSiteFile&&!LPSITE_IN) lpSiteFile(f.name,buf);
     toast(note||`Loaded ${f.name}. ${nf} SL with a Plan Date are planned, in the file's M/C and SL order.`);
