@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AOP Plan to Performance</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{
   --bg:#F6F3F4; --surface:#FFFFFF; --sunk:#EFECED; --line:#E2DADD;
@@ -736,12 +736,13 @@ document.addEventListener("click",e=>{ if(!e.target.closest(".dlwrap")){ $("dlMe
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ $("dlMenu").hidden=true; $("dlMore").setAttribute("aria-expanded","false"); } });
 
 /* ---------- start: show sample at once, then the last saved update from the site ---------- */
-applyRole(); render();
+applyRole();
+try{ const c=JSON.parse(localStorage.getItem("sqhues.aop.snap")||"null"); if(!(c&&useSnap(c,false))) render(); }catch(e){ render(); }
 (async()=>{
   SHA=await resolveSha();
   try{
     const r=await fetch(rawURL(JSON_PATH)+"?ts="+Date.now(),{cache:"no-store"});
-    if(r.ok){ const j=await r.json(); if(!useSnap(j,false) && j && j.target){ TARGET=j.target; drawTarget(); render(); } }
+    if(r.ok){ const j=await r.json(); try{ localStorage.setItem("sqhues.aop.snap",JSON.stringify(j)); }catch(e){} if(!useSnap(j,false) && j && j.target){ TARGET=j.target; drawTarget(); render(); } }
   }catch(e){}
 })();
 </script>

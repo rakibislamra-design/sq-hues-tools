@@ -5,6 +5,10 @@ import { init, getSession, json } from './_core.js';
 /* open without logging in: the login page itself and what an installed app needs to show its icon */
 const PUBLIC = /^\/(login(\.html)?|api\/login|api\/request-access|manifest\.webmanifest|sw\.js|icon-[\w-]+\.png|apple-touch-icon\.png|q-mark\.png|favicon\.ico)$/;
 
+/* change V to make every browser download every page again */
+const V = '1';
+function hash(t) { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return h.toString(36); }
+
 export async function onRequest(ctx) {
   const { request, env } = ctx;
   const url = new URL(request.url);
@@ -35,11 +39,19 @@ export async function onRequest(ctx) {
       .bind(now, isPage ? (p === '/' ? '/index' : p.replace(/\.html$/, '')) : null, s.id).run());
   }
 
-  const res = await ctx.next();
+  /* pages: ask the file store without the browser's tag, so the page always gets this person's details added */
+  const plain = new Request(request);
+  plain.headers.delete('If-None-Match'); plain.headers.delete('If-Modified-Since');
+  const res = await ctx.next(isPage ? plain : request);
   if (!(res.headers.get('Content-Type') || '').includes('text/html')) return res;
 
   /* every page learns who is logged in, and loads the small helper that saves through the site */
   const who = JSON.stringify({ email: s.email, name: s.name || '', role: s.role }).replace(/</g, '\\u003c');
+  /* a page the browser already has (same file, same person) is not sent again: saves 50–650 KB per visit */
+  const base = res.headers.get('ETag');
+  const tag = base && res.status === 200 ? 'W/"' + base.replace(/^W\//, '').replace(/"/g, '') + '-' + hash(who + V) + '"' : null;
+  if (tag && (request.headers.get('If-None-Match') || '').split(/\s*,\s*/).includes(tag))
+    return new Response(null, { status: 304, headers: { ETag: tag, 'Cache-Control': 'private, no-cache' } });
   /* every page also gets the phone fixes, and a phone-size setting if the page has none */
   let hasViewport = false;
   const out = new HTMLRewriter()
@@ -55,6 +67,7 @@ export async function onRequest(ctx) {
   const r = new Response(out.body, out);
   /* pages are always fresh; a saved file read by its commit id may stay in the browser */
   const keep = p.startsWith('/api/') && /immutable/.test(res.headers.get('Cache-Control') || '');
-  r.headers.set('Cache-Control', keep ? 'private, max-age=31536000, immutable' : 'private, no-store');
+  r.headers.set('Cache-Control', keep ? 'private, max-age=31536000, immutable' : tag ? 'private, no-cache' : 'private, no-store');
+  if (tag) r.headers.set('ETag', tag);
   return r;
 }
