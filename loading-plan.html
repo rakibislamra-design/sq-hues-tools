@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daily loading plan</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -339,7 +340,7 @@ header .row2{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:
 header .row2 .qsum{margin-left:auto;flex:0 0 auto!important;justify-content:flex-end}
 .qs{font-size:12px!important;padding:3px 8px!important;border-radius:6px!important}
 .qs b{font-size:12.5px}
-header .row1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header .row1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.vsw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-left:auto;flex:none}.vsw button{border:0;background:var(--surface);color:var(--qp,#664356);font:600 12px var(--f-ui);padding:5px 11px;cursor:pointer}.vsw button+button{border-left:1px solid var(--line)}.vsw button.on{background:#664356;color:#fff}
 header .row1 .qsum{margin-left:auto;flex:0 0 auto!important;justify-content:flex-end;gap:5px}
 header.fdrag{box-shadow:0 0 0 2px #B29EA6,0 8px 24px rgba(102,67,86,.18);transform:translateY(1px) scale(1.004)}
 header.fover{transform:scale(1.015);box-shadow:0 0 0 3px #664356,0 12px 30px rgba(102,67,86,.28)}
@@ -487,7 +488,7 @@ header.fover::after{background:rgba(239,230,235,.92)}
 .brh .cap{display:flex;gap:4px;align-items:center}
 .brh .cap input{width:36px;font:11px var(--f-ui);border:1px solid var(--line);border-radius:3px;padding:0 3px;background:var(--surface);color:var(--fg)}
 .brow{border-bottom:1px solid var(--line);display:flex;position:relative;min-height:76px}
-.bcell{flex:none;border-left:1px solid var(--line);display:flex;gap:4px;padding:5px 4px;align-items:flex-start}
+.bcell{flex:none;border-left:1px solid var(--line);display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px;padding:5px 4px;align-items:flex-start;content-visibility:auto;contain-intrinsic-size:auto 80px}.brow{contain:layout}.bwrap{overscroll-behavior:contain;will-change:scroll-position}
 .bcell.off{background:repeating-linear-gradient(45deg,var(--raise),var(--raise) 6px,transparent 6px,transparent 12px)}
 .bcard{width:146px;flex:none;border-radius:5px;padding:4px 6px;font-size:11px;line-height:1.3;cursor:grab;border:1px solid rgba(0,0,0,.06);position:relative;color:#2a1f25;user-select:none}
 .bcard .t{font-weight:700;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -502,6 +503,46 @@ header.fover::after{background:rgba(239,230,235,.92)}
 </head>
 <body>
 <div class="app">
+<style>
+/* ---- phone view: plan as cards, the full tool behind ☰ ---- */
+body.mob #mob{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:-8px -12px}#mob{font:14px/1.35 var(--f-ui,system-ui);color:var(--fg,#2B2328)}
+body.mob .app>header,body.mob .app>.panel,body.mob .app>section.panel{display:none!important}
+#mob .mbar{position:sticky;top:0;z-index:5;background:var(--bg,#F7F3F5);padding:10px 12px 8px;border-bottom:1px solid #E2DADE}
+#mob .mt{display:flex;align-items:center;gap:10px}
+#mob .mq{width:34px;height:34px;border-radius:50%;background:#664356;color:#fff;display:grid;place-items:center;font:700 18px Georgia,serif;flex:none}
+#mob .mh{flex:1;min-width:0}#mob .mh b{display:block;font-size:16px;color:#664356}#mob .mh span{display:block;font-size:12px;color:#8A7682;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mob .mfull{flex:none;border:1px solid #CDBFC6;background:#fff;color:#664356;border-radius:8px;padding:8px 12px;font:600 13px var(--f-ui,system-ui);min-height:40px}
+#mob .mmc{display:flex;gap:6px;margin-top:9px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#mob .mmc::-webkit-scrollbar{display:none}
+#mob .mmc button{flex:none;border:1px solid #D9CDD3;background:#fff;border-radius:16px;padding:6px 11px;font:600 13px var(--f-ui,system-ui);color:#4A3A43;min-height:34px}
+#mob .mmc button small{font-weight:500;color:#9A8792;margin-left:4px}#mob .mmc button.on{background:#664356;color:#fff;border-color:#664356}#mob .mmc button.on small{color:#E8DDE3}
+#mob .mr{display:flex;gap:8px;margin-top:8px;align-items:center}
+#mob .mseg{display:flex;border:1px solid #CDBFC6;border-radius:8px;overflow:hidden;flex:none}#mob .mseg button{border:0;background:#fff;padding:8px 12px;font:600 13px var(--f-ui,system-ui);color:#664356;min-height:38px}#mob .mseg button.on{background:#664356;color:#fff}
+#mob .mr input{flex:1;min-width:0;font-size:16px;padding:7px 10px;border:1px solid #D9CDD3;border-radius:8px;min-height:38px;background:#fff}
+#mob .msum{font-size:12.5px;color:#6E5B66;margin-top:7px}#mob .msum b{color:#3A2E35}
+#mob .mlist{padding:8px 10px 40px}
+#mob .mg{font:700 13px var(--f-ui,system-ui);color:#664356;margin:14px 4px 6px;display:flex;justify-content:space-between}#mob .mg span{font-weight:500;color:#8A7682}
+#mob .card{background:#fff;border:1px solid #E6DDE2;border-radius:10px;padding:9px 11px;margin-bottom:7px;display:flex;gap:10px}#mob .cbd{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#mob .card.np{background:#FBF9FA;border-style:dashed}
+#mob .sl{flex:none;width:42px;font:700 20px var(--f-ui,system-ui);color:#664356;text-align:center;padding-top:2px}#mob .sl small{display:block;font:500 11px var(--f-ui,system-ui);color:#9A8792}
+#mob .ct{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+#mob .tg{font:600 11px var(--f-ui,system-ui);padding:1px 7px;border-radius:10px;background:#EFE6EA;color:#5A3F4D}
+#mob .tg.r{background:#F8E4E4;color:#A0353F}#mob .tg.y{background:#FBF0D6;color:#7A5A12}
+#mob .ld{margin-left:auto;font-size:12px;color:#6E5B66;white-space:nowrap}
+#mob .bt{display:flex;gap:6px;align-items:baseline;font-size:13.5px;min-width:0}#mob .bt i{font-style:normal;font:700 10.5px var(--f-ui,system-ui);padding:0 5px;border-radius:4px;background:#E9EEF5;color:#34507A;flex:none}#mob .bt i.G{background:#F3EAD9;color:#7A5A12}
+#mob .bt span{overflow-wrap:anywhere;min-width:0}#mob .bt em{margin-left:auto;font-style:normal;font-weight:600;white-space:nowrap}
+#mob .cs{font-size:13px;color:#4A3A43}#mob .cf{font-size:12px;color:#8A7682;overflow-wrap:anywhere}
+#mob .more{display:block;width:100%;margin:8px 0;padding:10px;border:1px solid #CDBFC6;border-radius:8px;background:#fff;font:600 14px var(--f-ui,system-ui);color:#664356}
+#mob .empty{padding:30px 10px;text-align:center;color:#8A7682}
+#mob .mseg[hidden]{display:none}
+#mob .mday{margin:0 0 10px}#mob .mdh{display:flex;gap:8px;align-items:baseline;padding:6px 4px;position:sticky;top:var(--mbh,150px);background:var(--bg,#F7F3F5);z-index:2}#mob .mdh b{font-size:14px;color:#3A2E35}#mob .mdh span{font-size:12px;color:#8A7682}#mob .mdh em{margin-left:auto;font-style:normal;font-size:12px;color:#6E5B66}
+#mob .mdc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+#mob .mbc{background:#fff;border:1px solid #E6DDE2;border-left:5px solid #ccc;border-radius:8px;padding:6px 8px;font-size:12.5px;min-width:0}
+#mob .mbt{display:flex;gap:6px;align-items:baseline}#mob .mbt b{font-size:15px;color:#664356}#mob .mbt span{font-size:11px;color:#6E5B66;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}#mob .mbt i{font-style:normal;font-weight:700;color:#A0353F}#mob .mbt em{margin-left:auto;font-style:normal;font-weight:600;white-space:nowrap;font-size:12px}
+#mob .mbb{font-size:12px;color:#3A2E35;margin-top:2px;overflow-wrap:anywhere}#mob .mbs{font-size:11.5px;color:#8A7682;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.mobdesk #mob{max-width:none;margin:0}body.mobdesk #mob .mlist{max-width:1200px;margin:0 auto}body.mobdesk #mob .mbar{padding-left:max(12px,calc(50% - 600px));padding-right:max(12px,calc(50% - 600px))}body.mobdesk #mob .mlist:not(:has(.mday)){display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:0 10px;align-content:start}body.mobdesk #mob .mg{grid-column:1/-1}
+#mobBack{background:#664356!important;color:#fff!important;border-color:#664356!important}
+</style>
+<div id="mob" hidden></div>
 <header>
   <div class="qbrand">
     <button class="qbtn" id="qmenu" aria-haspopup="true" aria-expanded="false" title="Menu"><span class="qlogo" aria-hidden="true">Q</span><span class="qtt"><b>Dyeing Planning Tool</b><small id="qview">Batch Wise List</small></span><span class="qcar">▾</span></button>
@@ -513,13 +554,14 @@ header.fover::after{background:rgba(239,230,235,.92)}
       <button class="qi" data-act="export"><span>⤓</span>Export File<em>Loading plan with your plan</em></button>
       <button class="qi" data-act="update"><span>⟳</span>Update File<em>Loading plan + DOC 280+217 + Line Plan</em></button>
       <div class="qsep"></div><a class="qi" href="index.html"><span>←</span>SQ Hues Tools</a>
-      <div class="qver">Version 14 Dec 14:20</div>
+      <div class="qver">Version 15 Dec 01:40</div>
     </div>
   </div>
   <div class="hcol">
-  <div class="row1"><nav class="mcs" id="mcs" aria-label="Machine"></nav><button class="autop" id="autoPlan" title="Add every ready combo on all machines to the plan: knit done (no KBL), LD given, no “hold” written anywhere, and not over 102% Req Qty Kg. Block orders are never included.">⚡ Auto plan</button><span class="sp qsum" id="qsum"></span><span class="lpsite" id="lpSite" title="The Loading plan file and the plan are saved on the site for everyone"></span></div>
+  <div class="row1"><nav class="mcs" id="mcs" aria-label="Machine"></nav><button class="autop" id="autoPlan" title="Add every ready combo on all machines to the plan: knit done (no KBL), LD given, no “hold” written anywhere, and not over 102% Req Qty Kg. Block orders are never included.">⚡ Auto plan</button><span class="sp qsum" id="qsum"></span><span class="lpsite" id="lpSite" title="The Loading plan file and the plan are saved on the site for everyone"></span><span class="vsw" id="vsw" role="group" aria-label="View"><button data-vw="list" class="on">☰ List</button><button data-vw="board">▦ MC Board</button><button data-vw="cards">▤ Cards</button></span></div>
   <div class="row2">
   <span class="hb">
+    <button class="hb2" id="mobBack" hidden title="Back to the phone view">☷ Cards</button>
     <button class="hb2 home" id="home" title="Back to the top of the list (Ctrl + Home)">↑ Top</button>
     <button class="hb2" id="refresh" title="Move ticked combos up into the plan by priority">Refresh</button>
     <button class="hb2" id="auto" title="Sort every machine: FOC (and buyer Rawbought) → Hanger / PP → PSI → AOP with Line Plan backlog → Line Plan by DL delivery date (today, tomorrow, day after, backlog, later dates nearest first) → AOP → Convert → Urgent → other Plan Type → rest">Auto-order</button>
@@ -2170,6 +2212,7 @@ function cellText(L,x){
 
 // ---------- view ----------
 function refreshView(){
+  if(typeof mobOn==='function'&&mobOn()) setTimeout(drawMob,0);
   const ids=plan();
   const shownPl=ids.filter(id=>{const c=C.get(id);return c&&passes(c);});   // filters apply to planned rows too (SL stays the plan's own)
   let rest=[...C.values()].filter(c=>inView(c)&&!ids.includes(c.id));
@@ -2621,6 +2664,7 @@ const capOf=k=>Object.assign({m:1,b:2},S.cap[k]||{});
 const BDC={}; function bDays(n0){ const key=(S.bstart||'')+'|'+S.hol+'|'+addDays(0)+'|'+n0; if(BDC[key]) return BDC[key]; return BDC[key]=bDays0(n0); }
 function bDays0(n0){const out=[];const d=new Date((S.bstart||addDays(0))+'T00:00:00');let guard=0;while(out.length<n0&&guard++<400){const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');out.push({iso,off:S.hol!==''&&d.getDay()===+S.hol,lab:d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})});d.setDate(d.getDate()+1);}return out;}
 let SIDE=null; let BINFO={}; let BQ=''; let BG=new Set();  // board search text, groups switched off
+let BPL={};
 function drawBoard(){
   BINFO={};
   const ks=cur==='ALL'?MCS:[cur];
@@ -2630,7 +2674,8 @@ function drawBoard(){
   const dayList=bDays(60);
   for(const k of ks){ const L=lay[k]; let di=0,used=0; L.pos=[]; for(const id of L.ids){ while(dayList[di]&&dayList[di].off) di++; if(used>=L.per){di++;used=0; while(dayList[di]&&dayList[di].off) di++;} L.pos.push(di); used++; } L.days=(L.pos.length?L.pos[L.pos.length-1]+1:1); maxDay=Math.max(maxDay,L.days); }
   const days=dayList.slice(0,Math.max(maxDay,3));
-  const colW=k=>lay[k].per*150+8;
+  const colW=k=>Math.min(lay[k].per,4)*150+8;   /* more than 4 loads a day wrap to a second line */
+  BPL={}; for(const kk in S.plan) for(const id of S.plan[kk]||[]){ const cc=C.get(id); if(cc) for(const z of cc.p) BPL[z.ik]=(BPL[z.ik]||0)+(z.q||0); }
   const W=Math.max(...ks.map(colW));
   const hol=['','5','6','0'].map((v,i)=>`<option value="${v}"${S.hol===v?' selected':''}>${['None','Friday','Saturday','Sunday'][i]}</option>`).join('');
   const legend=GRP.map(([n,c],gi)=>`<button class="lg lgb${BG.has(gi)?' offg':''}" data-g="${gi}" title="Show / hide ${n}"><i style="background:${c}"></i>${n}</button>`).join('');
@@ -2655,7 +2700,7 @@ function bcard(c,sl,day){
   const k=autoKey(c)[0]; const col=GRP[gIdx(k)][1];
   const x=c.body; const short=x.b.replace(/^SQHUE-FY\d\d-\d\d-/,'');
   const warn=c.p.some(y=>y.kn==='KBL'||!String(y.ld||'').trim());
-  let over=false; if(D.itemsKg){ for(const y of c.p){ const it=D.itemsKg[y.ik]; if(!it) continue; let pl=0; for(const kk in S.plan) for(const id of S.plan[kk]||[]){ const cc=C.get(id); if(cc) for(const z of cc.p) if(z.ik===y.ik) pl+=z.q||0; } if(it[1]+pl>it[0]+OVTOL) over=true; } }
+  let over=false; if(D.itemsKg){ for(const y of c.p){ const it=D.itemsKg[y.ik]; if(!it) continue; let pl=BPL[y.ik]||0; if(0) for(const kk in S.plan) for(const id of S.plan[kk]||[]){ const cc=C.get(id); if(cc) for(const z of cc.p) if(z.ik===y.ik) pl+=z.q||0; } if(it[1]+pl>it[0]+OVTOL) over=true; } }
   const lp=c.p.map(y=>y.lp).filter(Boolean).sort()[0]||''; const back=!!(lp&&lp<addDays(0)); const late=!!(lp&&day&&day>lp&&!back);
   BINFO[c.id]={sl,day,lp,late,back,over,warn};
   const g=gIdx(k), q=BQ.trim().toLowerCase(); const hit=!!q&&(c.text.includes(q)||c.p.some(y=>String(y.po).toLowerCase().includes(q)));
@@ -2707,16 +2752,18 @@ $('board').addEventListener('click',e=>{
   if(SIDE===id){ SIDE=null; $('bside').hidden=true; } else { SIDE=id; cd.classList.add('sel'); fillSide(id); }
   $('bpop').hidden=true;
 });
-$('board').addEventListener('mousemove',e=>{
+let BPOPF=0; $('board').addEventListener('mousemove',e=>{ if(BPOPF) return; BPOPF=requestAnimationFrame(()=>{ BPOPF=0; bpopMove(e); }); });
+function bpopMove(e){
   const cd=e.target.closest('.bcard'); const pop=$('bpop');
   if(!cd||bDrag){ pop.hidden=true; return; }
   if(pop.dataset.id!==cd.dataset.id){ const c=C.get(cd.dataset.id); if(!c) return; pop.innerHTML=bDetail(c,false); pop.dataset.id=cd.dataset.id; }
   pop.hidden=false; const w=pop.offsetWidth,h=pop.offsetHeight;
   pop.style.left=Math.min(innerWidth-w-8,e.clientX+14)+'px'; pop.style.top=Math.min(innerHeight-h-8,e.clientY+14)+'px';
-});
+}
 $('board').addEventListener('mouseleave',()=>{$('bpop').hidden=true;});
-function setMode(v){ VMODE=v; $('qview').textContent=v==='board'?'MC Board':'Batch Wise List'; document.querySelectorAll('#qdd .qi[data-act="list"],#qdd .qi[data-act="board"]').forEach(b=>b.classList.toggle('on',b.dataset.act===v)); $('vseg').querySelectorAll('.hb2').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); $('list').hidden=v!=='list'; $('board').hidden=v!=='board'; if(v==='board') drawBoard(); else draw(); }
+function setMode(v){ VMODE=v; if(typeof MOB!=='undefined'&&MOB.desk){ MOB.desk=false; mobApply(); } vswMark(); $('qview').textContent=v==='board'?'MC Board':'Batch Wise List'; document.querySelectorAll('#qdd .qi[data-act="list"],#qdd .qi[data-act="board"]').forEach(b=>b.classList.toggle('on',b.dataset.act===v)); $('vseg').querySelectorAll('.hb2').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); $('list').hidden=v!=='list'; $('board').hidden=v!=='board'; if(v==='board') drawBoard(); else draw(); }
 $('vseg').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(b) setMode(b.dataset.v);});
+$('vsw').addEventListener('click',e=>{ const b=e.target.closest('[data-vw]'); if(!b) return; const v=b.dataset.vw; if(v==='cards'){ MOB.desk=true; MOB.full=false; mobApply(); $('mob').scrollTop=0; return; } setMode(v); });
 $('board').addEventListener('input',e=>{ if(e.target.id!=='bQ') return; BQ=e.target.value; clearTimeout(drawBoard._t); drawBoard._t=setTimeout(()=>{ const pos=e.target.selectionStart; drawBoard(); const el=$('bQ'); el.focus(); try{el.setSelectionRange(pos,pos);}catch(_){} HITI=0; goHit(); },250); });
 let HITI=0;
 function goHit(){ const hs=[...document.querySelectorAll('#board .bcard.hit')]; if(!hs.length||!BQ.trim()) return; const el=hs[HITI%hs.length]; document.querySelectorAll('#board .bcard.cur').forEach(x=>x.classList.remove('cur')); el.classList.add('cur'); el.scrollIntoView({block:'center',inline:'center',behavior:'smooth'}); if(hs.length>1) $('bHits').textContent=`${HITI%hs.length+1} of ${hs.length} · Enter for next`; }
@@ -3083,7 +3130,62 @@ let LPSITE_IN=false;
   document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') pull(); });
 })();
 
+
+/* ---------- phone view (≤760 px): planned batches as cards; ☰ Full tool opens the normal page ---------- */
+const MQ=window.matchMedia?matchMedia('(max-width:760px)'):{matches:false,addEventListener(){}}; const MOB={full:false,desk:false,mc:'ALL',all:false,q:'',n:150,v:'list'};
+function mobOn(){ return (MQ.matches&&!MOB.full)||MOB.desk; }
+function vswMark(){ const w=$('vsw'); if(!w) return; const v=MOB&&MOB.desk?'cards':VMODE; w.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.vw===v)); }
+function mobApply(){ const on=mobOn(); document.body.classList.toggle('mob',on); document.body.classList.toggle('mobdesk',on&&!MQ.matches); try{ vswMark(); }catch(e){} $('mob').hidden=!on; $('mobBack').hidden=!(MQ.matches&&MOB.full); if(on) drawMob(); }
+function drawMob(){ const box=$('mob'); if(!box||!mobOn()) return; try{ calcLoadDays(); }catch(e){}
+  const q=MOB.q.trim().toLowerCase(); const ks=MOB.mc==='ALL'?MCS:[MOB.mc];
+  const plOf=k=>(S.plan[k]||[]).filter(id=>C.has(id)); const pc={}; let tot=0; for(const k of MCS){ pc[k]=plOf(k).length; tot+=pc[k]; }
+  const card=(c,sl,np)=>{ const tg=(()=>{ try{ return tagsOf(c); }catch(e){ return []; } })(); const st=[];
+      if(c.p.some(y=>y.kn==='KBL')) st.push(['KBL','r']); if(c.p.some(y=>!String(y.ld||'').trim())) st.push(['LD pending','r']); if(c.p.some(y=>isHold(y))) st.push(['Hold','r']); if(c.p.some(y=>y.hs&&!/OK/i.test(y.hs))) st.push(['H/S pending','y']); if(c.merged) st.push(['Merged','']);
+      const ld=c.p.map(y=>LDAY[y.b]).find(Boolean); const x=c.body||c.p[0]; const pct=CAP[c.mc]?Math.round(c.q/CAP[c.mc]*100):'';
+      return `<div class="card${np?' np':''}"><div class="sl">${sl}<small>${esc(c.mc)} kg</small></div><div class="cbd">
+        <div class="ct">${tg.map(t=>`<span class="tg">${esc(t)}</span>`).join('')}${st.map(([t,k])=>`<span class="tg ${k}">${esc(t)}</span>`).join('')}<span class="ld">${ld&&ld.d?(np?'exp. ':'')+'Load '+dshort(ld.d):''}</span></div>
+        ${c.p.map(y=>`<div class="bt"><i class="${y.t==='G'?'G':''}">${y.t==='G'?'G':'B'}</i><span>${esc(String(y.b).replace(/^SQHUE-FY\d\d-\d\d-/,''))}</span><em>${fmt(Math.round(+y.q||0))}</em></div>`).join('')}
+        <div class="cs">${esc(x.by||'')} · ${esc(x.sh||'')}${c.p.length>1?` · <b>${fmt(Math.round(c.q))} kg</b>`:''}${pct!==''?` · ${pct}%`:''}</div>
+        <div class="cf">${esc(x.fb||'')}${x.ld?' · LD '+esc(x.ld):''}${x.dl?' · DL '+esc(dshort(x.dl)):x.lp?' · LP '+esc(dshort(x.lp)):''}</div></div></div>`; };
+  let h=`<div class="mbar"><div class="mt"><div class="mq">Q</div><div class="mh"><b>Loading plan</b><span>${esc(LABEL||'No file loaded')}</span></div><button class="mfull" id="mFull">${MOB.desk?'☰ List view':'☰ Full tool'}</button></div>
+    <div class="mmc"><button data-mc="ALL" class="${MOB.mc==='ALL'?'on':''}">All MC<small>${tot}</small></button>${MCS.map(k=>`<button data-mc="${k}" class="${MOB.mc===k?'on':''}">${k} kg<small>${pc[k]}</small></button>`).join('')}</div>
+    <div class="mr"><span class="mseg"><button data-mv="list" class="${MOB.v==='list'?'on':''}">List</button><button data-mv="board" class="${MOB.v==='board'?'on':''}">Board</button></span><span class="mseg"${MOB.v==='board'?' hidden':''}><button data-all="0" class="${MOB.all?'':'on'}">Planned</button><button data-all="1" class="${MOB.all?'on':''}">All</button></span></div><div class="mr"><input type="search" id="mQ" placeholder="Search batch, buyer, shade…" value="${esc(MOB.q)}"></div>`;
+  if(MOB.v==='board'){ let n2=0,kg2=0; const secs=[];
+    for(const k of ks){ const L=plOf(k); const byDay=new Map();
+      L.forEach((id,i)=>{ const c=C.get(id); if(q&&!(c.text||'').includes(q)) return; const ld=c.p.map(y=>LDAY[y.b]).find(Boolean)||{}; const key=ld.d||'later'; if(!byDay.has(key)) byDay.set(key,[]); byDay.get(key).push([c,i+1]); n2++; kg2+=c.q; });
+      if(byDay.size) secs.push([k,byDay,L.length]); }
+    h+=`<div class="msum"><b>${n2}</b> planned SL · <b>${fmt(Math.round(kg2))}</b> kg · by load day</div></div><div class="mlist">`;
+    for(const [k,byDay,nl] of secs){ h+=`<div class="mg">${esc(k)} kg MC<span>${nl} planned · ${byDay.size} day${byDay.size>1?'s':''}</span></div>`;
+      for(const [d,arr] of byDay){ const kgD=arr.reduce((a,[c])=>a+c.q,0); h+=`<div class="mday"><div class="mdh"><b>${d==='later'?'Later':dshort(d)}</b>${d!=='later'?`<span>${new Date(d+'T00:00').toLocaleDateString('en-GB',{weekday:'short'})}</span>`:''}<em>${arr.length} load${arr.length>1?'s':''} · ${fmt(Math.round(kgD))} kg</em></div><div class="mdc">`;
+        for(const [c,sl] of arr){ const col=(()=>{ try{ return GRP[gIdx(autoKey(c)[0])][1]; }catch(e){ return '#eee'; } })(); const x=c.body||c.p[0]; const tg=(()=>{ try{ return tagsOf(c).slice(0,2); }catch(e){ return []; } })(); const pct=CAP[c.mc]?Math.round(c.q/CAP[c.mc]*100):'';
+          const warn=c.p.some(y=>y.kn==='KBL'||!String(y.ld||'').trim()||isHold(y));
+          h+=`<div class="mbc" style="border-left-color:${col}"><div class="mbt"><b>${sl}</b><span>${esc(tg.join(' · '))}</span>${warn?'<i>!</i>':''}<em>${fmt(Math.round(c.q))} kg${pct!==''?' · '+pct+'%':''}</em></div><div class="mbb">${c.p.map(y=>`${y.t==='G'?'G':'B'} ${esc(String(y.b).replace(/^SQHUE-FY\d\d-\d\d-/,''))}`).join('<br>')}</div><div class="mbs">${esc(x.by||'')} · ${esc(x.sh||'')}</div></div>`; }
+        h+=`</div></div>`; } }
+    if(!n2) h+=`<div class="empty">${D&&D.batches&&Object.keys(D.batches).length?'Nothing planned here'+(q?' for this search':'')+'.':'No plan loaded yet.'}</div>`;
+    h+='</div>'; const hadQ2=document.activeElement&&document.activeElement.id==='mQ'; box.innerHTML=h; const mb=box.querySelector('.mbar'); if(mb) box.style.setProperty('--mbh',mb.offsetHeight+'px'); if(hadQ2){ const i=$('mQ'); i.focus(); i.setSelectionRange(i.value.length,i.value.length); } return; }
+  const rows=[]; let kg=0, n=0;
+  for(const k of ks){ const L=plOf(k); const items=[]; L.forEach((id,i)=>{ const c=C.get(id); if(q&&!(c.text||'').includes(q)) return; items.push(card(c,i+1,false)); kg+=c.q; n++; });
+    if(MOB.all){ const inPl=new Set(L); let j=L.length; [...C.values()].filter(c=>c.mc===k&&!inPl.has(c.id)).sort((a,b)=>cmpAuto(a,b,true)).forEach(c=>{ j++; if(q&&!(c.text||'').includes(q)) return; items.push(card(c,j,true)); }); }
+    if(items.length) rows.push({k,items,pl:L.length}); }
+  h+=`<div class="msum"><b>${n}</b> planned SL${MOB.mc==='ALL'?'':' on '+MOB.mc+' kg'} · <b>${fmt(Math.round(kg))}</b> kg${q?' · matching “'+esc(MOB.q)+'”':''}</div></div><div class="mlist">`;
+  let shown=0; const lim=MOB.n;
+  for(const g of rows){ if(shown>=lim) break; h+=`<div class="mg">${esc(g.k)} kg MC<span>${g.pl} planned</span></div>`; for(const it of g.items){ if(shown>=lim) break; h+=it; shown++; } }
+  const total=rows.reduce((a,g)=>a+g.items.length,0);
+  if(!total) h+=`<div class="empty">${D&&D.batches&&Object.keys(D.batches).length?'Nothing here'+(q?' for this search':'')+'.':'No plan loaded yet.'}</div>`;
+  if(total>shown) h+=`<button class="more" id="mMore">Show more (${total-shown} left)</button>`;
+  h+='</div>'; const y=window.scrollY; const hadQ=document.activeElement&&document.activeElement.id==='mQ'; box.innerHTML=h; if(hadQ){ const i=$('mQ'); i.focus(); i.setSelectionRange(i.value.length,i.value.length); }
+}
+$('mob').addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t) return;
+  if(t.id==='mFull'){ if(MOB.desk){ MOB.desk=false; } else MOB.full=true; mobApply(); return; }
+  if(t.dataset.mv){ MOB.v=t.dataset.mv; MOB.n=150; drawMob(); $('mob').scrollTop=0; return; }
+  if(t.id==='mMore'){ MOB.n+=150; drawMob(); return; }
+  if(t.dataset.mc){ MOB.mc=t.dataset.mc; MOB.n=150; drawMob(); $('mob').scrollTop=0; return; }
+  if(t.dataset.all!=null){ MOB.all=t.dataset.all==='1'; MOB.n=150; drawMob(); return; } });
+$('mob').addEventListener('input',e=>{ if(e.target.id==='mQ'){ MOB.q=e.target.value; MOB.n=150; clearTimeout(drawMob.t); drawMob.t=setTimeout(drawMob,200); } });
+$('mobBack').addEventListener('click',()=>{ MOB.full=false; mobApply(); $('mob').scrollTop=0; });
+MQ.addEventListener&&MQ.addEventListener('change',mobApply);
 build(); if(S.seeded!==LABEL){ S.plan={}; S.ed={}; S.cx={}; S.seeded=LABEL; build(); } save(); refreshView();
+mobApply();
 })();
 </script>
 
