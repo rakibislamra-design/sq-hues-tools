@@ -2661,7 +2661,9 @@ async function dlFromSite(file,name,size,b){
 $('lastDl').addEventListener('click',()=>dlFromSite(DATA_FILE,latest.name||outName(new Date(latest.updated)),latest.size,$('lastDl')));
 $('addDl').addEventListener('click',()=>{const ad=latest&&latest.additional;if(ad)dlFromSite(ADD_FILE,ad.name,ad.size,$('addDl'));});
 function b64(bytes){let s='';const CH=0x8000;for(let i=0;i<bytes.length;i+=CH)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));return btoa(s);}
-async function gh(path,opt={}){
+/* GitHub sometimes answers a big upload with a short-lived 500/502/503: try again twice before giving up */
+async function gh(path,opt={}){for(let k=0;;k++){try{return await gh1(path,opt);}catch(e){if(k<2&&(!e.status||e.status>=500)){await new Promise(r=>setTimeout(r,1500*(k+1)));continue;}throw e;}}}
+async function gh1(path,opt={}){
   const r=await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}${path}`,Object.assign({},opt,{headers:Object.assign({'Accept':'application/vnd.github+json','Authorization':'Bearer '+cfg.token,'X-GitHub-Api-Version':'2022-11-28'},opt.body?{'Content-Type':'application/json'}:{})}));
   if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}const err=new Error(`GitHub ${r.status}${m?': '+m:''}`);err.status=r.status;throw err;}
   return r.status===204?null:r.json();
@@ -2672,15 +2674,19 @@ async function publish(){
   if(!outBlob)return;
   if(!cfg.owner||!cfg.repo||!cfg.token){$('gh').classList.add('show');fillGh();pill('Add the key in settings (⚙) first',true);return;}
   $('pubBtn').disabled=true;pill('Saving…');clearInterval(tick);
+  let step='DOC master file';
   try{
     const bytes=new Uint8Array(await outBlob.arrayBuffer());
     const blob=await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b64(bytes),encoding:'base64'})});
     const addB=addBlob?new Uint8Array(await addBlob.arrayBuffer()):null;
+    step='Additional Req file';
     const addBlobGh=addB?await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b64(addB),encoding:'base64'})}):null;
     const dqB=dqHtml?new TextEncoder().encode(dqHtml):null;
+    step='Dye Q dashboard';
     const dqBlobGh=dqB?await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b64(dqB),encoding:'base64'})}):null;
     const d=rdate();
     const meta={dyeq:dqB?{html:dqName('html'),png:dqName('png'),size:dqB.length,snap:dqInfo&&dqInfo.snap}:null,summary:lastReport&&lastReport.summary,newArt:lastReport&&lastReport.newArt,updated:new Date().toISOString(),reportDate:`${pad(d.getDate())}-${MON[d.getMonth()]}-${String(d.getFullYear()).slice(2)}`,name:outName(),size:bytes.length,rows:lastReport&&lastReport.rows,ld:lastReport&&lastReport.ld,fixSlips:true,additional:addB&&lastReport&&lastReport.additional?{name:addName(),size:addB.length,total:lastReport.additional.total,orders:lastReport.additional.orders}:null};
+    step='file list';
     const tree=await gh('/git/trees',{method:'POST',body:JSON.stringify({tree:[
       {path:DATA_FILE,mode:'100644',type:'blob',sha:blob.sha},
       ...(addBlobGh?[{path:ADD_FILE,mode:'100644',type:'blob',sha:addBlobGh.sha}]:[]),
@@ -2692,7 +2698,7 @@ async function publish(){
     catch(e){if(e.status!==404&&e.status!==422)throw e;await gh('/git/refs',{method:'POST',body:JSON.stringify({ref:'refs/heads/'+cfg.branch,sha:commit.sha})});}
     curSha=commit.sha;latest=meta;showLatest();
     pill('✓ Saved · live');
-  }catch(e){pill('Save to site failed',true);note('Save to site failed — '+(e.message||e)+(e.status===401||e.status===403||e.status===404?' (check the key: Contents read & write on this repository).':''),true);}
+  }catch(e){pill('Save to site failed',true);note('Save to site failed while saving the '+step+' — '+(e.message||e)+(e.status>=500?' (GitHub or the site was busy; wait a minute and press Save to site again).':'')+(e.status===401||e.status===403||e.status===404?' (check the key: Contents read & write on this repository).':''),true);}
   $('pubBtn').disabled=false;
 }
 $('pubBtn').addEventListener('click',publish);

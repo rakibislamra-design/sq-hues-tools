@@ -180,8 +180,15 @@ async function ghProxy(ctx, rest, search) {
   const write = m !== 'GET';
   if (write && !EDIT.includes(u.role)) return json({ message: 'View only: ask the admin for editor access to save.' }, 403);
 
-  let body, branch = null;
-  if (write) {
+  let body, branch = null, len = null;
+  if (write && rest === '/git/blobs') {
+    /* big files (DOC master is 20+ MB): pass the upload straight through instead of holding it all in memory,
+       which made Cloudflare stop the request with an error 500 */
+    len = +request.headers.get('Content-Length') || 0;
+    if (len > 95 * 1024 * 1024) return json({ message: 'File too big for GitHub (over 95 MB).' }, 413);
+    if (len && typeof FixedLengthStream !== 'undefined') { const fl = new FixedLengthStream(len); ctx.waitUntil(request.body.pipeTo(fl.writable)); body = fl.readable; }
+    else body = await request.arrayBuffer();
+  } else if (write) {
     body = await request.text();
     if (rest === '/git/refs') { try { branch = String(JSON.parse(body).ref || '').replace(/^refs\/heads\//, ''); } catch (e) {} if (!branch) return json({ message: 'Missing branch.' }, 400); }
     if (m === 'PATCH') branch = decodeURIComponent(rest.replace('/git/refs/heads/', ''));

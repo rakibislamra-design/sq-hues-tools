@@ -3,7 +3,7 @@
 import { init, getSession, json } from './_core.js';
 
 /* open without logging in: the login page itself and what an installed app needs to show its icon */
-const PUBLIC = /^\/(login(\.html)?|api\/login|api\/request-access|manifest\.webmanifest|sw\.js|icon-[\w-]+\.png|apple-touch-icon\.png|q-mark\.png|favicon\.ico)$/;
+const PUBLIC = /^\/(login(\.html)?|api\/login|api\/request-access|manifest\.webmanifest|sw\.js|icon-[\w-]+\.png|apple-touch-icon\.png|q-mark\.png|particles\.js|favicon\.ico)$/;
 
 /* change V to make every browser download every page again */
 const V = '1';
@@ -40,9 +40,13 @@ export async function onRequest(ctx) {
   }
 
   /* pages: ask the file store without the browser's tag, so the page always gets this person's details added */
-  const plain = new Request(request);
-  plain.headers.delete('If-None-Match'); plain.headers.delete('If-Modified-Since');
-  const res = await ctx.next(isPage ? plain : request);
+  /* only for page views (GET): copying a request that has a body (a save) would use the body up */
+  let res;
+  if (isPage && request.method === 'GET') {
+    const plain = new Request(request.url, { method: 'GET', headers: request.headers });
+    plain.headers.delete('If-None-Match'); plain.headers.delete('If-Modified-Since');
+    res = await ctx.next(plain);
+  } else res = await ctx.next();
   if (!(res.headers.get('Content-Type') || '').includes('text/html')) return res;
 
   /* every page learns who is logged in, and loads the small helper that saves through the site */
