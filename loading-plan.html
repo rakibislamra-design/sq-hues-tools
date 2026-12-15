@@ -483,7 +483,7 @@ header.fover::after{background:rgba(239,230,235,.92)}
 .mlcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px;padding:12px;position:sticky;left:0;max-width:calc(100vw - 40px)}
 .mlcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;cursor:pointer;border-top:4px solid #664356;transition:box-shadow .15s}.mlcard:hover{box-shadow:0 4px 14px rgba(58,46,53,.12)}
 .mlcard.free{border-top-color:#2E7D5B}.mlcard.mid{border-top-color:#C9A66B}.mlcard.mid .mlqo strong{color:#9A7430}.mlcard.busy{border-top-color:#A0353F}
-.mlqt{display:flex;align-items:baseline;gap:6px}.mlqt b{font-size:15px;color:#3A2E35}.mlqt span{font-size:11px;color:#8A7682}
+.mlqt{display:flex;align-items:baseline;gap:6px}.mlqt b{font-size:15px;color:#3A2E35}.mlqt span{font-size:11px;color:#8A7682}.mlqt{flex-wrap:wrap}.mlqt b{white-space:nowrap}.mlcap{display:flex;flex-basis:100%;align-items:center;gap:3px;font-size:11px;color:#6E5B66;white-space:nowrap;margin-top:3px;cursor:default}.mlcap input{width:34px;font:600 12px var(--f-ui);color:#664356;text-align:center;border:1px solid #D9CCD3;border-radius:4px;padding:1px 2px;background:#FBF8FA}.mlcap input:focus{outline:2px solid #664356;outline-offset:0}
 .mlqo{display:flex;align-items:baseline;gap:6px;margin:6px 0 4px;flex-wrap:wrap}.mlqo small{font-size:11px;color:#8A7682}.mlqo strong{white-space:nowrap;font-size:21px;color:#664356;line-height:1}.mlqo em{font-style:normal;font-size:11px;color:#6E5B66;margin-left:auto}
 .mlcard.free .mlqo strong{color:#2E7D5B}.mlcard.busy .mlqo strong{color:#A0353F}
 .mlqb{height:8px;border-radius:4px;background:#F1EAEE;display:flex;overflow:hidden;margin:4px 0 6px}.mlqb i.p{background:#664356}.mlqb i.a{background:repeating-linear-gradient(45deg,#C9A66B 0 3px,#F5E6CC 3px 6px)}
@@ -600,7 +600,7 @@ body.mobdesk #mob{max-width:none;margin:0}body.mobdesk #mob .mlist{max-width:120
       <button class="qi" data-act="export"><span>⤓</span>Export File<em>Loading plan with your plan</em></button>
       <button class="qi" data-act="update"><span>⟳</span>Update File<em>Loading plan + DOC 280+217 + Line Plan</em></button>
       <div class="qsep"></div><a class="qi" href="index.html"><span>←</span>SQ Hues Tools</a>
-      <div class="qver">Version 15 Dec 03:20</div>
+      <div class="qver">Version 15 Dec 09:00</div>
     </div>
   </div>
   <div class="hcol">
@@ -2737,7 +2737,7 @@ function drawLoad(){ const el=$('mload'); if(!el||el.hidden) return; const {days
     const first=g.mcs.map(m=>MLALL?m.oA:m.oP).sort((a,b)=>a.i-b.i)[0], last=g.mcs.map(m=>MLALL?m.oA:m.oP).sort((a,b)=>b.i-a.i)[0];
     const util=tp?Math.round(tk/(tp*cap)*100):0, dP=Math.max(...g.mcs.map(m=>m.oP.i)), dA=Math.max(...g.mcs.map(m=>m.oA.i));
     const tone=first.i<=3?'free':first.i<=15?'mid':'busy';
-    h+=`<div class="mlcard ${tone}" data-mlk="${g.k}"><div class="mlqt"><b>${g.k} kg</b><span>${g.M} MC × ${g.B}/day</span></div>
+    h+=`<div class="mlcard ${tone}" data-mlk="${g.k}"><div class="mlqt"><b>${g.k} kg</b><label class="mlcap" title="Number of machines × batches per machine per day — change here"><input type="number" min="1" step="1" data-mlcap="m" data-k="${g.k}" value="${capOf(g.k).m}">MC ×<input type="number" min="0.5" step="0.5" data-mlcap="b" data-k="${g.k}" value="${capOf(g.k).b}">/day</label></div>
       <div class="mlqo"><small>Open from</small><strong>${first.d?dshort(first.d.iso):'–'}</strong><em>${first.i===0?'today':first.i+' working day'+(first.i>1?'s':'')}</em></div>
       <div class="mlqb" title="Planned work ${dP} days · with not planned ${dA} days"><i class="p" style="width:${dP/Math.max(maxI,dA,1)*100}%"></i><i class="a" style="width:${(dA-dP)/Math.max(maxI,dA,1)*100}%"></i></div>
       <div class="mlqs"><span><b>${tp}</b> loads</span><span><b>${fmt(Math.round(tk/1000*10)/10)}</b> t</span><span><b>${util}%</b> avg fill</span>${g.np?`<span class="npc"><b>${g.np}</b> not planned</span>`:''}</div></div>`; }
@@ -2758,7 +2758,8 @@ function drawLoad(){ const el=$('mload'); if(!el||el.hidden) return; const {days
   h+='</div></div>';
   if(!out.length) h+='<div class="empty">No machine selected.</div>';
   el.innerHTML=h; }
-document.addEventListener('click',e=>{ const k=e.target.closest('#mload .mlcard'); if(!k) return; const r=[...$('mload').querySelectorAll('.mlgrp')].find(x=>x.textContent.startsWith(k.dataset.mlk+' kg')); if(r) r.scrollIntoView({behavior:'smooth',block:'start'}); });
+document.addEventListener('change',e=>{ const t=e.target; if(!t.dataset||!t.dataset.mlcap) return; const k=t.dataset.k, v=parseFloat(t.value); if(v>0){ S.cap[k]=Object.assign(capOf(k),{[t.dataset.mlcap]:v}); save(); toast(`${k} kg: ${capOf(k).m} MC × ${capOf(k).b} batches/day = ${capOf(k).m*capOf(k).b} loads/day.`); } draw(); drawLoad(); });
+document.addEventListener('click',e=>{ if(e.target.closest('#mload input')) return; const k=e.target.closest('#mload .mlcard'); if(!k) return; const r=[...$('mload').querySelectorAll('.mlgrp')].find(x=>x.textContent.startsWith(k.dataset.mlk+' kg')); if(r) r.scrollIntoView({behavior:'smooth',block:'start'}); });
 document.addEventListener('click',e=>{ const b=e.target.closest('#mload [data-mla]'); if(!b) return; MLALL=b.dataset.mla==='1'; drawLoad(); });
 let BPL={};
 function drawBoard(){
