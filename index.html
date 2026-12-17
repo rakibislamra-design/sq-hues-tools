@@ -366,7 +366,11 @@ function showTip(e,s){
 const CACHE={};
 async function getJSON(f,br="data"){const sha=await resolveSha(br);
   if(sha&&CACHE[br]&&CACHE[br].sha===sha)return CACHE[br].data; /* nothing new saved: skip the download */
-  SHA[br]=sha;try{const r=await fetch(raw(f,br)+"?ts="+Date.now(),{cache:"no-store"});if(!r.ok)return null;const data=await r.json();if(sha)CACHE[br]={sha,data};return data}catch(e){return null}}
+  SHA[br]=sha;try{const r=await fetch(raw(f,br)+"?ts="+Date.now(),{cache:"no-store"});if(!r.ok)return null;const txt=await r.text(),data=JSON.parse(txt);if(sha)CACHE[br]={sha,data};
+    if(sha&&br==="data"&&f==="dashboard.json")ottKeep(sha,txt);
+    return data}catch(e){return null}}
+/* Line Plan / T33 / Hanger pages: hand them the new data now, so they open with it at once */
+function ottKeep(sha,txt){try{const q=indexedDB.open("sqhues-ott",1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onsuccess=()=>{try{const d=q.result,g=d.transaction("kv").objectStore("kv").get("dash");g.onsuccess=()=>{if(g.result&&g.result.sha===sha)return;d.transaction("kv","readwrite").objectStore("kv").put({sha,txt,at:Date.now()},"dash")}}catch(e){}}}catch(e){}}
 /* ===== At a glance (home KPI) — live from each dashboard ===== */
 const AUTO={lpReq:0,lpDone:0,lpPc:0,lpCum:0,lpOk:false};
 const LIVE={sales:null,dye:null,knit:null,yarn:null,hg:null,foc:null};
@@ -411,6 +415,9 @@ async function loadFoc(){
     const b=(tr.tree||[]).find(x=>x.path==='line-plan-foc-aop-hanger.xlsx'); if(!b) return;
     const mine=()=>{ try{ const c=JSON.parse(localStorage.getItem('sqhues.foc.v1')||'null'); return c&&c.blob===b.sha?c:null; }catch(e){ return null; } };
     let c=mine(); if(c){ LIVE.foc=focSum(c); SNAP.focBlob=b.sha; renderKpi(); return; }
+    /* the OTT update saves a ready-made FOC list (foc.json): read it instead of opening the big file */
+    const fj=(tr.tree||[]).find(x=>x.path==='foc.json');
+    if(fj){ try{ const r=await fetch(`https://raw.githubusercontent.com/${SITE.owner}/${SITE.repo}/${sha}/foc.json`); if(r.ok){ const x=await r.json(); if(x&&x.src===b.sha&&x.rows){ delete x.src; x.blob=b.sha; x.at=cm.committer&&cm.committer.date; try{ const o=JSON.parse(localStorage.getItem('sqhues.foc.v1')||'null'); if(o&&o.edits) x.edits=o.edits; localStorage.setItem('sqhues.foc.v1',JSON.stringify(x)); }catch(e){} LIVE.foc=focSum(x); SNAP.focBlob=b.sha; renderKpi(); return; } } }catch(e){} }
     if(SNAP.focBlob===b.sha&&LIVE.foc) return;
     FOCF=document.createElement('iframe'); FOCF.title='FOC'; FOCF.setAttribute('aria-hidden','true'); FOCF.tabIndex=-1;
     FOCF.style.cssText='position:absolute;left:-9999px;top:0;width:1200px;height:800px;border:0;visibility:hidden'; FOCF.src='foc.html'; document.body.appendChild(FOCF);

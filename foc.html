@@ -120,7 +120,8 @@ async function fileInfo(){
   const t=await ghJson('git/trees/'+c.tree.sha);
   const b=(t.tree||[]).find(x=>x.path===FILE);
   if(!b) throw new Error('No Line Plan-FOC-AOP-Hanger file saved on the site yet. Run the OTT update with that file.');
-  return {commit:sha,blob:b.sha,at:c.committer&&c.committer.date||c.author&&c.author.date};
+  const fj=(t.tree||[]).find(x=>x.path==='foc.json');   /* ready-made FOC list, saved by the OTT update */
+  return {commit:sha,blob:b.sha,foc:fj&&fj.sha,at:c.committer&&c.committer.date||c.author&&c.author.date};
 }
 async function extract(buf){
   await lib('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',()=>window.JSZip);
@@ -316,14 +317,18 @@ document.addEventListener('click',e=>{ if(!e.target.closest('#dl,#dlMenu')) $('d
 /* ---------- start: last result at once (this device), then check the site for a newer file ---------- */
 function stampTxt(at){ try{ return new Date(at).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}); }catch(e){ return at||'–'; } }
 function show(x){ D=x; rowKeys(D); if(x.edits) EDITS=x.edits; applyEdits(); $('upTime').textContent=stampTxt(x.at); $('upFile').textContent='· Line Plan-FOC-AOP-Hanger file'; render(); }
+window.focExtract=extract;   /* used by the OTT update to make foc.json while saving */
 (async()=>{
+  if(/[?&]build=1/.test(location.search)) return;
   let c=null; try{ c=JSON.parse(localStorage.getItem(CACHE)||'null'); }catch(e){}
   if(c&&c.rows) show(c);
   loadEdits().then(e=>{ EDITS=e; if(D){ applyEdits(); render(); } try{ const x=JSON.parse(localStorage.getItem(CACHE)||'null'); if(x){ x.edits=e; localStorage.setItem(CACHE,JSON.stringify(x)); } }catch(_){} });
   try{
     const info=await fileInfo();
     if(c&&c.blob===info.blob){ if(c.at!==info.at){ c.at=info.at; show(c); } return; }
-    if(!c) $('msg').textContent='Reading the saved Line Plan-FOC-AOP-Hanger file… (first time after each update takes a few seconds)';
+    /* the OTT update already made the FOC list: a small file, read at once */
+    if(info.foc){ try{ const r=await fetch(`https://raw.githubusercontent.com/${OWNER}/${REPO}/${info.commit}/foc.json`); if(r.ok){ const x=await r.json(); if(x&&x.src===info.blob&&x.rows){ delete x.src; x.blob=info.blob; x.at=info.at; x.edits=EDITS; try{ localStorage.setItem(CACHE,JSON.stringify(x)); }catch(e){} show(x); return; } } }catch(e){} }
+    if(!c) $('msg').textContent='Reading the saved Line Plan-FOC-AOP-Hanger file…';
     const r=await fetch(`https://raw.githubusercontent.com/${OWNER}/${REPO}/${info.blob.length===40?info.commit:BRANCH}/${FILE}`);
     if(!r.ok) throw new Error('Could not download the saved file ('+r.status+')');
     const x=await extract(await r.arrayBuffer()); x.blob=info.blob; x.at=info.at; x.edits=EDITS;
