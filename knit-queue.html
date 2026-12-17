@@ -130,6 +130,7 @@ async function saveFile(h,name){
   showHtml(h);setTime(fmt(at));
   setSt('saving…');
   setSt(await sqSave(BR,{[HFILE]:h,[FILE]:JSON.stringify({file:HFILE,name,at})},'Tab file: '+name));
+  tSha().then(sha=>{if(sha){TSHOWN=sha;tPut({sha,rec:{file:HFILE,name,at},h})}});
 }
 document.getElementById('lkFile').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;const h=await f.text();e.target.value='';
@@ -147,9 +148,32 @@ document.getElementById('lkGo').addEventListener('click',fromInput);
 document.getElementById('lkIn').addEventListener('keydown',e=>{if(e.key==='Enter')fromInput()});
 document.getElementById('lkBi').addEventListener('click',()=>save(''));
 
+/* opens at once: the copy kept in this browser shows first; then one small call checks the site,
+   and the page changes only if someone saved a newer file. Checked again every minute and on coming back to the tab. */
+const TKEY='tab:'+FILE;
+function tdb(){return new Promise((ok,no)=>{const q=indexedDB.open('sqhues-tabs',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
+async function tGet(){try{const d=await tdb();return await new Promise(ok=>{const g=d.transaction('kv').objectStore('kv').get(TKEY);g.onsuccess=()=>ok(g.result||null);g.onerror=()=>ok(null)})}catch(e){return null}}
+async function tPut(v){try{const d=await tdb();d.transaction('kv','readwrite').objectStore('kv').put(v,TKEY)}catch(e){}}
+async function tSha(){if(!SQS)return null;try{const r=await fetch(`https://api.github.com/repos/${SQS.owner}/${SQS.repo}/commits/${BR}?t=${Date.now()}`,{headers:{Accept:'application/vnd.github.sha'},cache:'no-store'});if(r.ok){const t=(await r.text()).trim();if(/^[0-9a-f]{40}$/.test(t))return t}}catch(e){}return null}
+async function tRaw(sha,p){try{const r=await fetch(`https://raw.githubusercontent.com/${SQS.owner}/${SQS.repo}/${sha}/${encodeURIComponent(p)}`);return r.ok?await r.text():null}catch(e){return null}}
+let TSHOWN=null;
+function tShow(c){const rec=c.rec;TSHOWN=c.sha;
+  if(rec.file&&c.h){showHtml(c.h);setTime(fmt(rec.at||Date.now()));setSt('saved to the site'+(rec.name?' · '+rec.name:''))}
+  else if(rec.url){showLink(rec.url);setTime(fmt(rec.at||Date.now()));setSt('saved to the site')}}
+async function tCheck(){
+  const sha=await tSha(); if(!sha) return false; if(sha===TSHOWN) return true;
+  let j=null;try{j=JSON.parse(await tRaw(sha,FILE)||'null')}catch(e){}
+  if(!(j&&(typeof j.url==='string'||j.file))) return false;
+  const c={sha,rec:j,h:j.file?await tRaw(sha,j.file):null};
+  if(j.file&&!c.h) return false;
+  tShow(c); tPut(c); return true;
+}
+setInterval(()=>{document.hidden||tCheck()},60000); document.addEventListener('visibilitychange',()=>{document.hidden||tCheck()});
 (async()=>{
   setSt('checking…');
-  const j=await sqLoadJson(BR,FILE);
+  const kept=await tGet(); if(kept&&kept.rec) tShow(kept);
+  if(await tCheck()||kept) return;
+  const j=null;
   let rec=null,where;
   if(j&&(typeof j.url==='string'||j.file)){rec=j;where='saved to the site'}
   else{try{rec=JSON.parse(lsGet(LOCAL)||'null');where='saved on this device'}catch(e){rec=null}}

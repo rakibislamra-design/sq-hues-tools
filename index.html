@@ -369,6 +369,12 @@ async function getJSON(f,br="data"){const sha=await resolveSha(br);
   SHA[br]=sha;try{const r=await fetch(raw(f,br)+"?ts="+Date.now(),{cache:"no-store"});if(!r.ok)return null;const txt=await r.text(),data=JSON.parse(txt);if(sha)CACHE[br]={sha,data};
     if(sha&&br==="data"&&f==="dashboard.json")ottKeep(sha,txt);
     return data}catch(e){return null}}
+/* Dye Q page: fetch its new dashboard now (in the background), so it opens at once with the latest */
+function dqKeep(doc){const sha=SHA['doc-master-data'];if(!doc||!doc.dyeq||!sha)return;
+  try{const q=indexedDB.open("sqhues-dq",1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onsuccess=()=>{try{const d=q.result,g=d.transaction("kv").objectStore("kv").get("doc-master-data");
+    g.onsuccess=()=>{if(g.result&&g.result.sha===sha)return;
+      const go=()=>fetch(raw("Dye Q Dashboard.html","doc-master-data")).then(r=>r.ok?r.text():null).then(h=>{if(h)d.transaction("kv","readwrite").objectStore("kv").put({sha,latest:doc,html:h},"doc-master-data")}).catch(()=>{});
+      (window.requestIdleCallback||setTimeout)(go,{timeout:4000})}}catch(e){}}}catch(e){}}
 /* Line Plan / T33 / Hanger pages: hand them the new data now, so they open with it at once */
 function ottKeep(sha,txt){try{const q=indexedDB.open("sqhues-ott",1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onsuccess=()=>{try{const d=q.result,g=d.transaction("kv").objectStore("kv").get("dash");g.onsuccess=()=>{if(g.result&&g.result.sha===sha)return;d.transaction("kv","readwrite").objectStore("kv").put({sha,txt,at:Date.now()},"dash")}}catch(e){}}}catch(e){}}
 /* ===== At a glance (home KPI) — live from each dashboard ===== */
@@ -511,6 +517,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const c=e.targ
 async function load(){
   const [j,doc]=await Promise.all([getJSON("dashboard.json"),getJSON("latest.json","doc-master-data")]);
   DATA_J=j; DATA_D=doc;
+  dqKeep(doc);
   if(j){LIVE.yarn=calcYarn(j.ys);LIVE.hg=calcHg(j.hg);}
   /* OTT */
   if(j&&j.rows){

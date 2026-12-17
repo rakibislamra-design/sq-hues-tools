@@ -365,5 +365,9 @@ $('fReq').onsubmit=async e=>{ e.preventDefault(); note('nReq','');
 addEventListener('resize',size); size(); forms();
 })();
 </script>
+<script>
+/* a new login: forget the pages saved for the last person on this device (the app helper saves them again for this one) */
+try{ if(window.caches) caches.keys().then(ks=>ks.filter(k=>/^sqhues-pages/.test(k)).forEach(k=>caches.delete(k))); localStorage.removeItem('sqhues.warm.pages'); }catch(e){}
+</script>
 </body>
 </html>

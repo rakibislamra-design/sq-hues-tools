@@ -2624,14 +2624,28 @@ async function resolveSha(){
 }
 const fmtWhen=iso=>{const d=new Date(iso),h=d.getHours();return `${pad(d.getDate())}-${MON[d.getMonth()]}-${String(d.getFullYear()).slice(2)} · ${h%12||12}:${pad(d.getMinutes())} ${h<12?'AM':'PM'}`;};
 let latest=null,localSummary=false;
-async function fetchLatest(){curSha=await resolveSha();const r=await fetch(rawUrl('latest.json'),{cache:'no-store'});if(!r.ok)throw new Error('none');return r.json();}
+/* Dye Q opens at once: the copy kept in this browser shows first, then one small call checks the site */
+function dqdb(){return new Promise((ok,no)=>{const q=indexedDB.open('sqhues-dq',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
+async function dqGet(){try{const d=await dqdb();return await new Promise(ok=>{const g=d.transaction('kv').objectStore('kv').get(cfg.branch||'x');g.onsuccess=()=>ok(g.result||null);g.onerror=()=>ok(null)})}catch(e){return null}}
+async function dqPut(v){try{const d=await dqdb();d.transaction('kv','readwrite').objectStore('kv').put(v,cfg.branch||'x')}catch(e){}}
+async function fetchLatest(sha){curSha=sha||await resolveSha();const r=await fetch(rawUrl('latest.json'),{cache:'no-store'});if(!r.ok)throw new Error('none');return r.json();}
 async function loadLatest(){
   const w=$('lastWhen'),inf=$('lastInfo'),b=$('lastDl');
   if(!cfg.owner||!cfg.repo){w.textContent='not set up yet';inf.textContent='';b.hidden=true;openUpdater();return;}
-  try{latest=await fetchLatest();showLatest();}catch(e){w.textContent='no published file yet';inf.textContent='';b.hidden=true;openUpdater();}
+  const kept=await dqGet();
+  if(kept&&kept.latest&&kept.sha){latest=kept.latest;curSha=kept.sha;showLatest(kept.html);}
+  try{const sha=await resolveSha();if(kept&&sha&&kept.sha===sha)return;
+    latest=await fetchLatest(sha);showLatest();}
+  catch(e){if(!kept){w.textContent='no published file yet';inf.textContent='';b.hidden=true;openUpdater();}}
 }
-function showLatest(){
-  if(latest.dyeq&&!localDash)fetch(rawUrl(DQ_FILE,latest.updated)).then(r=>r.ok?r.text():Promise.reject()).then(h=>{if(!localDash)showDash(h,'Last updated '+fmtWhen(latest.updated));}).catch(()=>{});
+/* while the page is open: a newer saved update shows within a minute (and at once on coming back to the tab) */
+async function dqCheck(){if(document.hidden||!cfg.owner||!cfg.repo||localDash)return;try{const sha=await resolveSha();if(!sha||sha===curSha)return;latest=await fetchLatest(sha);showLatest();}catch(e){}}
+setInterval(dqCheck,60000);document.addEventListener('visibilitychange',()=>{document.hidden||dqCheck()});
+function showLatest(kh){
+  const L=latest,S=curSha;
+  if(kh!==undefined){if(kh&&L.dyeq&&!localDash)showDash(kh,'Last updated '+fmtWhen(L.updated));}
+  else if(L.dyeq){if(!localDash)fetch(rawUrl(DQ_FILE,L.updated)).then(r=>r.ok?r.text():Promise.reject()).then(h=>{dqPut({sha:S,latest:L,html:h});if(!localDash)showDash(h,'Last updated '+fmtWhen(L.updated));}).catch(()=>{});}
+  else dqPut({sha:S,latest:L,html:null});
   if(latest.summary&&!localSummary){useSummary(latest.summary,'Last updated '+fmtWhen(latest.updated));useNewArt(latest.newArt);}
   $('lastWhen').textContent=fmtWhen(latest.updated);
   $('lastInfo').textContent=latest.reportDate?`report ${latest.reportDate}`:'';

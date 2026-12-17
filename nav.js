@@ -357,4 +357,6 @@
   }
   window.SQNav = { open: open, close: close, menu: MENU };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+  /* keeps every report ready in the background (see warm.js) */
+  setTimeout(function () { var s = document.createElement('script'); s.src = '/warm.js'; s.async = true; document.head.appendChild(s); }, 1200);
 })();
