@@ -291,10 +291,41 @@ body{background:#FBFAFA}
 .sec{font:700 19px var(--sans)!important}
 .tag{font:500 13px var(--sans)}
 #dqvBox iframe{border-radius:14px}
+/* ---- look matched to the OTT Fabric Plan Update page ---- */
+:root{--code:"JetBrains Mono",Consolas,"Courier New",monospace}
+.banner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#664356;color:#fff;border-radius:16px;padding:14px 18px;margin-bottom:16px;box-shadow:0 2px 10px rgba(102,67,86,.18)}
+.banner .logo{width:52px;height:52px;border-radius:10px;background:#3F2A35;display:grid;place-items:center;flex:none;text-decoration:none}
+.banner .logo svg{width:36px;height:36px}
+.banner .bt{min-width:0;flex:1}
+.banner .bt b{display:block;font:700 18px/1.25 var(--sans);color:#fff}
+.banner .bt span{display:block;font-size:12.5px;color:rgba(255,255,255,.72);margin-top:2px}
+.banner .bchip{display:inline-flex;align-items:center;gap:7px;font:600 14px var(--sans);color:#fff;text-decoration:none;background:rgba(255,255,255,.14);border:0;border-radius:999px;padding:8px 16px;cursor:pointer}
+.banner .bchip:hover{background:rgba(255,255,255,.24)}
+.banner .bbtn{display:inline-flex;align-items:center;gap:8px;font:600 14px var(--sans);color:#664356;background:#fff;border:0;border-radius:9px;padding:9px 18px;cursor:pointer;text-decoration:none}
+.banner .bbtn svg{width:15px;height:15px}
+.wrap>.back{display:none}
+.updater>.sec{display:none}
+.updater{margin-top:16px}
+.cards{gap:14px}
+.card{border:1.5px dashed #9C8590;border-radius:12px;min-height:236px;background:var(--card)}
+.card.side{border:1px solid var(--line);border-style:solid;cursor:default}
+.card .lbl{font:700 12px var(--code);letter-spacing:.12em;color:#3F2A35}
+#boxDoc .fname{margin-top:78px;font-size:15px}
+.msg{font:400 13.5px var(--code)}
+.dqv .sec{font:700 16px var(--sans)!important;text-transform:uppercase;letter-spacing:.06em;color:#2B2027}
+.dqv .sec::before{content:"▾";display:inline-block;font-size:11px;margin-right:10px;vertical-align:2px;color:#664356}
+.dqv,.na{border-radius:16px}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="banner">
+    <a class="logo" href="index.html" title="Home" aria-label="Home"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M14 9v8.5a6 6 0 0 0 12 0V9" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M20 23.5v4.5c0 2 1.6 3.2 3.6 3.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><text x="20" y="38" text-anchor="middle" font-size="3.6" letter-spacing=".6" fill="#fff" font-family="Arial">COLLECTION</text></svg></a>
+    <div class="bt"><b>SQ Hues DOC -280+217 Master</b><span>280 · 217 · Dye Q · Knit Q · Heatset · Lot — updated from TAPS</span></div>
+    <a class="bchip" href="index.html">Home</a>
+    <a class="bchip" href="#dqv">Dye Q Dashboard</a>
+    <button class="bbtn" id="bUpd" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 20h14"/></svg><span id="bUpdT">Update</span></button>
+  </div>
   <a class="back" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg>Home</a>
   <header class="topc">
     <div class="tico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></div>
@@ -426,8 +457,8 @@ body{background:#FBFAFA}
   <div class="tip" id="tip" role="tooltip"></div>
 </div>
 
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script id="core-src" type="text/plain">/* ===== Dye Q Combo Planner engine (Body/Gusset, Combo, Batch Plan MC) — from Dye_Q_Combo_Planner.html ===== */
 /* Dye Q Body/Gusset + Combo + Batch Plan MC engine.
    Works in browser (window.DyeQEngine) and Node (module.exports). Needs JSZip. */
@@ -1954,7 +1985,8 @@ async function build(files, opts = {}) {
   report.ldPivot = await ldPivots(zip, rd, wr, wbx, rels, pathOf, SST, ld.batch2ld, cl(ldCol));
   // ---- Dye Q Combo Planner: 280 DB Body Type (B/G); Dye Q AM:AP Body Type, Combo Batch, Combo Qty, Batch Plan MC; Dye Q sorted by Combo Qty
   note(88, 'Body / Gusset combos (Dye Q Combo Planner)');
-  try { const dq = await root.DyeQEngine.runZip(zip, () => {}); report.combo = dq.summary; await addMcNo(zip, pathOf, SST, report); await pasteDyeQFormulaCols(zip, pathOf, SST, today, report); await sqStripe(zip, pathOf['Dye Q']); }
+  try { const dq = await root.DyeQEngine.runZip(zip, () => {}); report.combo = dq.summary; await addMcNo(zip, pathOf, SST, report); await pasteDyeQFormulaCols(zip, pathOf, SST, today, report); const bpBatch = await addBatchSplit(zip, pathOf, SST, report); await sqStripe(zip, pathOf['Dye Q']);
+    if (bpBatch) { try { report.planPivot = await planPivots(zip, rd, wr, wbx, rels, pathOf, SST, bpBatch); } catch (e) { report.warnings.push('DQ P Batch Plan fields: ' + (e.message || e)); } } }
   catch (e) { report.warnings.push('Body/Gusset combo step failed: ' + (e.message || e)); }
   // ---- pivots: keep all, refresh on open
   let nPc = 0, nPt = 0, nRec = 0, recBytes = 0;
@@ -2189,6 +2221,246 @@ async function pasteDyeQFormulaCols(zip, pathOf, SST, today, report) {
   report.dyeqValueCols = { cols: [...tmpl.keys()].sort((a, b) => a - b).map(cl), values: done, keptAsFormula: kept, notes: [...why].slice(0, 6) };
 }
 
+/*!
+ * Hues Batch Split - machine-load batch planning (v1, 21-Dec-2026)
+ * Drop-in for the 280+217 DOC master update tool. No dependencies.
+ *
+ *   const out = HuesBatchSplit.plan(rows);
+ *   rows: [{batch, color, fabric, kg, gsm?, bodyG?}]
+ *         batch  = Batch No ("SQHUE-FY26-27-004899+004901 | 7 | 1"), combo = text before the first '|'
+ *         fabric = Fabric/Yarn text; GSM is read from it ("...-140-68-...") unless gsm is given (280 'Gsm' column)
+ *         bodyG  = 'B' / 'G' (optional, only sets row order inside a load)
+ *   out : same rows (same order) + {batchPlan, mcPlan, loads}
+ *         batchPlan e.g. "724*7(770),483*1(517)" = kg of this row per load * no. of loads (total load kg)
+ *
+ * Rules
+ *  - M/C base capacity: 750, 500, 250, 200, 120, 60, 30, 10 (+40 kg backup, used only when nothing else fits)
+ *  - Max load: 750 -> 770, 500 -> 520, 250 -> 260; all other M/C = base (no extension)
+ *  - GSM 190 and above (not RIB): load = 70% of base capacity
+ *  - RIB: always 100% loading, GSM ignored
+ *  - Min load = 70% of base capacity
+ *  - Priority M/C: Colour and AOP -> 750, White / Melange -> 500
+ *  - Full loads on the priority M/C; balance: if >= 70% of priority M/C it stays there, else the smallest lower M/C
+ *    it fills to 70%+; if none, the biggest lower M/C is loaded full and the rest carries on down;
+ *    a balance of 40 kg or less goes to the smallest M/C that holds it (40 kg backup last)
+ *  - Body + gusset of the same combo & shade are loaded together in each load in the same ratio,
+ *    EXCEPT when any row is GSM 190+ or RIB: then every row is planned on its own (no body/gusset ratio)
+ */
+const HuesBatchSplit = (function () {
+  const SIZES = [750, 500, 250, 200, 120, 60, 40, 30, 10];
+  const MAXL = {750: 770, 500: 520, 250: 260, 200: 200, 120: 120, 60: 60, 40: 40, 30: 30, 10: 10};
+
+  const gsmOf = f => { const p = String(f || '').split('-'); return p.length > 1 && /^\d+$/.test(p[1].trim()) ? +p[1].trim() : 0; };
+  const isRib = f => /RIB/i.test(String(f || ''));
+  const comboOf = b => String(b || '').split('|')[0].trim();
+  const shadeKey = s => String(s || '').trim().replace(/[-\s]+G$/i, '').toUpperCase();
+
+  const gOf = p => (+p.gsm > 0 ? +p.gsm : gsmOf(p.fabric));
+  function planGroup(parts) {
+    const tot = parts.reduce((a, p) => a + p.kg, 0);
+    const gs = parts.filter(p => !isRib(p.fabric)).map(gOf);
+    const G = gs.length ? Math.max(...gs) : 0;
+    const s = parts[0].color.toUpperCase();
+    const aop = /AOP/.test(s) || parts.some(p => /AOP/i.test(p.fabric));
+    const kind = aop ? 'AOP' : /(WHITE|MEL|MARL)/.test(s) ? 'White/Melange' : 'Colour';
+    const prio = kind === 'White/Melange' ? 500 : 750;
+    const mx = m => (G >= 190 ? m * 0.7 : MAXL[m]);
+    const mn = m => 0.7 * m;
+    const tail = (r, below) => {
+      let ok = SIZES.slice().sort((a, b) => a - b).filter(m => m < below && mn(m) <= r && r <= mx(m));
+      const ok2 = ok.filter(m => m !== 40); if (ok2.length) ok = ok2;
+      if (ok.length) return [[ok[0], r]];
+      if (r <= 40) {
+        let h = SIZES.slice().sort((a, b) => a - b).filter(m => MAXL[m] >= r);
+        const h2 = h.filter(m => m !== 40); return [[(h2.length ? h2 : h)[0], r]];
+      }
+      const big = Math.max(...SIZES.filter(m => m < below && mx(m) < r));
+      return [[big, mx(big)]].concat(tail(r - mx(big), big + 1));
+    };
+    const n = Math.floor(tot / mx(prio)); const rem = tot - n * mx(prio);
+    let loads = Array.from({length: n}, () => [prio, mx(prio)]);
+    if (rem > 0.5) loads = loads.concat(rem >= mn(prio) ? [[prio, rem]] : tail(rem, prio));
+    // split every load to the rows in the same ratio, exact totals
+    const alloc = parts.map(() => []);
+    loads.forEach(([m, L], i) => {
+      const last = i === loads.length - 1; let used = 0;
+      parts.forEach((p, j) => {
+        let q;
+        if (last) q = p.kg - alloc[j].reduce((a, x) => a + x[1], 0);
+        else if (j === parts.length - 1) q = Math.round(L) - used;
+        else q = Math.round(L * p.kg / tot);
+        alloc[j].push([m, q]); used += q;
+      });
+    });
+    parts.forEach((p, j) => {
+      const seq = [];
+      alloc[j].forEach(([m, q], i) => {
+        const L = Math.round(loads[i][1]); const t = seq[seq.length - 1];
+        if (t && t.m === m && t.q === q && t.L === L) t.n++; else seq.push({m, q, L, n: 1});
+      });
+      p.out.batchPlan = seq.map(x => `${Math.round(x.q)}*${x.n}(${x.L})`).join(',');
+      p.out.mcPlan = seq.map(x => `${x.m}kg x${x.n}`).join(', ');
+      p.out.loads = loads.map(([m, L]) => ({mc: m, kg: Math.round(L)}));
+      p.out.type = kind; p.out.planGsm = G;
+    });
+  }
+
+  function plan(rows) {
+    const out = rows.map(r => Object.assign({}, r));
+    const groups = new Map();
+    out.forEach((r, i) => {
+      const k = comboOf(r.batch) + '||' + shadeKey(r.color);
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push({i, color: String(r.color || '').trim(), bodyG: String(r.bodyG || 'B').trim().toUpperCase(),
+                          fabric: String(r.fabric || ''), gsm: r.gsm, kg: +r.kg || 0, out: out[i]});
+    });
+    for (const g of groups.values()) {
+      const parts = g.filter(p => p.kg > 0).sort((a, b) => (a.bodyG === 'G') - (b.bodyG === 'G'));
+      if (!parts.length) continue;
+      const heavy = parts.some(p => isRib(p.fabric) || gOf(p) >= 190);
+      (heavy ? parts.map(p => [p]) : [parts]).forEach(planGroup);
+    }
+    return out;
+  }
+
+  return {plan, gsmOf, isRib, SIZES, MAXL, version: '1.0'};
+})();
+
+/* ---- Dye Q: Batch Plan + Planned MC after "Add Plan" (hues-batch-split rules) ---- */
+async function addBatchSplit(zip, pathOf, SST, report) {
+  const dq = new Sheet(await zip.file(pathOf['Dye Q']).async('string'));
+  const hdr = new Map();
+  for (const [c, x] of (dq.rows.get(2) || ['', new Map()])[1]) { if (c <= ci('AQ')) continue; const v = cellValue(x, SST);
+    if (v !== null && v !== '') { const k = String(v).trim().toLowerCase(); if (!hdr.has(k)) hdr.set(k, c); } }
+  let bpmc = null; for (const [c, x] of (dq.rows.get(2) || ['', new Map()])[1]) if (String(cellValue(x, SST) ?? '').trim().toLowerCase() === 'batch plan mc') { bpmc = c; break; }
+  const need = ['add plan', 'batch no', 'shade', 'fabrics type', 'batch qty', 'batch type'];
+  const miss = need.filter(k => !hdr.has(k));
+  if (miss.length) { report.warnings.push('Dye Q: Batch Plan / Planned MC not added — column(s) not found: ' + miss.join(', ')); return; }
+  const g = (cells, k) => cellValue(cells.get(hdr.get(k)), SST);
+  const rows = [], rn = [];
+  for (const r of [...dq.rows.keys()].sort((a, b) => a - b)) { if (r < 3) continue; const cells = dq.rows.get(r)[1];
+    const b = g(cells, 'batch no'); if (b === null || b === '') continue;
+    // only batches still waiting for a plan ("Need Batch Plan"); batches already on a M/C are left blank
+    if (bpmc !== null && !/need/i.test(String(cellValue(cells.get(bpmc), SST) ?? ''))) continue;
+    const kg = g(cells, 'batch qty');
+    rows.push({ batch: String(b), color: String(g(cells, 'shade') ?? ''), fabric: String(g(cells, 'fabrics type') ?? ''), kg: typeof kg === 'number' ? kg : parseFloat(kg) || 0, bodyG: String(g(cells, 'batch type') ?? 'B') });
+    rn.push(r); }
+  const out = HuesBatchSplit.plan(rows), plan = new Map();
+  const byBatch = new Map();
+  out.forEach((o, i) => { if (o.batchPlan) { plan.set(rn[i], [o.batchPlan, o.mcPlan]); if (!byBatch.has(o.batch)) byBatch.set(o.batch, [o.batchPlan, o.mcPlan]); } });
+  const ap = hdr.get('add plan'), st = [cl(ap), cl(ap)];
+  await putColumn(zip, pathOf, 'Dye Q', ap + 1, 'Batch Plan', r => (plan.get(r) || [null])[0], st, SST);
+  await putColumn(zip, pathOf, 'Dye Q', ap + 2, 'Planned MC', r => (plan.get(r) || [null, null])[1], st, SST);
+  report.batchSplit = { rows: plan.size, cols: [cl(ap + 1), cl(ap + 2)] };
+  return byBatch;
+}
+/* ---- DQ P: Batch Plan + Planned MC as the last two row fields of the Dye Q pivot (like LD New / Repeat) ---- */
+async function planPivots(zip, rd, wr, wbx, rels, pathOf, SST, byBatch) {
+  const NAMES = ['Batch Plan', 'Planned MC'];
+  const relTarget = (relsXml, id) => /Target="([^"]+)"/.exec(relsXml.match(new RegExp(`<Relationship [^>]*Id="${id}"[^>]*>`))[0])[1];
+  const caches = {};
+  for (const m of wbx.matchAll(/<pivotCache cacheId="(\d+)" r:id="([^"]+)"/g)) caches[m[1]] = 'xl/' + relTarget(rels, m[2]).replace(/^\/?xl\//, '');
+  let cid = null; for (const [k, p] of Object.entries(caches)) if (/worksheetSource ref="[^"]+" sheet="Dye Q"/.test(await rd(p))) cid = k;
+  if (cid === null) return { note: 'no Dye Q pivot cache' };
+  const P = caches[cid]; let D = await rd(P);
+  const cfs = D.match(/<cacheField\b[^>]*?(?:\/>|>[\s\S]*?<\/cacheField>)/g) || [];
+  const fields = cfs.map(x => unx(/name="([^"]*)"/.exec(x)[1]));
+  // Dye Q headers: source must reach the Planned MC column
+  const dq = new Sheet(await rd(pathOf['Dye Q']));
+  const hdr = new Map(); for (const [c, x] of (dq.rows.get(2) || ['', new Map()])[1]) { const v = cellValue(x, SST); if (v !== null && v !== '') hdr.set(c, String(v).trim()); }
+  let endCol = null, bpCol = null; for (const [c, v] of hdr) { if (v === 'Planned MC' && c > ci('AQ')) endCol = c; if (v === 'Batch Plan' && c > ci('AQ')) bpCol = c; }
+  if (endCol === null || bpCol === null) return { note: 'Batch Plan columns not on Dye Q' };
+  const srcM = /worksheetSource ref="([A-Z]+)(\d+):([A-Z]+)(\d+)" sheet="Dye Q"/.exec(D);
+  const c0src = ci(srcM[1]), cEnd = ci(srcM[3]);
+  if (fields.includes(NAMES[0]) && fields.includes(NAMES[1])) return { note: 'fields already in pivots (values refreshed on open)' };
+  if (cEnd >= bpCol) return { note: 'pivot source already covers the Batch Plan columns under other names' };
+  if (fields.length !== cEnd - c0src + 1) return { note: 'pivot cache does not match its source columns — left as is' };
+  // new cache fields for every column after the current source end up to Planned MC
+  const used = new Set(fields.map(f => f.toLowerCase()));
+  const uniq = n => { let k = n || 'Column', i = 2; while (used.has(k.toLowerCase())) k = (n || 'Column') + i++; used.add(k.toLowerCase()); return k; };
+  const vals = [new Map(), new Map()];      // value -> shared index, per field
+  for (const v of byBatch.values()) v.forEach((t, j) => { if (!vals[j].has(t)) vals[j].set(t, vals[j].size); });
+  const add = [], newIdx = {};
+  for (let c = cEnd + 1; c <= endCol; c++) {
+    const nm = c === bpCol ? NAMES[0] : c === endCol ? NAMES[1] : uniq(unx(hdr.get(c) || ''));
+    if (c === bpCol || c === endCol) used.add(nm.toLowerCase());
+    const j = c === bpCol ? 0 : c === endCol ? 1 : -1;
+    if (j >= 0) { newIdx[j] = fields.length + add.length;
+      const it = [...vals[j].keys()].map(t => `<s v="${esc(t)}"/>`).join('');
+      add.push(`<cacheField name="${esc(nm)}" numFmtId="0"><sharedItems containsBlank="1" count="${vals[j].size + 1}">${it}<m/></sharedItems></cacheField>`); }
+    else add.push(`<cacheField name="${esc(nm)}" numFmtId="0"><sharedItems/></cacheField>`);
+  }
+  const nf = fields.length, na = add.length;
+  D = D.replace(`<cacheFields count="${nf}">`, `<cacheFields count="${nf + na}">`).replace('</cacheFields>', () => add.join('') + '</cacheFields>');
+  D = D.replace(srcM[0], `worksheetSource ref="${srcM[1]}${srcM[2]}:${cl(endCol)}${srcM[4]}" sheet="Dye Q"`);
+  wr(P, D);
+  // pivot tables on this cache
+  const dqpPath = pathOf['DQ P'];
+  const dqpRelsPath = dqpPath ? dqpPath.replace('worksheets/', 'worksheets/_rels/') + '.rels' : null;
+  const dqpPts = dqpRelsPath && zip.file(dqpRelsPath) ? [...(await rd(dqpRelsPath)).matchAll(/pivotTables\/(pivotTable\d+\.xml)/g)].map(m => m[1]) : [];
+  let dqp = dqpPath ? await rd(dqpPath) : ''; let rendered = 0;
+  const bidx = fields.indexOf('Batch No');
+  for (const f of Object.keys(zip.files).filter(p => /^xl\/pivotTables\/pivotTable\d+\.xml$/.test(p))) {
+    let s = await rd(f);
+    if (!s.includes(`cacheId="${cid}"`)) continue;
+    const n = +/<pivotFields count="(\d+)"/.exec(s)[1];
+    if (n !== nf) throw new Error(`Pivot ${f} field count does not match its cache`);
+    const onDQP = dqpPts.includes(f.split('/').pop());
+    const pf = []; for (let k = 0; k < na; k++) {
+      const j = nf + k === newIdx[0] ? 0 : nf + k === newIdx[1] ? 1 : -1;
+      if (onDQP && j >= 0) { const m = vals[j].size;
+        pf.push(`<pivotField axis="axisRow" compact="0" outline="0" showAll="0" defaultSubtotal="0"><items count="${m + 1}">${Array.from({ length: m }, (_, x) => `<item x="${x}"/>`).join('')}<item n=" " x="${m}"/></items></pivotField>`); }
+      else pf.push('<pivotField compact="0" outline="0" showAll="0"/>');
+    }
+    s = s.replace(`<pivotFields count="${n}">`, `<pivotFields count="${n + na}">`);
+    let i = s.indexOf('</pivotFields>'); s = s.slice(0, i) + pf.join('') + s.slice(i);
+    if (!onDQP || bidx < 0) { wr(f, s); continue; }
+    const loc = /<location ref="([A-Z]+)(\d+):([A-Z]+)(\d+)" firstHeaderRow="(\d+)" firstDataRow="(\d+)" firstDataCol="(\d+)"/.exec(s);
+    const [, c0, r0, c1, r1, fhr, fdr, fdc] = loc;
+    const rf = [...(/<rowFields count="\d+">([\s\S]*?)<\/rowFields>/.exec(s)[1]).matchAll(/<field x="(-?\d+)"\/>/g)].map(m => m[1]);
+    const nrf = rf.length, outc = ci(c0) + nrf;
+    s = s.replace(loc[0], `<location ref="${c0}${r0}:${cl(ci(c1) + 2)}${r1}" firstHeaderRow="${fhr}" firstDataRow="${fdr}" firstDataCol="${+fdc + 2}"`);
+    s = s.replace(`<rowFields count="${nrf}">`, `<rowFields count="${nrf + 2}">`);
+    i = s.indexOf('</rowFields>'); s = s.slice(0, i) + `<field x="${newIdx[0]}"/><field x="${newIdx[1]}"/>` + s.slice(i);
+    const bcol = cl(ci(c0) + rf.indexOf(String(bidx)));
+    const d0 = +r0 + +fdr, hrow = d0 - 1;
+    const cellv = r => { const m = new RegExp(`<c r="${bcol}${r}"([^>]*)>(?:<v>([^<]*)</v>|<is><t[^>]*>([^<]*)</t></is>)`).exec(dqp); if (!m) return null;
+      if (/t="s"/.test(m[1])) return SST[+m[2]]; return unx(m[2] !== undefined ? m[2] : m[3]); };
+    const rv = {}; let cnt = 0;
+    const ri0 = s.indexOf('<rowItems'), ri1 = s.indexOf('</rowItems>');
+    if (ri0 >= 0) {
+      const blk = s.slice(ri0, ri1).replace(/(<i\b([^>]*)>[\s\S]*?)<\/i>/g, (m, a, attrs) => {
+        if (attrs.includes('t="grand"')) return m;
+        const r = d0 + cnt++; const pv = byBatch.get(String(cellv(r) ?? '')) || null; rv[r] = pv;
+        const x0 = pv ? vals[0].get(pv[0]) : vals[0].size, x1 = pv ? vals[1].get(pv[1]) : vals[1].size;
+        return a + (x0 ? `<x v="${x0}"/>` : '<x/>') + (x1 ? `<x v="${x1}"/>` : '<x/>') + '</i>';
+      });
+      s = s.slice(0, ri0) + blk + s.slice(ri1);
+    }
+    wr(f, s);
+    // rendered cells on DQ P: shift the data area two columns right, write the two new columns
+    const hsm = new RegExp(`<c r="${cl(outc - 1)}${hrow}" s="(\\d+)"`).exec(dqp); const hsa = hsm ? ` s="${hsm[1]}"` : '';
+    dqp = dqp.replace(/(<row [^>]*[^/]>)([\s\S]*?)<\/row>/g, (m, tag, body) => {
+      const r = +/ r="(\d+)"/.exec(tag)[1]; if (r < +r0 || r > +r1) return m;
+      body = body.replace(/<c r="([A-Z]+)(\d+)"/g, (q, c, rr) => ci(c) >= outc ? `<c r="${cl(ci(c) + 2)}${rr}"` : q);
+      const v = r === hrow ? NAMES : (rv[r] || null);
+      tag = tag.replace(/ spans="(\d+):(\d+)"/, (q, a, b) => ` spans="${a}:${+b + 2}"`);
+      if (v) { const cells = v.map((t, k) => `<c r="${cl(outc + k)}${r}"${r === hrow ? hsa : ''} t="inlineStr"><is><t>${esc(t)}</t></is></c>`).join('');
+        let pos = null; for (const mm of body.matchAll(new RegExp(`<c r="([A-Z]+)${r}"`, 'g'))) if (ci(mm[1]) > outc + 1) { pos = mm.index; break; }
+        body = pos !== null ? body.slice(0, pos) + cells + body.slice(pos) : body + cells; rendered++; }
+      return tag + body + '</row>';
+    });
+    dqp = dqp.replace(/<dimension ref="([^"]+)"\/>/, (m, ref) => { const [a, b] = ref.split(':'); const bc = /[A-Z]+/.exec(b)[0];
+      return `<dimension ref="${a}:${cl(Math.max(ci(bc) + 2, outc + 1))}${/\d+$/.exec(b)[0]}"/>`; });
+    wr(dqpPath, dqp);
+  }
+  for (const f of Object.keys(zip.files).filter(p => /^xl\/pivotTables\/pivotTable\d+\.xml$/.test(p))) {
+    const s = await rd(f); const c = /cacheId="(\d+)"/.exec(s)[1]; if (c !== cid) continue;
+    const np = (s.match(/<pivotField\b/g) || []).length, cnt = +/<pivotFields count="(\d+)"/.exec(s)[1];
+    if (!(np === cnt && cnt === nf + na)) throw new Error(`Pivot ${f} field count mismatch after Batch Plan update`);
+  }
+  return { note: 'added', rendered };
+}
 /* ---- MC No: machine size as a number (750, 500 …); 'Need Batch Plan' → the next bigger machine ---- */
 const MC_CAPS = [10, 30, 60, 120, 200, 250, 500, 750];
 function mcNo(q, label) {
@@ -2579,6 +2851,7 @@ function finished(bytes,rep,secs,add){
   const parts=[`217: ${r['217'].toLocaleString()} rows after removing duplicates`,`Melange ${r.melange} · Rib ${r.rib}`];
   if(rep.ld)parts.push(`LD New ${rep.ld.New} · Repeat ${rep.ld.Repeat} (Dye Q ${rep.ld.col})`);
   if(rep.combo)parts.push(`Body/Gusset: Dye Q B ${rep.combo.dq.B} · G ${rep.combo.dq.G} · ${rep.combo.twoBatch} combos · ${(rep.combo.mc||{})['Need Batch Plan']||0} need batch plan`);
+  if(rep.batchSplit)parts.push(`Dye Q Batch Plan + Planned MC (${rep.batchSplit.cols.join(', ')}) on ${rep.batchSplit.rows} rows`);
   if(rep.dyeqValueCols)parts.push(`Dye Q ${rep.dyeqValueCols.cols[0]}:${rep.dyeqValueCols.cols[rep.dyeqValueCols.cols.length-1]} worked out and pasted as values`+(rep.dyeqValueCols.keptAsFormula?` (${rep.dyeqValueCols.keptAsFormula} cells kept as formula: ${rep.dyeqValueCols.notes.join('; ')})`:''));
   parts.push(`${rep.pivotTables} pivots refresh on open`);
   if(rep.warnings&&rep.warnings.length)parts.push(rep.warnings.join(' '));
@@ -2600,7 +2873,7 @@ const addName=(d=rdate())=>`DOC Additional Req ${pad(d.getDate())}-${MON[d.getMo
 $('addLocal').addEventListener('click',()=>{if(!addBlob)return;const a=document.createElement('a');a.href=URL.createObjectURL(addBlob);a.download=addName();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);});
 
 function isAdmin(){return !!(cfg&&cfg.token);}
-function applyRole(){const a=isAdmin();$('newRun').hidden=!a;if(!a){$('updater').hidden=true;$('newRun').textContent='+ Run a new update';}}
+function applyRole(){const a=isAdmin();$('newRun').hidden=!a;if(!a){$('updater').hidden=true;$('newRun').textContent='+ Run a new update';$('bUpdT').textContent='Update';}}
 function openUpdater(){if(!isAdmin())return;const u=$('updater');if(u.hidden)$('newRun').click();}
 /* ---------- publish: one copy on its own branch, replaced every time ---------- */
 const LS='docmaster-gh-v1';
@@ -2608,7 +2881,6 @@ function cfgLoad(){let c={};try{c=JSON.parse(localStorage.getItem(LS)||'{}')}cat
   const h=location.hostname,seg=location.pathname.split('/').filter(Boolean);
   if(!c.owner&&h.endsWith('.github.io'))c.owner=h.split('.')[0];
   if(!c.repo&&h.endsWith('.github.io'))c.repo=seg.length&&!/\.html?$/i.test(seg[0])?seg[0]:h;
-  if(!c.owner&&/^https?:$/.test(location.protocol)&&h!=='localhost'){c.owner='rakibislamra-design';c.repo=c.repo||'sq-hues-tools';}
   c.branch=c.branch||'doc-master-data';if(c.auto===undefined)c.auto=true;return c;}
 let cfg=cfgLoad();
 function cfgSave(){try{localStorage.setItem(LS,JSON.stringify(cfg))}catch(e){}}
@@ -2624,28 +2896,14 @@ async function resolveSha(){
 }
 const fmtWhen=iso=>{const d=new Date(iso),h=d.getHours();return `${pad(d.getDate())}-${MON[d.getMonth()]}-${String(d.getFullYear()).slice(2)} · ${h%12||12}:${pad(d.getMinutes())} ${h<12?'AM':'PM'}`;};
 let latest=null,localSummary=false;
-/* Dye Q opens at once: the copy kept in this browser shows first, then one small call checks the site */
-function dqdb(){return new Promise((ok,no)=>{const q=indexedDB.open('sqhues-dq',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
-async function dqGet(){try{const d=await dqdb();return await new Promise(ok=>{const g=d.transaction('kv').objectStore('kv').get(cfg.branch||'x');g.onsuccess=()=>ok(g.result||null);g.onerror=()=>ok(null)})}catch(e){return null}}
-async function dqPut(v){try{const d=await dqdb();d.transaction('kv','readwrite').objectStore('kv').put(v,cfg.branch||'x')}catch(e){}}
-async function fetchLatest(sha){curSha=sha||await resolveSha();const r=await fetch(rawUrl('latest.json'),{cache:'no-store'});if(!r.ok)throw new Error('none');return r.json();}
+async function fetchLatest(){curSha=await resolveSha();const r=await fetch(rawUrl('latest.json'),{cache:'no-store'});if(!r.ok)throw new Error('none');return r.json();}
 async function loadLatest(){
   const w=$('lastWhen'),inf=$('lastInfo'),b=$('lastDl');
   if(!cfg.owner||!cfg.repo){w.textContent='not set up yet';inf.textContent='';b.hidden=true;openUpdater();return;}
-  const kept=await dqGet();
-  if(kept&&kept.latest&&kept.sha){latest=kept.latest;curSha=kept.sha;showLatest(kept.html);}
-  try{const sha=await resolveSha();if(kept&&sha&&kept.sha===sha)return;
-    latest=await fetchLatest(sha);showLatest();}
-  catch(e){if(!kept){w.textContent='no published file yet';inf.textContent='';b.hidden=true;openUpdater();}}
+  try{latest=await fetchLatest();showLatest();}catch(e){w.textContent='no published file yet';inf.textContent='';b.hidden=true;openUpdater();}
 }
-/* while the page is open: a newer saved update shows within a minute (and at once on coming back to the tab) */
-async function dqCheck(){if(document.hidden||!cfg.owner||!cfg.repo||localDash)return;try{const sha=await resolveSha();if(!sha||sha===curSha)return;latest=await fetchLatest(sha);showLatest();}catch(e){}}
-setInterval(dqCheck,60000);document.addEventListener('visibilitychange',()=>{document.hidden||dqCheck()});
-function showLatest(kh){
-  const L=latest,S=curSha;
-  if(kh!==undefined){if(kh&&L.dyeq&&!localDash)showDash(kh,'Last updated '+fmtWhen(L.updated));}
-  else if(L.dyeq){if(!localDash)fetch(rawUrl(DQ_FILE,L.updated)).then(r=>r.ok?r.text():Promise.reject()).then(h=>{dqPut({sha:S,latest:L,html:h});if(!localDash)showDash(h,'Last updated '+fmtWhen(L.updated));}).catch(()=>{});}
-  else dqPut({sha:S,latest:L,html:null});
+function showLatest(){
+  if(latest.dyeq&&!localDash)fetch(rawUrl(DQ_FILE,latest.updated)).then(r=>r.ok?r.text():Promise.reject()).then(h=>{if(!localDash)showDash(h,'Last updated '+fmtWhen(latest.updated));}).catch(()=>{});
   if(latest.summary&&!localSummary){useSummary(latest.summary,'Last updated '+fmtWhen(latest.updated));useNewArt(latest.newArt);}
   $('lastWhen').textContent=fmtWhen(latest.updated);
   $('lastInfo').textContent=latest.reportDate?`report ${latest.reportDate}`:'';
@@ -2675,9 +2933,7 @@ async function dlFromSite(file,name,size,b){
 $('lastDl').addEventListener('click',()=>dlFromSite(DATA_FILE,latest.name||outName(new Date(latest.updated)),latest.size,$('lastDl')));
 $('addDl').addEventListener('click',()=>{const ad=latest&&latest.additional;if(ad)dlFromSite(ADD_FILE,ad.name,ad.size,$('addDl'));});
 function b64(bytes){let s='';const CH=0x8000;for(let i=0;i<bytes.length;i+=CH)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));return btoa(s);}
-/* GitHub sometimes answers a big upload with a short-lived 500/502/503: try again twice before giving up */
-async function gh(path,opt={}){for(let k=0;;k++){try{return await gh1(path,opt);}catch(e){if(k<2&&(!e.status||e.status>=500)){await new Promise(r=>setTimeout(r,1500*(k+1)));continue;}throw e;}}}
-async function gh1(path,opt={}){
+async function gh(path,opt={}){
   const r=await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}${path}`,Object.assign({},opt,{headers:Object.assign({'Accept':'application/vnd.github+json','Authorization':'Bearer '+cfg.token,'X-GitHub-Api-Version':'2022-11-28'},opt.body?{'Content-Type':'application/json'}:{})}));
   if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}const err=new Error(`GitHub ${r.status}${m?': '+m:''}`);err.status=r.status;throw err;}
   return r.status===204?null:r.json();
@@ -2688,19 +2944,15 @@ async function publish(){
   if(!outBlob)return;
   if(!cfg.owner||!cfg.repo||!cfg.token){$('gh').classList.add('show');fillGh();pill('Add the key in settings (⚙) first',true);return;}
   $('pubBtn').disabled=true;pill('Saving…');clearInterval(tick);
-  let step='DOC master file';
   try{
     const bytes=new Uint8Array(await outBlob.arrayBuffer());
     const blob=await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b64(bytes),encoding:'base64'})});
     const addB=addBlob?new Uint8Array(await addBlob.arrayBuffer()):null;
-    step='Additional Req file';
     const addBlobGh=addB?await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b64(addB),encoding:'base64'})}):null;
     const dqB=dqHtml?new TextEncoder().encode(dqHtml):null;
-    step='Dye Q dashboard';
     const dqBlobGh=dqB?await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b64(dqB),encoding:'base64'})}):null;
     const d=rdate();
     const meta={dyeq:dqB?{html:dqName('html'),png:dqName('png'),size:dqB.length,snap:dqInfo&&dqInfo.snap}:null,summary:lastReport&&lastReport.summary,newArt:lastReport&&lastReport.newArt,updated:new Date().toISOString(),reportDate:`${pad(d.getDate())}-${MON[d.getMonth()]}-${String(d.getFullYear()).slice(2)}`,name:outName(),size:bytes.length,rows:lastReport&&lastReport.rows,ld:lastReport&&lastReport.ld,fixSlips:true,additional:addB&&lastReport&&lastReport.additional?{name:addName(),size:addB.length,total:lastReport.additional.total,orders:lastReport.additional.orders}:null};
-    step='file list';
     const tree=await gh('/git/trees',{method:'POST',body:JSON.stringify({tree:[
       {path:DATA_FILE,mode:'100644',type:'blob',sha:blob.sha},
       ...(addBlobGh?[{path:ADD_FILE,mode:'100644',type:'blob',sha:addBlobGh.sha}]:[]),
@@ -2712,7 +2964,7 @@ async function publish(){
     catch(e){if(e.status!==404&&e.status!==422)throw e;await gh('/git/refs',{method:'POST',body:JSON.stringify({ref:'refs/heads/'+cfg.branch,sha:commit.sha})});}
     curSha=commit.sha;latest=meta;showLatest();
     pill('✓ Saved · live');
-  }catch(e){pill('Save to site failed',true);note('Save to site failed while saving the '+step+' — '+(e.message||e)+(e.status>=500?' (GitHub or the site was busy; wait a minute and press Save to site again).':'')+(e.status===401||e.status===403||e.status===404?' (check the key: Contents read & write on this repository).':''),true);}
+  }catch(e){pill('Save to site failed',true);note('Save to site failed — '+(e.message||e)+(e.status===401||e.status===403||e.status===404?' (check the key: Contents read & write on this repository).':''),true);}
   $('pubBtn').disabled=false;
 }
 $('pubBtn').addEventListener('click',publish);
@@ -3004,7 +3256,8 @@ document.querySelectorAll('.presets button').forEach(b=>b.addEventListener('clic
 rngLabel();
 function niceMax(m){if(m<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(m)));for(const f of [1,2,2.5,5,10])if(f*p>=m)return f*p;return 10*p;}
 function useSummary(s,label){summary=s;$('dashSrc').textContent=label||'';drawDaily();}
-$('newRun').addEventListener('click',()=>{const u=$('updater');u.hidden=!u.hidden;$('newRun').setAttribute('aria-expanded',String(!u.hidden));$('newRun').textContent=u.hidden?'+ Run a new update':'− Hide update';if(!u.hidden)u.scrollIntoView({behavior:'smooth',block:'start'});});
+$('bUpd').addEventListener('click',()=>{if(!isAdmin()){$('gear').click();return;}$('newRun').click();});
+$('newRun').addEventListener('click',()=>{const u=$('updater');u.hidden=!u.hidden;$('newRun').setAttribute('aria-expanded',String(!u.hidden));$('newRun').textContent=u.hidden?'+ Run a new update':'− Hide update';$('bUpdT').textContent=u.hidden?'Update':'Hide update';if(!u.hidden)u.scrollIntoView({behavior:'smooth',block:'start'});});
 drawDaily();
 /* ---------- new articles ---------- */
 let newArt=null,naTab='wait';
