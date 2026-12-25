@@ -2960,6 +2960,40 @@ async function gh1(path,opt={}){
 }
 let tick=null;
 function pill(t,err){const p=$('pill');p.textContent=t||'';p.classList.toggle('show',!!t);p.classList.toggle('err',!!err);}
+/* r280.json for the Ask box: the useful columns of sheet "280", read from the saved DOC file (values Excel last calculated). */
+const R280_KEEP=['days (ott date)','delivery date','outside mill','workorder category','customer','customer po','orderno','batch no','w/o notes2','batch type','knit date','shade','dye categ','fabric/yarn','knitting process name','knitting machine name','dyeing date','finishing date','received date','rfd date','ott status','plan qty kg','knit qty kg','dyed qty kg','receiv. qty kg','finished qty kg','rfd qty kg','rfd qty mtr','order date','order info','work order info','lab dip#','problematic qty kg','reason','dye loading kg','foc qty','order type','aop design details','dyebatch no','mc','total pl %','batch position','final batch position','gsm','102% rfd bal mtr','h/s pending','remarks.','ott','ageing','comments','lot info','line plan','line plan req date','dye status','first dyeing date','wip ageing','wip ageing slot','body type','mc no'];
+async function r280Json(bytes){
+  const zip=await JSZip.loadAsync(bytes);
+  const unx=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(+n)).replace(/&amp;/g,'&');
+  const wb=await zip.file('xl/workbook.xml').async('string'),rels=await zip.file('xl/_rels/workbook.xml.rels').async('string');
+  const sm=/<sheet\b[^>]*\bname="280"[^>]*>/.exec(wb);if(!sm)return null;
+  const rid=/r:id="([^"]+)"/.exec(sm[0])[1];
+  const rel=new RegExp('<Relationship\\b[^>]*Id="'+rid+'"[^>]*>').exec(rels)[0],tg=/Target="([^"]+)"/.exec(rel)[1];
+  const path=tg.startsWith('/')?tg.slice(1):'xl/'+tg.replace(/^\.\//,'');
+  const sf=zip.file('xl/sharedStrings.xml'),SST=sf?[...(await sf.async('string')).matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m=>unx([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(x=>x[1]).join(''))):[];
+  const x=await zip.file(path).async('string');
+  const ci=c=>{let n=0;for(const ch of c)n=n*26+ch.charCodeAt(0)-64;return n-1;};
+  const val=(a,b)=>{if(b==null)return null;const t=/\bt="(\w+)"/.exec(a),ty=t?t[1]:'n';
+    if(ty==='inlineStr'){const m=b.match(/<t[^>]*>([\s\S]*?)<\/t>/g);return m?unx(m.map(z=>z.replace(/<[^>]+>/g,'')).join('')):null;}
+    const v=/<v>([\s\S]*?)<\/v>/.exec(b);if(!v)return null;
+    if(ty==='s')return SST[+v[1]]??null;if(ty==='str'||ty==='e')return ty==='e'?null:unx(v[1]);if(ty==='b')return v[1]==='1';
+    const n=+v[1];return isFinite(n)?n:unx(v[1]);};
+  const rows=[];let H=null,keep=null,dt=null;
+  const RE=/<row\b[^>]*?\br="(\d+)"[^>]*?(?:\/>|>([\s\S]*?)<\/row>)/g,CE=/<c\b[^>]*?\br="([A-Z]+)\d+"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+  let m;while((m=RE.exec(x))){const r=+m[1];if(r<2||!m[2])continue;if(r>2&&!keep)break;const cells={};let c;CE.lastIndex=0;
+    while((c=CE.exec(m[2])))cells[ci(c[1])]=val(c[2],c[3]);
+    if(r===2){H=[];for(const k in cells)if(typeof cells[k]==='string')H[k]=cells[k].replace(/\s+/g,' ').trim();
+      keep=[];R280_KEEP.forEach(n=>{const i=H.findIndex(h=>h&&h.toLowerCase()===n);if(i>=0&&!keep.includes(i))keep.push(i);});
+      dt=keep.map((i,j)=>/date|^ott$/i.test(H[i])?j:-1).filter(j=>j>=0);continue;}
+    const row=keep.map((i,j)=>{let v=cells[i];if(v==null||v==='')return null;
+      if(typeof v==='number'){if(dt.includes(j))return v>20000&&v<80000?new Date(Date.UTC(1899,11,30)+Math.floor(v)*864e5).toISOString().slice(0,10):null;return Math.round(v*100)/100;}
+      return typeof v==='string'?v.replace(/\s+/g,' ').trim():v;});
+    const bi=keep.indexOf(H.findIndex(h=>h==='Batch No'));if(bi>=0&&!row[bi])continue;
+    while(row.length&&row[row.length-1]==null)row.pop();rows.push(row);}
+  if(!keep)return null;
+  const L=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;};
+  return JSON.stringify({v:2,at:new Date().toISOString(),cols:keep.map(i=>L(i)+' '+H[i]),d:dt,rows});
+}
 async function publish(){
   if(!outBlob)return;
   if(!cfg.owner||!cfg.repo||!cfg.token){$('gh').classList.add('show');fillGh();pill('Add the key in settings (⚙) first',true);return;}
@@ -2976,11 +3010,14 @@ async function publish(){
     const dqBlobGh=dqB?await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b64(dqB),encoding:'base64'})}):null;
     const d=rdate();
     const meta={dyeq:dqB?{html:dqName('html'),png:dqName('png'),size:dqB.length,snap:dqInfo&&dqInfo.snap}:null,summary:lastReport&&lastReport.summary,newArt:lastReport&&lastReport.newArt,updated:new Date().toISOString(),reportDate:`${pad(d.getDate())}-${MON[d.getMonth()]}-${String(d.getFullYear()).slice(2)}`,name:outName(),size:bytes.length,rows:lastReport&&lastReport.rows,ld:lastReport&&lastReport.ld,fixSlips:true,additional:addB&&lastReport&&lastReport.additional?{name:addName(),size:addB.length,total:lastReport.additional.total,orders:lastReport.additional.orders}:null};
+    step='280 for the Ask box';
+    let r280Gh=null;try{const rj=await r280Json(bytes);if(rj){r280Gh=await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:rj,encoding:'utf-8'})});meta.t280={file:'r280.json',size:rj.length};}}catch(e){console.warn('r280.json',e);}
     step='file list';
     const tree=await gh('/git/trees',{method:'POST',body:JSON.stringify({tree:[
       {path:DATA_FILE,mode:'100644',type:'blob',sha:blob.sha},
       ...(addBlobGh?[{path:ADD_FILE,mode:'100644',type:'blob',sha:addBlobGh.sha}]:[]),
       ...(dqBlobGh?[{path:DQ_FILE,mode:'100644',type:'blob',sha:dqBlobGh.sha}]:[]),
+      ...(r280Gh?[{path:'r280.json',mode:'100644',type:'blob',sha:r280Gh.sha}]:[]),
       {path:'latest.json',mode:'100644',type:'blob',content:JSON.stringify(meta,null,2)}]})});
     // parentless commit + force-moved branch: the previous file is wiped, no history builds up
     const commit=await gh('/git/commits',{method:'POST',body:JSON.stringify({message:'DOC master update '+meta.updated,tree:tree.sha,parents:[]})});

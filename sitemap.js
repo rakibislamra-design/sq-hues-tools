@@ -8,7 +8,7 @@
 window.SITEMAP = [
   { sec: 'Home', items: [
     { name: 'Home page', open: '/', code: ['index.html'],
-      find: ['KCARDS (the At a glance cards)', 'calcHg / calcYarn (Hangers and Yarn cards)', 'loadDyeQ, loadSales, loadKnitQ', 'hero (top band with the update downloads)', 'EDIT HERE: AI (Ask AI)'],
+      find: ['KCARDS (the At a glance cards)', 'calcHg / calcYarn (Hangers and Yarn cards)', 'loadDyeQ, loadSales, loadKnitQ', 'hero (top band with the update downloads)'],
       data: [['data', 'dashboard.json, fabric-plan.xlsx, line-plan-foc-aop-hanger.xlsx'], ['doc-master-data', 'latest.json, Dye Q Dashboard.html'], ['sales-data', 'sales.json'], ['tab-links', 'knit-queue-link.*']],
       by: 'Only reads: every card takes its figures from the dashboards below.',
       note: 'The menu on the left is in nav.js, not here.' }
@@ -85,6 +85,7 @@ window.SITEMAP = [
     { name: 'Login page (Drape animation) and Request access', code: ['login.html', 'functions/api/[[path]].js', 'functions/_core.js', 'admin.html', 'nav.js'],
       find: ['drape( (panel animation)', 'curtain( (phone animation)', 'requestAccess (saves a request)', "a === '/requests' (approve / reject)", 'loadReqs (admin list)', 'RQN (red dot for admins)'],
       data: [], by: 'Saved in the D1 table requests (not GitHub).', note: 'Approve makes the user and shows a first password to send them.' },
+    { name: 'Ask box (questions about Hanger, FOC, batches, POs, Line Plan, OTT, yarn, machine plan; batch reports from the 280 sheet with Excel download)', code: ['ask.js', 'nav.js (loads ask.js)', 'doc-master.html (Save to site also writes r280.json)'] },
     { name: 'Instant opening (background refresh of every report)', code: ['warm.js', 'sw.js', 'nav.js (loads warm.js)', 'login.html (clears saved pages on login)'],
       find: ['JOBS (one per data branch)', 'PAGES (pages kept ready)', 'refresh( in sw.js'],
       data: [], by: 'Runs by itself every minute on any open page.', note: 'Saved copies live in this browser only.' },
