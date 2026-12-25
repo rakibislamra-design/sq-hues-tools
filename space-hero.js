@@ -14,7 +14,7 @@
     var b = hero.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
     W = b.width; H = b.height; cv.width = W * d; cv.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
     var l = logo && logo.offsetWidth ? logo.getBoundingClientRect() : null;
-    if (l) { cx = l.left - b.left + l.width / 2; cy = l.top - b.top + l.height / 2; R = 54; } else { var h = hero.querySelector('h1').getBoundingClientRect(); cx = W - 58; cy = h.top - b.top + h.height / 2; R = 19; }
+    if (l) { cx = l.left - b.left + l.width / 2; cy = l.top - b.top + l.height / 2; R = W < 800 ? 40 : 54; } else { var h = hero.querySelector('h1').getBoundingClientRect(); cx = W - 58; cy = h.top - b.top + h.height / 2; R = 19; }
     stars = []; for (var i = 0, n = Math.min(260, W * H / 1700); i < n; i++) stars.push({ x: rnd() * W, y: rnd() * H, r: .5 + rnd() * rnd() * 1.5, a: .25 + rnd() * .7, p: rnd() * 6, z: .3 + rnd() });
     if (still) paint();
   }

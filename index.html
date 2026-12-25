@@ -17,7 +17,7 @@ html,body{margin:0}
 body{font-family:var(--f);background:var(--bg);color:var(--fg);min-height:100vh}
 [hidden]{display:none!important}
 a{color:inherit;text-decoration:none}
-.app{display:grid;grid-template-columns:auto 1fr;min-height:100vh}
+.app{display:grid;grid-template-columns:auto minmax(0,1fr);min-height:100vh}
 /* sidebar */
 .logo{display:flex;align-items:center;gap:10px;padding:2px 6px 14px}
 .logo .m{width:36px;height:36px;border-radius:10px;background:var(--q);color:#fff;display:grid;place-items:center;font:800 18px var(--f)}
@@ -116,8 +116,9 @@ a{color:inherit;text-decoration:none}
 .menu-btn{display:none}
 @media (max-width:760px){.menu-btn{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;border:0;background:none;padding:0;font:700 15px var(--f);color:var(--q);cursor:pointer}
   .menu-btn span{width:42px;height:42px;border-radius:11px;background:var(--q);display:grid;place-items:center;box-shadow:0 4px 12px rgba(102,67,86,.28)}.menu-btn img{width:33px}}
+/* the menu leaves the row only on phones (760px, the same width as in nav.js); on tablets it stays beside the page */
+@media (max-width:760px){.app{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:900px){
-  .app{grid-template-columns:1fr}
   .main{padding:16px}
   .ub,.kp{grid-template-columns:1fr}
   .clock h1{font-size:22px}
@@ -186,6 +187,7 @@ a{color:inherit;text-decoration:none}
 .hpick button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 @media (max-width:760px){.hpick{top:22px;right:14px}.hero .hchip{margin-right:42px}}
 @media (max-width:1000px){.hero.sp .hlogo{margin-right:70px}}
+@media (max-width:900px){.hero.sp .hlogo{margin-right:44px}.hero.sp .hlogo img{width:40px;margin-top:-8px}}
 /* At a glance cards, same look */
 .panel{border-radius:24px}
 .mc{border-radius:20px;padding:18px 20px;gap:9px;font-family:"Plus Jakarta Sans",var(--f)}
