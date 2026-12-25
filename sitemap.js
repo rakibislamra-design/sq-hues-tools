@@ -7,7 +7,7 @@
    note:   anything else worth knowing */
 window.SITEMAP = [
   { sec: 'Home', items: [
-    { name: 'Home page', open: '/', code: ['index.html'],
+    { name: 'Home page', open: '/', code: ['index.html', 'space-hero.js (moving backgrounds of the top band and the button to choose one)'],
       find: ['KCARDS (the At a glance cards)', 'calcHg / calcYarn (Hangers and Yarn cards)', 'loadDyeQ, loadSales, loadKnitQ', 'hero (top band with the update downloads)'],
       data: [['data', 'dashboard.json, fabric-plan.xlsx, line-plan-foc-aop-hanger.xlsx'], ['doc-master-data', 'latest.json, Dye Q Dashboard.html'], ['sales-data', 'sales.json'], ['tab-links', 'knit-queue-link.*']],
       by: 'Only reads: every card takes its figures from the dashboards below.',
@@ -82,7 +82,7 @@ window.SITEMAP = [
       find: ['PUBLIC (pages open without login)', 'ghProxy (which GitHub calls are allowed)', 'CACHE_MS (login cache)'],
       data: [], by: 'Cloudflare settings: DB (D1 fabric-planning), GH_TOKEN (Secret), ADMIN_EMAIL.',
       note: 'Upload the functions folder by dragging the folder itself.' },
-    { name: 'Login page (Drape animation) and Request access', code: ['login.html', 'functions/api/[[path]].js', 'functions/_core.js', 'admin.html', 'nav.js'],
+    { name: 'Login page (event horizon, Drape animation) and Request access', code: ['login.html', 'functions/api/[[path]].js', 'functions/_core.js', 'admin.html', 'nav.js'],
       find: ['drape( (panel animation)', 'curtain( (phone animation)', 'requestAccess (saves a request)', "a === '/requests' (approve / reject)", 'loadReqs (admin list)', 'RQN (red dot for admins)'],
       data: [], by: 'Saved in the D1 table requests (not GitHub).', note: 'Approve makes the user and shows a first password to send them.' },
     { name: 'Ask box (questions about Hanger, FOC, batches, POs, Line Plan, OTT, yarn, machine plan; batch reports from the 280 sheet with Excel download)', code: ['ask.js', 'nav.js (loads ask.js)', 'doc-master.html (Save to site also writes r280.json)'] },

@@ -168,6 +168,24 @@ a{color:inherit;text-decoration:none}
 .hu .dl:disabled{background:rgba(255,255,255,.16);color:#F3EFF1;border:1px solid rgba(255,255,255,.28)}
 @media (max-width:760px){.hero{padding:22px 18px 18px;border-radius:22px}.hero h1{font-size:30px}.hlogo{display:none}.hchip{font-size:12px;border-radius:14px}}
 @media (prefers-reduced-motion:reduce){.hdr,.hst,.hlogo img{animation:none}}
+/* event horizon look (space-hero.js paints it) */
+.hsp{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero.sp{background:linear-gradient(135deg,#22141D,#150C12)}.hero.sp .hdr{display:none}
+.hero.sp .hlogo{background:none;box-shadow:none;margin:20px 138px 0 0}.hero.sp .hlogo img{width:52px;margin-top:-10px}
+.hero.sp .hu{background:rgba(24,13,20,.66)}
+.hero:not(.sp) .hsp{display:none}.hero:not(.sp) .hlogo{margin-right:46px}
+/* the button that chooses the animation */
+.hpick{position:absolute;top:16px;right:16px;z-index:5}
+.hpb{width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(46,32,40,.7);color:#ECE6E3;display:grid;place-items:center;cursor:pointer}
+.hpb:hover,.hpb[aria-expanded=true]{background:#664356;color:#fff}
+.hpick svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hpm{position:absolute;top:44px;right:0;width:196px;padding:6px;border-radius:16px;background:#2E2028;border:1px solid rgba(255,255,255,.16);box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.hpm[hidden]{display:none}
+.hpm button{width:100%;display:flex;align-items:center;gap:10px;min-height:40px;padding:0 11px;border:0;border-radius:11px;background:none;color:#D2C7CB;font:600 13.5px "Plus Jakarta Sans",var(--f);text-align:left;cursor:pointer}
+.hpm button:hover{background:rgba(255,255,255,.08);color:#fff}.hpm button[aria-checked=true]{background:#B7A19B;color:#2E2028}
+.hpick button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+@media (max-width:760px){.hpick{top:22px;right:14px}.hero .hchip{margin-right:42px}}
+@media (max-width:1000px){.hero.sp .hlogo{margin-right:70px}}
 /* At a glance cards, same look */
 .panel{border-radius:24px}
 .mc{border-radius:20px;padding:18px 20px;gap:9px;font-family:"Plus Jakarta Sans",var(--f)}
@@ -189,7 +207,8 @@ if('serviceWorker' in navigator && location.protocol==='https:') addEventListene
   <main class="main">
     <button class="menu-btn" id="menuBtn" type="button" title="Menu"><span><img src="q-collection.png" alt=""></span>Fabric Planning Tools</button>
 
-    <section class="hero" aria-label="Today">
+    <section class="hero sp" aria-label="Today">
+      <script>try{if(localStorage.getItem("sqhues.space")==="waves")document.currentScript.parentNode.classList.remove("sp")}catch(e){}</script>
       <svg class="hdr" viewBox="0 0 1200 360" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 190 C200 130 340 240 560 180 S900 110 1200 170 L1200 360 L0 360 Z" fill="#5A3E4E" opacity=".75"/>
         <path d="M0 250 C220 200 380 300 620 245 S980 190 1200 230 L1200 360 L0 360 Z" fill="#7C5D6D" opacity=".45"/>
@@ -537,5 +556,6 @@ function drawOutput(doc){
 restoreSnap(); renderKpi(); load(); setInterval(()=>{if(!document.hidden)load()},10*60*1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 </script>
+<script src="space-hero.js" defer></script>
 </body>
 </html>

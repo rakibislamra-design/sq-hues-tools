@@ -17,14 +17,12 @@ body{background:var(--bg);font-family:"Plus Jakarta Sans","Segoe UI",sans-serif;
 .card{position:relative;width:min(1000px,94vw);height:620px;background:var(--card);border-radius:26px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.35)}
 svg.liq{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .art{position:absolute;top:0;bottom:0;width:440px;z-index:2;pointer-events:none;color:var(--q);transition:opacity .3s ease}
-.art.moving{opacity:.15}
-.brand{position:absolute;top:30px;left:34px;display:flex;align-items:center;gap:11px}
+.brand{position:absolute;z-index:1;top:30px;left:34px;display:flex;align-items:center;gap:11px}
 .brand .lg{width:46px;height:46px;border-radius:12px;background:var(--q);display:grid;place-items:center;perspective:300px}
 .brand .lg img{height:32px;width:auto;animation:flip 6s ease-in-out infinite}
-.brand b{font-family:Fraunces,serif;font-weight:600;font-size:19px;color:var(--q);display:block;line-height:1.05}
-.brand small{font-size:10px;letter-spacing:.16em;color:var(--q60);font-weight:600}
-.scene{position:absolute;left:50%;top:52%;width:330px;height:330px;transform:translate(-50%,-50%)}
-.foot{position:absolute;bottom:22px;left:34px;font-size:10.5px;color:var(--q60);line-height:1.5}
+.brand b{font-family:Fraunces,serif;font-weight:600;font-size:19px;color:#F6EEF1;display:block;line-height:1.05}
+.brand small{font-size:10px;letter-spacing:.16em;color:var(--q40);font-weight:600}
+.foot{position:absolute;bottom:22px;left:34px;font-size:10.5px;color:var(--q40);line-height:1.5}
 .form{position:absolute;top:0;bottom:0;width:50%;display:flex;flex-direction:column;justify-content:center;padding:0 70px;z-index:3;transition:opacity .35s ease,transform .45s ease}
 .form.l{left:0}.form.r{right:0}
 .form.off{opacity:0;transform:translateY(14px);pointer-events:none}
@@ -61,70 +59,24 @@ input:not([type=checkbox]):focus{background-size:calc(100% - 30px) 1.5px}
 @keyframes tick{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
 
 
-/* dashboards that take turns in the circle */
-.sc{opacity:0;transform:translateY(16px) scale(.92);transform-origin:165px 170px;transition:opacity .55s ease,transform .7s cubic-bezier(.2,.9,.3,1.25)}
-.sc.on{opacity:1;transform:none}
-.sc.out{opacity:0;transform:translateY(-14px) scale(1.04);transition:opacity .4s ease,transform .45s ease}
-.sc .bar,.sc .box,.sc .pop{opacity:0}
-.sc.on .bar{transform-box:fill-box;transform-origin:50% 100%;animation:grow .7s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(.25s + var(--d,0s))}
-.sc.on .draw{stroke-dasharray:300;stroke-dashoffset:300;animation:drawl 1s ease forwards .7s}
-.sc.on .pop{transform-box:fill-box;transform-origin:center;animation:popin .45s cubic-bezier(.2,.9,.3,1.6) both;animation-delay:calc(1.4s + var(--d,0s))}
-.sc.on .swing{transform-box:fill-box;transform-origin:50% 0;animation:swing 2.2s ease-in-out infinite;animation-delay:var(--d,0s)}
-.wave{fill:#366083;animation:dyec 3s linear infinite}
-.sc.on .liquid{animation:slosh 1.6s linear infinite}
-.sc.on .bub{animation:bub 1.8s ease-in infinite;animation-delay:var(--d,0s)}
-.sc.on .row{animation:fade .3s ease both;animation-delay:calc(.5s + var(--d,0s))}
-.sc.on .lid{transform-box:fill-box;transform-origin:20% 100%;animation:lid 2.4s ease-in-out infinite .4s}
-.sc.on .tw{transform-box:fill-box;transform-origin:center;animation:twk 1.6s ease-in-out infinite;animation-delay:var(--d,0s)}
-.sc.on .box{transform-box:fill-box;transform-origin:50% 100%;animation:drop .45s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:calc(.3s + var(--d,0s))}
-.sc.on .truck{animation:bump .5s ease-in-out infinite alternate 1.2s}
-.sc.on .wh{transform-box:fill-box;transform-origin:center;animation:spin 1s linear infinite 1.2s}
-.sc.on .road{animation:road .6s linear infinite 1.2s}
-.sc.on .gx{transform-box:fill-box;transform-origin:0 50%;animation:growx .8s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(.25s + var(--d,0s))}
-.sc.on .seg{animation:seg 1s cubic-bezier(.3,.8,.3,1) both;animation-delay:calc(.3s + var(--d,0s))}
-@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes seg{from{stroke-dasharray:0 189}}
-@keyframes grow{from{opacity:1;transform:scaleY(0)}to{opacity:1;transform:scaleY(1)}}
-@keyframes drawl{to{stroke-dashoffset:0}}
-@keyframes popin{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
-@keyframes swing{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
-@keyframes dyec{0%,100%{fill:#366083}33%{fill:#664356}66%{fill:#AF4F5A}}
-@keyframes slosh{to{transform:translateX(-60px)}}
-@keyframes bub{0%{transform:translateY(0);opacity:0}20%{opacity:.8}100%{transform:translateY(-60px);opacity:0}}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-@keyframes lid{0%,55%,100%{transform:none}70%{transform:translateY(-14px) rotate(-8deg)}85%{transform:translateY(-4px) rotate(-2deg)}}
-@keyframes twk{0%,100%{transform:scale(.6);opacity:.4}50%{transform:scale(1.15);opacity:1}}
-@keyframes drop{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
-@keyframes bump{to{transform:translateY(-2px)}}
-@keyframes road{to{transform:translateX(-28px)}}
-.cap{position:absolute;left:0;right:0;bottom:64px;text-align:center;color:var(--q)}
-.cap b{display:inline-block;font-size:12.5px;font-weight:700;background:#fff;border:1px solid #E6DFE1;border-radius:999px;padding:6px 14px;box-shadow:0 4px 12px rgba(102,67,86,.08);transition:opacity .3s}
-.cap b.fade{opacity:0}
-.dots{display:flex;gap:5px;justify-content:center;margin-top:9px}
-.dots i{width:6px;height:6px;border-radius:3px;background:#D2C7CB;transition:width .3s,background .3s}
-.dots i.on{width:16px;background:var(--q)}
+/* event horizon in the moving panel */
+.space{position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.fall{position:fixed;z-index:50;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:50%;transform:scale(0);pointer-events:none}
+.fall.a{background:radial-gradient(circle closest-side,#060306 69%,#FFF1E2 70.5%,rgba(232,196,164,.6) 73%,rgba(180,130,150,.22) 84%,rgba(150,92,120,0) 100%);animation:fallin .75s cubic-bezier(.6,0,.85,.4) forwards}
+.fall.b{background:radial-gradient(circle closest-side,#F3F0F2 66%,rgba(255,236,218,.75) 76%,rgba(255,236,218,0) 100%);animation:fallin .55s cubic-bezier(.6,0,.85,.4) .42s forwards}
+@keyframes fallin{to{transform:scale(var(--z))}}
 @keyframes flip{0%,60%{transform:rotateY(0)}80%,100%{transform:rotateY(360deg)}}
 @keyframes shine{0%,55%{left:-60%}85%,100%{left:130%}}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes fall{0%{transform:translateY(-30px);opacity:0}15%{opacity:.8}100%{transform:translateY(330px);opacity:0}}
-@keyframes dash{to{stroke-dashoffset:-40}}
-.bob{animation:bob 4s ease-in-out infinite}.bob2{animation:bob 5s ease-in-out infinite .8s}
-.spool{transform-box:fill-box;transform-origin:center;animation:spin 9s linear infinite}
-.fib{animation:fall 7s linear infinite}
-.thread{stroke-dasharray:6 7;animation:dash 1.6s linear infinite}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:760px){
  body{overflow:hidden;place-items:center;padding:0;height:100dvh;min-height:0}
  .card{width:calc(100vw - 20px);height:calc(100dvh - 20px);max-height:780px;display:flex;flex-direction:column;border-radius:22px}
  svg.liq{display:none}
- .art{position:relative;flex:1 1 auto;min-height:0;width:100%;background:var(--paper);left:0!important;border-radius:0 0 34px 34px;display:flex;flex-direction:column;align-items:center;padding:clamp(10px,2.2dvh,20px) 18px 6px}
- .brand{position:static;align-self:flex-start;gap:9px}
+ .art{position:relative;flex:1 1 auto;min-height:0;width:100%;background:#150C12;overflow:hidden;left:0!important;border-radius:0 0 34px 34px;display:flex;flex-direction:column;align-items:center;padding:clamp(10px,2.2dvh,20px) 18px 6px}
+ .brand{position:relative;top:auto;left:auto;align-self:flex-start;gap:9px}
  .brand .lg{width:38px;height:38px;border-radius:10px}.brand .lg img{height:27px;width:auto}
  .brand b{font-size:16px}.brand small{font-size:9px}
- .scene{position:static;transform:none;flex:1 1 auto;min-height:0;width:auto;height:auto;max-height:190px;aspect-ratio:1;margin-top:4px}
  .foot{display:none}
- .cap{position:static;margin:2px 0 2px}.cap b{font-size:11px;padding:4px 11px}.dots{margin-top:6px}.dots i{width:5px;height:5px}.dots i.on{width:13px}
  .form{position:relative;flex:0 0 auto;width:100%;padding:clamp(12px,2.4dvh,22px) 22px 6px;justify-content:flex-start}
  .form.off{display:none}
  .form h1{font-size:clamp(26px,4.2dvh,34px);margin:0 0 2px}
@@ -145,89 +97,11 @@ input:not([type=checkbox]):focus{background-size:calc(100% - 30px) 1.5px}
 <span class="bok" style="width:120px;height:120px;right:18%;top:8%"></span>
 
 <main class="card" id="card">
- <svg class="liq" id="liq" aria-hidden="true"><path id="blob" fill="#FAF6F8"/></svg>
+ <svg class="liq" id="liq" aria-hidden="true"><path id="blob" fill="#150C12"/></svg>
 
  <div class="art" id="art" aria-hidden="true">
+  <canvas class="space" id="space"></canvas>
   <div class="brand"><span class="lg"><img src="q-mark.png" alt=""></span><span><b>Fabric Planning</b><small>SQ HUES · TOOLS</small></span></div>
-  <svg class="scene" viewBox="0 0 330 330">
-   <defs><filter id="cs" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="10" stdDeviation="11" flood-color="#664356" flood-opacity=".16"/></filter></defs>
-   <circle class="sc1" cx="165" cy="165" r="150" fill="#EFE6EA"/>
-   <circle class="sc2" cx="165" cy="165" r="112" fill="#F6F0F3"/>
-   <g transform="translate(165 162) scale(1.14) translate(-165 -162)">
-   <rect x="76" y="66" width="178" height="176" rx="16" fill="#fff" opacity=".55"/>
-   <g class="sc on" data-t="Line plan &amp; OTT">
-    <rect x="58" y="78" width="214" height="176" rx="16" fill="#fff" filter="url(#cs)"/>
-    <circle cx="84" cy="104" r="14" fill="#664356"/>
-    <g transform="translate(75 95) scale(.75)" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></g>
-    <rect x="106" y="96" width="64" height="7" rx="3.5" fill="#664356" opacity=".85"/><rect x="106" y="108" width="42" height="5" rx="2.5" fill="#D2C7CB"/>
-    <text x="256" y="106" text-anchor="end" font-size="16" font-weight="800" fill="#664356" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">100%</text>
-    <text x="256" y="117" text-anchor="end" font-size="7.5" font-weight="600" fill="#957B87" letter-spacing=".04em" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">OTT HIT RATE</text>
-    <line x1="72" y1="126" x2="258" y2="126" stroke="#EFE9EB"/>
-    <line x1="106" y1="134" x2="106" y2="232" stroke="#F3EEF0"/><line x1="136" y1="134" x2="136" y2="232" stroke="#F3EEF0"/><line x1="166" y1="134" x2="166" y2="232" stroke="#F3EEF0"/><line x1="196" y1="134" x2="196" y2="232" stroke="#F3EEF0"/><line x1="226" y1="134" x2="226" y2="232" stroke="#F3EEF0"/><rect x="76" y="138" width="178" height="10" rx="5" fill="#F7F3F5"/><rect class="gx" style="--d:0.00s" x="80" y="138" width="96" height="10" rx="5" fill="#664356"/><rect x="76" y="157" width="178" height="10" rx="5" fill="#F7F3F5"/><rect class="gx" style="--d:0.09s" x="110" y="157" width="84" height="10" rx="5" fill="#B7A19B"/><rect x="76" y="176" width="178" height="10" rx="5" fill="#F7F3F5"/><rect class="gx" style="--d:0.18s" x="94" y="176" width="110" height="10" rx="5" fill="#366083"/><rect x="76" y="195" width="178" height="10" rx="5" fill="#F7F3F5"/><rect class="gx" style="--d:0.27s" x="132" y="195" width="70" height="10" rx="5" fill="#957B87"/><rect x="76" y="214" width="178" height="10" rx="5" fill="#F7F3F5"/><rect class="gx" style="--d:0.36s" x="150" y="214" width="94" height="10" rx="5" fill="#664356"/><g class="pop" style="--d:.2s"><line x1="190" y1="132" x2="190" y2="234" stroke="#AF4F5A" stroke-width="1.6" stroke-dasharray="3 3"/><circle cx="190" cy="132" r="3.5" fill="#AF4F5A"/></g>
-   </g>
-   <g class="sc" data-t="T33 · Plan vs performance">
-    <rect x="58" y="78" width="214" height="176" rx="16" fill="#fff" filter="url(#cs)"/>
-    <circle cx="84" cy="104" r="14" fill="#664356"/>
-    <g transform="translate(75 95) scale(.75)" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-8M10 20V5M15 20v-5M20 20V9M3 20.5h18"/></g>
-    <rect x="106" y="96" width="64" height="7" rx="3.5" fill="#664356" opacity=".85"/><rect x="106" y="108" width="42" height="5" rx="2.5" fill="#D2C7CB"/>
-    <text x="256" y="106" text-anchor="end" font-size="16" font-weight="800" fill="#664356" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">+6%</text>
-    <text x="256" y="117" text-anchor="end" font-size="7.5" font-weight="600" fill="#957B87" letter-spacing=".04em" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">VS PLAN</text>
-    <line x1="72" y1="126" x2="258" y2="126" stroke="#EFE9EB"/>
-    <line x1="76" y1="200" x2="256" y2="200" stroke="#F3EEF0" stroke-dasharray="3 3"/><line x1="76" y1="168" x2="256" y2="168" stroke="#F3EEF0" stroke-dasharray="3 3"/><line x1="76" y1="232" x2="256" y2="232" stroke="#E6DFE1"/><g class="bar" style="--d:0.00s"><rect x="84" y="180" width="9" height="52" rx="2.5" fill="#D9CCC8"/><rect x="95" y="188" width="9" height="44" rx="2.5" fill="#664356"/></g><g class="bar" style="--d:0.07s"><rect x="113" y="162" width="9" height="70" rx="2.5" fill="#D9CCC8"/><rect x="124" y="170" width="9" height="62" rx="2.5" fill="#664356"/></g><g class="bar" style="--d:0.14s"><rect x="142" y="172" width="9" height="60" rx="2.5" fill="#D9CCC8"/><rect x="153" y="168" width="9" height="64" rx="2.5" fill="#664356"/></g><g class="bar" style="--d:0.21s"><rect x="171" y="148" width="9" height="84" rx="2.5" fill="#D9CCC8"/><rect x="182" y="154" width="9" height="78" rx="2.5" fill="#664356"/></g><g class="bar" style="--d:0.28s"><rect x="200" y="158" width="9" height="74" rx="2.5" fill="#D9CCC8"/><rect x="211" y="150" width="9" height="82" rx="2.5" fill="#664356"/></g><g class="bar" style="--d:0.35s"><rect x="229" y="140" width="9" height="92" rx="2.5" fill="#D9CCC8"/><rect x="240" y="144" width="9" height="88" rx="2.5" fill="#664356"/></g><polyline class="draw" points="99,178 128,160 157,158 186,144 215,140 244,134" fill="none" stroke="#366083" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-   </g>
-   <g class="sc" data-t="Hanger dashboard">
-    <rect x="58" y="78" width="214" height="176" rx="16" fill="#fff" filter="url(#cs)"/>
-    <circle cx="84" cy="104" r="14" fill="#664356"/>
-    <g transform="translate(75 95) scale(.75)" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.5a2 2 0 1 1 2 2c-1 .4-2 1-2 2v.5L3 18h18l-9-6"/></g>
-    <rect x="106" y="96" width="64" height="7" rx="3.5" fill="#664356" opacity=".85"/><rect x="106" y="108" width="42" height="5" rx="2.5" fill="#D2C7CB"/>
-    <text x="256" y="106" text-anchor="end" font-size="16" font-weight="800" fill="#664356" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">937 kg</text>
-    <text x="256" y="117" text-anchor="end" font-size="7.5" font-weight="600" fill="#957B87" letter-spacing=".04em" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">PENDING</text>
-    <line x1="72" y1="126" x2="258" y2="126" stroke="#EFE9EB"/>
-    <circle cx="120" cy="182" r="30" fill="none" stroke="#F3EEF0" stroke-width="13"/><circle class="seg" style="--d:0.00s" cx="120" cy="182" r="30" fill="none" stroke="#366083" stroke-width="13" stroke-dasharray="114.9 188.5" stroke-dashoffset="0.0" transform="rotate(-90 120 182)"/><circle class="seg" style="--d:0.25s" cx="120" cy="182" r="30" fill="none" stroke="#B7A19B" stroke-width="13" stroke-dasharray="47.0 188.5" stroke-dashoffset="-116.9" transform="rotate(-90 120 182)"/><circle class="seg" style="--d:0.50s" cx="120" cy="182" r="30" fill="none" stroke="#AF4F5A" stroke-width="13" stroke-dasharray="20.6 188.5" stroke-dashoffset="-165.9" transform="rotate(-90 120 182)"/><text x="120" y="186" text-anchor="middle" font-size="13" font-weight="800" fill="#664356" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">62%</text><g class="pop" style="--d:0.00s"><rect x="166" y="160" width="8" height="8" rx="2" fill="#366083"/><text x="180" y="167.5" font-size="9" font-weight="600" fill="#4B3440" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">Approved</text><text x="256" y="167.5" text-anchor="end" font-size="9" font-weight="700" fill="#664356" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">62%</text></g><g class="pop" style="--d:0.12s"><rect x="166" y="182" width="8" height="8" rx="2" fill="#B7A19B"/><text x="180" y="189.5" font-size="9" font-weight="600" fill="#4B3440" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">Pending</text><text x="256" y="189.5" text-anchor="end" font-size="9" font-weight="700" fill="#664356" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">26%</text></g><g class="pop" style="--d:0.24s"><rect x="166" y="204" width="8" height="8" rx="2" fill="#AF4F5A"/><text x="180" y="211.5" font-size="9" font-weight="600" fill="#4B3440" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">Not sent</text><text x="256" y="211.5" text-anchor="end" font-size="9" font-weight="700" fill="#664356" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">12%</text></g>
-   </g>
-   <g class="sc" data-t="Dye Q · dyeing">
-    <rect x="58" y="78" width="214" height="176" rx="16" fill="#fff" filter="url(#cs)"/>
-    <circle cx="84" cy="104" r="14" fill="#664356"/>
-    <g transform="translate(75 95) scale(.75)" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5C9.5 7.5 6.5 10.5 6.5 14a5.5 5.5 0 0 0 11 0c0-3.5-3-6.5-5.5-10.5z"/></g>
-    <rect x="106" y="96" width="64" height="7" rx="3.5" fill="#664356" opacity=".85"/><rect x="106" y="108" width="42" height="5" rx="2.5" fill="#D2C7CB"/>
-    <text x="256" y="106" text-anchor="end" font-size="16" font-weight="800" fill="#664356" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">42</text>
-    <text x="256" y="117" text-anchor="end" font-size="7.5" font-weight="600" fill="#957B87" letter-spacing=".04em" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">LOTS IN QUEUE</text>
-    <line x1="72" y1="126" x2="258" y2="126" stroke="#EFE9EB"/>
-    <circle cx="82" cy="142" r="5.5" fill="#1F2F4A"/><rect x="94" y="139" width="58" height="6" rx="3" fill="#E6DFE1"/><rect x="166" y="139" width="74" height="6" rx="3" fill="#F3EEF0"/><rect class="gx" style="--d:0.00s" x="166" y="139" width="67" height="6" rx="3" fill="#664356"/><circle cx="252" cy="142" r="2.5" fill="#366083"/><circle cx="82" cy="161" r="5.5" fill="#7A2738"/><rect x="94" y="158" width="44" height="6" rx="3" fill="#E6DFE1"/><rect x="166" y="158" width="74" height="6" rx="3" fill="#F3EEF0"/><rect class="gx" style="--d:0.08s" x="166" y="158" width="52" height="6" rx="3" fill="#664356"/><circle cx="252" cy="161" r="2.5" fill="#366083"/><circle cx="82" cy="180" r="5.5" fill="#366083"/><rect x="94" y="177" width="52" height="6" rx="3" fill="#E6DFE1"/><rect x="166" y="177" width="74" height="6" rx="3" fill="#F3EEF0"/><rect class="gx" style="--d:0.16s" x="166" y="177" width="41" height="6" rx="3" fill="#664356"/><circle cx="252" cy="180" r="2.5" fill="#366083"/><circle cx="82" cy="199" r="5.5" fill="#4B3440"/><rect x="94" y="196" width="38" height="6" rx="3" fill="#E6DFE1"/><rect x="166" y="196" width="74" height="6" rx="3" fill="#F3EEF0"/><rect class="gx" style="--d:0.24s" x="166" y="196" width="26" height="6" rx="3" fill="#664356"/><circle cx="252" cy="199" r="2.5" fill="#D2C7CB"/><circle cx="82" cy="218" r="5.5" fill="#B7A19B"/><rect x="94" y="215" width="48" height="6" rx="3" fill="#E6DFE1"/><rect x="166" y="215" width="74" height="6" rx="3" fill="#F3EEF0"/><rect class="gx" style="--d:0.32s" x="166" y="215" width="11" height="6" rx="3" fill="#664356"/><circle cx="252" cy="218" r="2.5" fill="#D2C7CB"/>
-   </g>
-   <g class="sc" data-t="Knit Q · knitting">
-    <rect x="58" y="78" width="214" height="176" rx="16" fill="#fff" filter="url(#cs)"/>
-    <circle cx="84" cy="104" r="14" fill="#664356"/>
-    <g transform="translate(75 95) scale(.75)" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M5.5 8.5c4 1.6 9 1.6 13 0M4.6 13c5 1.8 9.8 1.8 14.8 0M8 19c2.5-5 5.5-9.5 10-13"/></g>
-    <rect x="106" y="96" width="64" height="7" rx="3.5" fill="#664356" opacity=".85"/><rect x="106" y="108" width="42" height="5" rx="2.5" fill="#D2C7CB"/>
-    <text x="256" y="106" text-anchor="end" font-size="16" font-weight="800" fill="#664356" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">86%</text>
-    <text x="256" y="117" text-anchor="end" font-size="7.5" font-weight="600" fill="#957B87" letter-spacing=".04em" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">MACHINE LOAD</text>
-    <line x1="72" y1="126" x2="258" y2="126" stroke="#EFE9EB"/>
-    <line x1="214" y1="132" x2="214" y2="232" stroke="#AF4F5A" stroke-width="1.2" stroke-dasharray="3 3" opacity=".6"/><rect x="76" y="138" width="20" height="10" rx="3" fill="#E6DFE1"/><rect x="104" y="138" width="124" height="10" rx="5" fill="#F3EEF0"/><rect class="gx" style="--d:0.00s" x="104" y="138" width="77" height="10" rx="5" fill="#664356"/><text x="256" y="146.5" text-anchor="end" font-size="9" font-weight="700" fill="#664356" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">62%</text><rect x="76" y="157" width="20" height="10" rx="3" fill="#E6DFE1"/><rect x="104" y="157" width="124" height="10" rx="5" fill="#F3EEF0"/><rect class="gx" style="--d:0.08s" x="104" y="157" width="105" height="10" rx="5" fill="#664356"/><text x="256" y="165.5" text-anchor="end" font-size="9" font-weight="700" fill="#664356" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">85%</text><rect x="76" y="176" width="20" height="10" rx="3" fill="#E6DFE1"/><rect x="104" y="176" width="124" height="10" rx="5" fill="#F3EEF0"/><rect class="gx" style="--d:0.16s" x="104" y="176" width="124" height="10" rx="5" fill="#AF4F5A"/><text x="256" y="184.5" text-anchor="end" font-size="9" font-weight="700" fill="#AF4F5A" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">100%</text><rect x="76" y="195" width="20" height="10" rx="3" fill="#E6DFE1"/><rect x="104" y="195" width="124" height="10" rx="5" fill="#F3EEF0"/><rect class="gx" style="--d:0.24s" x="104" y="195" width="56" height="10" rx="5" fill="#664356"/><text x="256" y="203.5" text-anchor="end" font-size="9" font-weight="700" fill="#664356" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">45%</text><rect x="76" y="214" width="20" height="10" rx="3" fill="#E6DFE1"/><rect x="104" y="214" width="124" height="10" rx="5" fill="#F3EEF0"/><rect class="gx" style="--d:0.32s" x="104" y="214" width="92" height="10" rx="5" fill="#664356"/><text x="256" y="222.5" text-anchor="end" font-size="9" font-weight="700" fill="#664356" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">74%</text>
-   </g>
-   <g class="sc" data-t="FOC">
-    <rect x="58" y="78" width="214" height="176" rx="16" fill="#fff" filter="url(#cs)"/>
-    <circle cx="84" cy="104" r="14" fill="#664356"/>
-    <g transform="translate(75 95) scale(.75)" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="1.5"/><rect x="3" y="7" width="18" height="3" rx="1"/><path d="M12 7v13M12 7c-1.5-3.5-5.5-3-4 0M12 7c1.5-3.5 5.5-3 4 0"/></g>
-    <rect x="106" y="96" width="64" height="7" rx="3.5" fill="#664356" opacity=".85"/><rect x="106" y="108" width="42" height="5" rx="2.5" fill="#D2C7CB"/>
-    <text x="256" y="106" text-anchor="end" font-size="16" font-weight="800" fill="#664356" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">37</text>
-    <text x="256" y="117" text-anchor="end" font-size="7.5" font-weight="600" fill="#957B87" letter-spacing=".04em" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">FOC LINES</text>
-    <line x1="72" y1="126" x2="258" y2="126" stroke="#EFE9EB"/>
-    <g class="pop" style="--d:0.00s"><rect x="76" y="136" width="55" height="54" rx="10" fill="#F7F3F5"/><rect x="86" y="144" width="16" height="3" rx="1.5" fill="#664356"/><text x="86" y="168" font-size="15" font-weight="800" fill="#2B2027" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">3.9k</text><text x="86" y="181" font-size="8" font-weight="600" fill="#957B87" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">Dyeing</text></g><g class="pop" style="--d:0.10s"><rect x="137" y="136" width="55" height="54" rx="10" fill="#F7F3F5"/><rect x="147" y="144" width="16" height="3" rx="1.5" fill="#366083"/><text x="147" y="168" font-size="15" font-weight="800" fill="#2B2027" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">21</text><text x="147" y="181" font-size="8" font-weight="600" fill="#957B87" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">Knitting</text></g><g class="pop" style="--d:0.20s"><rect x="198" y="136" width="55" height="54" rx="10" fill="#F7F3F5"/><rect x="208" y="144" width="16" height="3" rx="1.5" fill="#B7A19B"/><text x="208" y="168" font-size="15" font-weight="800" fill="#2B2027" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">2.2k</text><text x="208" y="181" font-size="8" font-weight="600" fill="#957B87" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">Finishing</text></g><rect x="76" y="204" width="178" height="10" rx="5" fill="#F3EEF0"/><rect class="gx" style="--d:0.30s" x="76.0" y="204" width="112.1" height="10" rx="3" fill="#664356"/><rect class="gx" style="--d:0.45s" x="188.1" y="204" width="4.0" height="10" rx="3" fill="#366083"/><rect class="gx" style="--d:0.60s" x="191.7" y="204" width="62.3" height="10" rx="3" fill="#B7A19B"/><rect x="76" y="224" width="96" height="6" rx="3" fill="#E6DFE1"/><rect x="214" y="224" width="40" height="6" rx="3" fill="#E6DFE1"/>
-   </g>
-   <g class="sc" data-t="Daily loading plan">
-    <rect x="58" y="78" width="214" height="176" rx="16" fill="#fff" filter="url(#cs)"/>
-    <circle cx="84" cy="104" r="14" fill="#664356"/>
-    <g transform="translate(75 95) scale(.75)" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5h11v10h-11zM13.5 10h4l3 3.2v3.3h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></g>
-    <rect x="106" y="96" width="64" height="7" rx="3.5" fill="#664356" opacity=".85"/><rect x="106" y="108" width="42" height="5" rx="2.5" fill="#D2C7CB"/>
-    <text x="256" y="106" text-anchor="end" font-size="16" font-weight="800" fill="#664356" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">18</text>
-    <text x="256" y="117" text-anchor="end" font-size="7.5" font-weight="600" fill="#957B87" letter-spacing=".04em" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">TRUCKS THIS WEEK</text>
-    <line x1="72" y1="126" x2="258" y2="126" stroke="#EFE9EB"/>
-    <rect class="box" style="--d:0.00s" x="80" y="209" width="18" height="14" rx="3" fill="#664356"/><rect class="box" style="--d:0.10s" x="80" y="192" width="18" height="14" rx="3" fill="#366083"/><text x="89" y="244" text-anchor="middle" font-size="8" font-weight="600" fill="#B29EA6" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">S</text><rect class="box" style="--d:0.06s" x="105" y="209" width="18" height="14" rx="3" fill="#366083"/><rect class="box" style="--d:0.16s" x="105" y="192" width="18" height="14" rx="3" fill="#B7A19B"/><rect class="box" style="--d:0.26s" x="105" y="175" width="18" height="14" rx="3" fill="#957B87"/><text x="114" y="244" text-anchor="middle" font-size="8" font-weight="600" fill="#B29EA6" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">M</text><rect x="126" y="132" width="26" height="104" rx="7" fill="#F3EEF0"/><rect class="box" style="--d:0.12s" x="130" y="209" width="18" height="14" rx="3" fill="#B7A19B"/><rect class="box" style="--d:0.22s" x="130" y="192" width="18" height="14" rx="3" fill="#957B87"/><rect class="box" style="--d:0.32s" x="130" y="175" width="18" height="14" rx="3" fill="#664356"/><rect class="box" style="--d:0.42s" x="130" y="158" width="18" height="14" rx="3" fill="#366083"/><text x="139" y="244" text-anchor="middle" font-size="8" font-weight="800" fill="#664356" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">T</text><rect class="box" style="--d:0.18s" x="155" y="209" width="18" height="14" rx="3" fill="#957B87"/><rect class="box" style="--d:0.28s" x="155" y="192" width="18" height="14" rx="3" fill="#664356"/><rect class="box" style="--d:0.38s" x="155" y="175" width="18" height="14" rx="3" fill="#366083"/><text x="164" y="244" text-anchor="middle" font-size="8" font-weight="600" fill="#B29EA6" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">W</text><rect class="box" style="--d:0.24s" x="180" y="209" width="18" height="14" rx="3" fill="#664356"/><rect class="box" style="--d:0.34s" x="180" y="192" width="18" height="14" rx="3" fill="#366083"/><text x="189" y="244" text-anchor="middle" font-size="8" font-weight="600" fill="#B29EA6" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">T</text><rect class="box" style="--d:0.30s" x="205" y="209" width="18" height="14" rx="3" fill="#366083"/><rect class="box" style="--d:0.40s" x="205" y="192" width="18" height="14" rx="3" fill="#B7A19B"/><rect class="box" style="--d:0.50s" x="205" y="175" width="18" height="14" rx="3" fill="#957B87"/><text x="214" y="244" text-anchor="middle" font-size="8" font-weight="600" fill="#B29EA6" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">F</text><rect class="box" style="--d:0.36s" x="230" y="209" width="18" height="14" rx="3" fill="#B7A19B"/><text x="239" y="244" text-anchor="middle" font-size="8" font-weight="600" fill="#B29EA6" font-family="Plus Jakarta Sans,Segoe UI,sans-serif">S</text>
-   </g>
-   </g>
-  </svg>
-  <div class="cap" id="cap" aria-live="off"><b id="capT">Line plan &amp; OTT</b><span class="dots" id="dots"></span></div>
   <div class="foot">© 2026 SQ Hues · Q Collection<br>Fabric Planning Tools</div>
  </div>
 
@@ -302,7 +176,7 @@ async function drape(to){ const from=ROW.map(r=>r.slice()), dir=to==='right'?1:-
   finish(to); }
 
 /* phone: a cloth curtain drops with a wavy hem, the form swaps, and it lifts again */
-async function curtain(to){ const p=el('path',{fill:'#FAF6F8'}); p.style.filter='drop-shadow(0 6px 10px rgba(25,12,20,.35))';
+async function curtain(to){ const p=el('path',{fill:'#150C12'}); p.style.filter='drop-shadow(0 6px 10px rgba(25,12,20,.35))';
   const hem=(h,k)=>{ let d=`M-2,-2 L${W+2},-2`; for(let j=0;j<=24;j++){ const x=W+2-j/24*(W+4); d+=` L${x.toFixed(1)},${(h+16*Math.sin(x/W*Math.PI*2.2+k*7)*Math.sin(Math.PI*Math.min(1,h/(H+40)))).toFixed(1)}`; } return d+'Z'; };
   await run(480,k=>p.setAttribute('d',hem((H+40)*ease(k),k)));
   side=to; forms();
@@ -332,15 +206,15 @@ try{ if(localStorage.getItem('sqhues.remember')==='0') $('rem').checked=false; }
 $('fLogin').onsubmit=async e=>{ e.preventDefault(); note('nLogin','');
   const em=$('em').value.trim(), pw=$('pw').value, rem=$('rem').checked, b=$('go');
   if(!em||!pw){ note('nLogin','Type your email and password.'); wobble(); return; }
-  b.disabled=true; b.textContent='Signing in…';
+  b.disabled=true; b.textContent='Signing in…'; hole.speed=3;
   try{ localStorage.setItem('sqhues.remember',rem?'1':'0'); }catch(_){}
   try{
     const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({email:em,password:pw,remember:rem})});
     const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.ok){ okBtn(b,'Welcome','Login'); let n=q.get('next')||'/'; if(!/^\/(?!\/)/.test(n)) n='/'; setTimeout(()=>location.replace(n),450); return; }
+    if(r.ok&&j.ok){ okBtn(b,'Welcome','Login'); let n=q.get('next')||'/'; if(!/^\/(?!\/)/.test(n)) n='/'; setTimeout(()=>location.replace(n),fallIn()); return; }
     note('nLogin',j.error||'Could not log in. Try again.'); wobble();
   }catch(err){ note('nLogin','No connection. Check the internet and try again.'); }
-  b.disabled=false; b.textContent='Login'; };
+  b.disabled=false; b.textContent='Login'; hole.speed=1; };
 $('fReq').onsubmit=async e=>{ e.preventDefault(); note('nReq','');
   const name=$('rn').value.trim(), email=$('re').value.trim(), b=$('goR');
   if(!name||!/^\S+@\S+\.\S+$/.test(email)){ note('nReq','Type your name and a valid work email.'); wobble(); return; }
@@ -352,16 +226,47 @@ $('fReq').onsubmit=async e=>{ e.preventDefault(); note('nReq','');
     note('nReq',j.error||'Could not send. Try again.'); wobble();
   }catch(err){ note('nReq','No connection. Check the internet and try again.'); }
   b.disabled=false; b.textContent='Send request'; };
-/* the circle shows a different dashboard every few seconds */
-(function(){ const S=[...document.querySelectorAll('.sc')], T=$('capT'), D=$('dots'); let k=0;
-  D.innerHTML=S.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
-  function show(n){ const old=S[k]; old.classList.remove('on'); old.classList.add('out'); setTimeout(()=>old.classList.remove('out'),450);
-    k=n; S[k].classList.add('on'); T.classList.add('fade');
-    setTimeout(()=>{ T.innerHTML=S[k].dataset.t.replace(/&/g,'&amp;'); T.classList.remove('fade'); },280);
-    [...D.children].forEach((d,i)=>d.classList.toggle('on',i===k)); }
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-    setInterval(()=>{ if(!document.hidden&&!anim) show((k+1)%S.length); },3600);
+/* event horizon: the Q in a black hole, a ring of light bent round it, and the reports in orbit */
+const hole={x:0,y:0,R:0,speed:1};
+(function(){ const cv=$('space'), x=cv.getContext('2d'), TAU=Math.PI*2, rnd=Math.random, still=matchMedia('(prefers-reduced-motion: reduce)').matches, mark=new Image(); mark.src='q-mark.png';
+  const NAMES=['Line plan','T33','Hanger','Dye Q','Knit Q','FOC'];
+  let w=0,h=0,cx=0,cy=0,R=0,t=0,sp=1,last=0,stars=[];
+  const disk=[...Array(640)].map(()=>{ const q=Math.pow(rnd(),1.5); return {r:1.5+q*2.05,a:rnd()*TAU,l:.1+rnd()*.32,w:rnd(),b:(1-q)*(.35+rnd()*.65)}; });
+  function fit(){ const d=Math.min(devicePixelRatio||1,2); w=cv.clientWidth; h=cv.clientHeight; cv.width=w*d; cv.height=h*d; x.setTransform(d,0,0,d,0,0);
+    const ph=phone(), top=ph?54:0, room=h-top; R=Math.max(16,Math.min(w/7.4,room/(ph?4.4:6.4))); cx=w/2; cy=top+room*(ph?.48:.5); hole.x=cx; hole.y=cy; hole.R=R;
+    stars=[...Array(Math.round(Math.min(170,w*h/1500)))].map(()=>({x:rnd()*w,y:rnd()*h,r:.5+rnd()*rnd()*1.5,a:.25+rnd()*.7,p:rnd()*6})); if(still){ t=2; paint(); } }
+  function glow(r,c,a){ const g=x.createRadialGradient(cx,cy,0,cx,cy,r); g.addColorStop(0,`rgba(${c},${a})`); g.addColorStop(.45,`rgba(${c},${a*.3})`); g.addColorStop(1,`rgba(${c},0)`); x.fillStyle=g; x.fillRect(cx-r,cy-r,2*r,2*r); }
+  function arcs(front,g){ x.globalCompositeOperation='lighter'; x.lineCap='round';
+    for(const p of disk){ const a=p.a, m=a+p.l/2; if((Math.sin(m)>0)!==front) continue; const rr=p.r*R*g;
+      x.globalAlpha=p.b*(.62-.38*Math.cos(m))*(front?.95:.6); x.lineWidth=(.7+p.b*1.5)*Math.max(.6,R/58); x.strokeStyle=p.w>.62?'#FFF1E2':p.w>.25?'#DDBB9B':'#B77F9A';
+      x.beginPath(); x.ellipse(cx,cy,rr,rr*.35,-.1,a,a+p.l); x.stroke(); }
+    x.globalAlpha=1; x.globalCompositeOperation='source-over'; }
+  function tags(front,e){ if(R<30) return; x.font='600 12px "Plus Jakarta Sans","Segoe UI",sans-serif'; x.textAlign='center'; x.textBaseline='middle';
+    NAMES.forEach((n,i)=>{ const a=hole.orb+i*TAU/NAMES.length, s=Math.sin(a); if((s>0)!==front) return; const pull=Math.max(0,(sp-1)/7), rr=R*(2.75+.4*(1-e))*(1-pull*.9), px=cx+Math.cos(a)*rr, py=cy+s*rr*.8, k=(.9+.12*s)*(1-pull*.7), tw=x.measureText(n).width/2+11;
+      x.save(); x.translate(px,py); x.scale(k,k); x.globalAlpha=e*(.72+.28*s); x.fillStyle='rgba(74,46,62,.92)'; x.strokeStyle='rgba(236,214,196,.38)'; x.lineWidth=1; x.beginPath(); x.roundRect?x.roundRect(-tw,-13,tw*2,26,13):x.rect(-tw,-13,tw*2,26); x.fill(); x.stroke(); x.fillStyle='#F8F0F3'; x.fillText(n,0,1); x.restore(); }); }
+  function paint(){ const k=Math.min(t/1.5,1), e=1-Math.pow(1-k,3), g=.25+.75*e, warp=1-e; x.clearRect(0,0,w,h);
+    for(const s of stars){ const dx=s.x-cx, dy=s.y-cy, d=Math.hypot(dx,dy)||1, q=1+1.4*R*R/(d*d), px=cx+dx*q, py=cy+dy*q; x.globalAlpha=s.a*(.65+.35*Math.sin(t*1.3+s.p));
+      if(warp>.01){ x.strokeStyle='#F3E9E4'; x.lineWidth=s.r; x.beginPath(); x.moveTo(px,py); x.lineTo(px+dx*warp*.7,py+dy*warp*.7); x.stroke(); }
+      else { x.fillStyle=s.p>4.6?'#E3C7AC':'#F6EFF2'; x.beginPath(); x.arc(px,py,s.r*.75,0,TAU); x.fill(); } }
+    x.globalAlpha=1; glow(Math.min(R*4.4,w/2),'150,92,120',.5*e); glow(R*2.5,'225,180,145',.5*e);
+    tags(false,e); arcs(false,g); x.globalCompositeOperation='lighter';
+    for(let i=0;i<15;i++){ const f=i/14, rr=R*(1.1+f*.36)*g; x.lineWidth=Math.max(1.2,R/27); x.strokeStyle=`rgba(${f<.35?'255,238,220':'222,180,148'},${(Math.pow(1-f,1.5)*.5+.03+.03*Math.sin(t*1.4+i*1.7))*e})`; x.beginPath(); x.arc(cx,cy,rr,0,TAU); x.stroke(); }
+    x.globalCompositeOperation='source-over'; x.fillStyle='#060306'; x.beginPath(); x.arc(cx,cy,R*1.06*g,0,TAU); x.fill(); x.lineWidth=1.3; x.strokeStyle=`rgba(255,244,232,${.85*e})`; x.stroke();
+    if(mark.complete&&mark.naturalWidth){ const mh=R*.72, mw=mh*mark.naturalWidth/mark.naturalHeight; x.globalAlpha=e*.95; x.drawImage(mark,cx-mw/2,cy-mh*.72,mw,mh); x.globalAlpha=1; }
+    arcs(true,g); tags(true,e); }
+  hole.orb=.4;
+  function tick(n){ requestAnimationFrame(tick); if(document.hidden||n-last<30) return; const dt=Math.min((n-last)/1000,.06); last=n; t+=dt; sp+=(hole.speed-sp)*.09;
+    hole.orb+=dt*.13*sp; for(const p of disk) p.a+=dt*.95*sp/Math.pow(p.r,1.5); paint(); }
+  mark.onload=()=>{ if(still) paint(); };
+  new ResizeObserver(fit).observe(cv); fit(); if(!still) requestAnimationFrame(tick);
 })();
+/* signed in: the hole opens over the whole screen, then the home page's light colour comes through its centre */
+function fallIn(){ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return 350;
+  const b=$('space').getBoundingClientRect(), X=b.left+hole.x, Y0=b.top+hole.y, far=Math.hypot(Math.max(X,innerWidth-X),Math.max(Y0,innerHeight-Y0)); hole.speed=8;
+  for(const c of 'ab'){ const d=document.createElement('i'); d.className='fall '+c; d.style.left=X+'px'; d.style.top=Y0+'px'; d.style.setProperty('--z',(far/32).toFixed(2)); document.body.appendChild(d); }
+  return 960; }
+/* coming back with the browser's Back button: show the login again */
+addEventListener('pageshow',e=>{ if(e.persisted){ document.querySelectorAll('.fall').forEach(d=>d.remove()); hole.speed=1; $('go').disabled=false; $('go').textContent='Login'; } });
 addEventListener('resize',size); size(); forms();
 })();
 </script>
