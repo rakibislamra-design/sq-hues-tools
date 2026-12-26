@@ -85,6 +85,7 @@ window.SITEMAP = [
     { name: 'Login page (event horizon, Drape animation) and Request access', code: ['login.html', 'functions/api/[[path]].js', 'functions/_core.js', 'admin.html', 'nav.js'],
       find: ['drape( (panel animation)', 'curtain( (phone animation)', 'requestAccess (saves a request)', "a === '/requests' (approve / reject)", 'loadReqs (admin list)', 'RQN (red dot for admins)'],
       data: [], by: 'Saved in the D1 table requests (not GitHub).', note: 'Approve makes the user and shows a first password to send them.' },
+    { name: 'Alarm centre (line plan failed qty) and Message centre (daily WhatsApp message)', code: ['alerts.js', 'nav.js (loads alerts.js)'] },
     { name: 'Ask box (questions about Hanger, FOC, batches, POs, Line Plan, OTT, yarn, machine plan; batch reports from the 280 sheet with Excel download)', code: ['ask.js', 'nav.js (loads ask.js)', 'doc-master.html (Save to site also writes r280.json)'] },
     { name: 'Instant opening (background refresh of every report)', code: ['warm.js', 'sw.js', 'nav.js (loads warm.js)', 'login.html (clears saved pages on login)'],
       find: ['JOBS (one per data branch)', 'PAGES (pages kept ready)', 'refresh( in sw.js'],

@@ -361,4 +361,6 @@
   setTimeout(function () { var s = document.createElement('script'); s.src = '/warm.js'; s.async = true; document.head.appendChild(s); }, 1200);
   /* the Ask box (see ask.js) */
   setTimeout(function () { var s = document.createElement('script'); s.src = '/ask.js'; s.async = true; document.head.appendChild(s); }, 600);
+  /* the alarm and message centre (see alerts.js) */
+  setTimeout(function () { var s = document.createElement('script'); s.src = '/alerts.js'; s.async = true; document.head.appendChild(s); }, 900);
 })();
