@@ -76,6 +76,9 @@
   function pc(d, p) { if (!p) return 0; var v = Math.round(d / p * 100); return v >= 100 && p - d >= 1 ? 99 : v; }
 
   /* ---------- the fixed time ---------- */
+  /* your own changes to the text: kept in this browser until Rewrite, or until a new OTT update brings new figures */
+  var EK = 'sqhues.msg.edit';
+  function mine(t) { if (t === undefined) { try { var e = JSON.parse(ls(EK) || 'null'); return e && A && e.at === A.at ? e.t : null; } catch (x) { return null; } } ls(EK, JSON.stringify(t === null ? null : { at: A && A.at, t: t })); return t; }
   function cfg() { var c = {}; try { c = JSON.parse(ls(KEY) || '{}') || {}; } catch (e) {} return { on: !!c.on, time: /^\d\d:\d\d$/.test(c.time) ? c.time : '10:00', fri: c.fri !== false, sent: c.sent || '' }; }
   function save(p) { var c = cfg(); for (var k in p) c[k] = p[k]; ls(KEY, JSON.stringify(c)); return c; }
   /* true from the set time until the message is sent that day */
@@ -91,6 +94,7 @@
     '.sql-b{flex:1;overflow:auto;padding:16px}.sql-b h4{margin:18px 0 6px;font-size:14px;color:#664356}.sql-tot{border-radius:14px;background:#AF4F5A;color:#fff;padding:14px 16px}.sql-tot.ok{background:#3F7F63}.sql-tot span{display:block;font-size:13px}.sql-tot strong{display:block;font-size:30px;line-height:1.15;font-weight:700;margin:2px 0}' +
     '.sql-r{display:grid;grid-template-columns:minmax(0,1fr) auto 58px;gap:10px;align-items:baseline;padding:8px 2px;border-bottom:1px solid #EFECED}.sql-r b{font-variant-numeric:tabular-nums}.sql-r em{font-style:normal;text-align:right;color:#6E6067;font-size:13px}.sql-r .z{color:#6E6067;font-weight:600}.sql-r .f{color:#A23F4B}.sql-r small{display:block;color:#6E6067;font-size:12px}' +
     '.sql-n{font-size:12.5px;color:#6E6067;margin:10px 0 0}#sqlTx{width:100%;height:322px;resize:vertical;border:1px solid #CFE0D2;border-radius:4px 14px 14px 14px;background:#E9F6E4;color:#1F2C24;font:14px/1.45 "Segoe UI",sans-serif;padding:12px 14px}' +
+    '.sql-e{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px;color:#6E6067}.sql-e span{flex:1}.sql-e button{border:0;border-radius:10px;min-height:36px;padding:0 14px;background:#F0EAED;color:#664356;font:700 13px "Segoe UI",sans-serif;cursor:pointer}#sqlTx:focus{outline:2px solid #664356;outline-offset:1px;background:#fff}' +
     '.sql-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.sql-a button{border:0;border-radius:11px;min-height:42px;padding:0 14px;font:700 13.5px "Segoe UI",sans-serif;background:#F0EAED;color:#664356;cursor:pointer}.sql-a .p{background:#664356;color:#fff}.sql-a .p{flex:1}' +
     '.sql-f{border:1px solid #E6DFE1;border-radius:14px;padding:12px 14px;margin-top:16px}.sql-f label{display:flex;align-items:center;gap:9px;min-height:34px;font-weight:600}.sql-f input[type=checkbox]{width:18px;height:18px;accent-color:#664356;margin:0}.sql-f input[type=time]{margin-left:auto;font:600 15px "Segoe UI",sans-serif;padding:6px 9px;border:1px solid #D2C7CB;border-radius:9px;background:#fff;color:#2B2027}' +
     '#sqlBtn:focus-visible,#sqlBox button:focus-visible{outline:2px solid #366083;outline-offset:2px}' +
@@ -101,9 +105,10 @@
   var box = document.createElement('section'); box.id = 'sqlBox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Alarm and message centre');
   box.innerHTML = '<div class="sql-h"><div><b>Alarm &amp; message centre</b><button type="button" class="sql-x" aria-label="Close">×</button></div><div class="sql-tb" role="tablist"><button type="button" role="tab" data-t="alarm">Alarm</button><button type="button" role="tab" data-t="msg">Message</button></div></div><div class="sql-b"></div>';
   document.body.appendChild(btn); document.body.appendChild(box);
-  var body = box.querySelector('.sql-b'), tab = 'alarm', edited = null;
+  var body = box.querySelector('.sql-b'), tab = 'alarm';
 
   var row = function (n, x, sub) { var q = behind(x); return '<div class="sql-r"><span>' + esc(n) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><b class="' + (q >= 1 ? 'f' : 'z') + '">' + nf(q) + ' Mtr</b><em>' + (x.p ? (x.d / x.p * 100).toFixed(1) + '%' : '–') + '</em></div>'; };
+  var NOTE = 'Click the text to change anything before you send.', EDITED = 'Edited by you. Send uses this text.';
   function draw() {
     box.querySelectorAll('[data-t]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.t === tab); });
     if (!A) { body.innerHTML = '<p>Reading the saved figures…</p>'; return; }
@@ -116,14 +121,14 @@
         '<div class="sql-a"><button type="button" class="p" data-go="1">Open Plan vs Performance</button></div><p class="sql-n">From the OTT report of ' + dTxt(A.rep) + ', counted up to ' + dTxt(A.hi) + '. The % is RFD ÷ plan.</p>';
       return;
     }
-    var c = cfg(), auto = message();
-    body.innerHTML = '<textarea id="sqlTx" aria-label="WhatsApp message">' + esc(edited == null ? auto : edited) + '</textarea>' +
+    var c = cfg(), ed = mine();
+    body.innerHTML = '<div class="sql-e"><span id="sqlSt">' + (ed == null ? NOTE : EDITED) + '</span><button type="button" data-a="edit">Edit</button></div><textarea id="sqlTx" aria-label="WhatsApp message">' + esc(ed == null ? message() : ed) + '</textarea>' +
       '<div class="sql-a"><button type="button" class="p" data-a="send">Send on WhatsApp</button><button type="button" data-a="copy">Copy</button><button type="button" data-a="new">Rewrite</button></div>' +
-      '<p class="sql-n">Send opens WhatsApp with this text; choose the group or person there. You can edit the text first. Rewrite brings back the latest figures.' + (SALES ? '' : ' Sales figures are not saved on the site yet.') + '</p>' +
+      '<p class="sql-n">Send opens WhatsApp with this text; choose the group or person there. Rewrite removes your changes and brings back the latest figures.' + (SALES ? '' : ' Sales figures are not saved on the site yet.') + '</p>' +
       '<div class="sql-f"><label><input type="checkbox" id="sqlOn"' + (c.on ? ' checked' : '') + '>Remind me on the bell every day at<input type="time" id="sqlAt" value="' + c.time + '" aria-label="Time, Dhaka"></label><label><input type="checkbox" id="sqlFr"' + (c.fri ? ' checked' : '') + '>Also on Friday</label>' +
       '<p class="sql-n">From this time (Dhaka) the bell shows Msg until you press Send. Nothing pops up.' + (c.sent === dhaka().date ? ' <b>Sent to WhatsApp today.</b>' : '') + '</p></div>';
   }
-  function open(t) { tab = t || tab; box.classList.add('on'); draw(); load(true).then(function () { if (tab !== 'msg' || edited == null) if (!(document.activeElement && document.activeElement.id === 'sqlTx')) draw(); mark(); }); }
+  function open(t) { tab = t || tab; box.classList.add('on'); draw(); load(true).then(function () { if (tab !== 'msg' || mine() == null) if (!(document.activeElement && document.activeElement.id === 'sqlTx')) draw(); mark(); }); }
   function shut() { box.classList.remove('on'); btn.focus({ preventScroll: true }); }
   btn.onclick = function () { box.classList.contains('on') ? shut() : open(due() ? 'msg' : 'alarm'); };
   box.addEventListener('click', function (e) {
@@ -133,10 +138,11 @@
     if (b.dataset.go) { location.href = '/ott-updater.html?view=pp'; return; }
     var x = document.getElementById('sqlTx');
     if (b.dataset.a === 'send') { send(x.value); return; }
-    if (b.dataset.a === 'new') { edited = null; return draw(); }
+    if (b.dataset.a === 'new') { mine(null); return draw(); }
+    if (b.dataset.a === 'edit') { x.focus(); x.setSelectionRange(x.value.length, x.value.length); return; }
     if (b.dataset.a === 'copy') { var ok = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1600); }; (navigator.clipboard ? navigator.clipboard.writeText(x.value) : Promise.reject()).then(ok, function () { x.select(); try { if (document.execCommand('copy')) ok(); } catch (z) {} }); }
   });
-  box.addEventListener('input', function (e) { if (e.target.id === 'sqlTx') edited = e.target.value; });
+  box.addEventListener('input', function (e) { if (e.target.id === 'sqlTx') { mine(e.target.value); document.getElementById('sqlSt').textContent = EDITED; } });
   box.addEventListener('change', function (e) {
     var i = e.target.id;
     if (i === 'sqlOn') { save({ on: e.target.checked }); mark(); }
