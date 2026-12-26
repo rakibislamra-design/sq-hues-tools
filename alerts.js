@@ -1,13 +1,13 @@
 /* SQ Hues: the Alarm centre and the Message centre, on every page (loaded by nav.js after login).
-   Alarm centre   – Line Plan failed quantity (plan minus RFD, from the 1st of the plan month up to the report date), split Inhouse / Outside / AOP,
-                    by buyer and by PO. Same figures as "Line Plan vs Performance". A small alarm shows once after each new OTT update.
-   Message centre – writes the daily WhatsApp message from the saved data; send with one tap, copy, or be reminded at a fixed time.
+   Alarm centre   – Line Plan failed quantity (plan minus RFD, from the 1st of the plan month up to the day before the report date: the running day is not counted as failed), split Inhouse / Outside / AOP,
+                    by buyer and by PO. Same figures as "Line Plan vs Performance". Nothing pops up: the bell carries a red mark.
+   Message centre – writes the daily WhatsApp message from the saved data; send with one tap or copy; at a fixed time the bell shows "Msg".
    Data: dashboard.json (data branch, "pp") and sales.json (sales-data), from the copies warm.js keeps in this browser.
-   EDIT HERE: DAYS = how many dates the message lists; message() = the wording. */
+   EDIT HERE: DATES = the dates the message lists, counted from the report date (running day = 0); message() = the wording. */
 (function () {
   'use strict';
   if (window.SQAlerts || window.top !== window || !window.SQ_USER) return;
-  var DAYS = 4, KEY = 'sqhues.msg.v1', SEEN = 'sqhues.alarm.seen';
+  var DATES = [-2, -1, 0, 1], KEY = 'sqhues.msg.v1';
   var API = 'https://api.github.com/repos/rakibislamra-design/sq-hues-tools', RAW = 'https://raw.githubusercontent.com/rakibislamra-design/sq-hues-tools/';
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], MILL = { Inhouse: 'Inhouse', Outside: 'Outhouse', AOP: 'AOP' };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -47,16 +47,16 @@
   }
   function calc(d) {
     var pp = d.pp; if (!pp || !pp.cells || !pp.dates || !pp.dates.length) return null;
-    var rep = +pp.report, lo = pp.dates[0], a = { rep: rep, lo: lo, at: d.at, plan: 0, done: 0, req: 0, rfd: 0, mill: {}, buyer: {}, date: {}, po: [] };
+    var rep = +pp.report, hi = rep - 1, lo = pp.dates[0], a = { rep: rep, hi: hi, lo: lo, at: d.at, plan: 0, done: 0, req: 0, rfd: 0, mill: {}, buyer: {}, date: {}, po: [] };
     pp.mills.forEach(function (m) { a.mill[m] = { p: 0, d: 0 }; });
     pp.cells.forEach(function (c) {                                   /* [date, buyer, mill, plan mtr, RFD + recovered mtr, …] */
       a.req += c[3]; a.rfd += c[4]; var k = a.date[c[0]] = a.date[c[0]] || { p: 0, d: 0 }; k.p += c[3]; k.d += c[4];
-      if (c[0] < lo || c[0] > rep) return;
+      if (c[0] < lo || c[0] > hi) return;
       a.plan += c[3]; a.done += c[4]; var m = a.mill[pp.mills[c[2]]], b = a.buyer[pp.buyers[c[1]]] = a.buyer[pp.buyers[c[1]]] || { p: 0, d: 0 };
       m.p += c[3]; m.d += c[4]; b.p += c[3]; b.d += c[4];
     });
     var P = {}, S = pp.strs || [];
-    (pp.lines || []).forEach(function (l) { if (l[0] < lo || l[0] > rep) return; var q = l[4] - l[5]; if (Math.abs(q) < .05) return; var k = l[1] + '|' + l[6] + '|' + l[7]; (P[k] = P[k] || { b: pp.buyers[l[1]], po: S[l[6]], col: S[l[7]], q: 0, s: l[0] }).q += q; P[k].s = Math.min(P[k].s, l[0]); });
+    (pp.lines || []).forEach(function (l) { if (l[0] < lo || l[0] > hi) return; var q = l[4] - l[5]; if (Math.abs(q) < .05) return; var k = l[1] + '|' + l[6] + '|' + l[7]; (P[k] = P[k] || { b: pp.buyers[l[1]], po: S[l[6]], col: S[l[7]], q: 0, s: l[0] }).q += q; P[k].s = Math.min(P[k].s, l[0]); });
     a.po = Object.keys(P).map(function (k) { return P[k]; }).filter(function (x) { return x.q >= 1; }).sort(function (x, y) { return y.q - x.q; });
     a.fail = Math.max(0, a.plan - a.done); a.hit = a.plan ? a.done / a.plan * 100 : 100;
     return a;
@@ -66,9 +66,8 @@
   /* ---------- the WhatsApp message ---------- */
   function message() {
     if (!A) return '';
-    var L = ['Fabric Dyeing Line Plan hit percentage as of ' + dOrd(A.rep - 1), ''];
-    Object.keys(A.date).map(Number).filter(function (s) { return s <= A.rep && A.date[s].p > .5; }).sort(function (x, y) { return x - y; }).slice(-DAYS)
-      .forEach(function (s) { var k = A.date[s]; L.push(dOrd(s) + ' Fabric line plan upto now Hit percentages  ' + pc(k.d, k.p) + '%'); });
+    var L = ['Fabric Dyeing Line Plan hit percentage as of ' + dOrd(A.rep), ''];
+    DATES.forEach(function (n) { var s = A.rep + n, k = A.date[s]; L.push(dOrd(s) + ' Fabric line plan upto now Hit percentages  ' + (k && k.p > .5 ? pc(k.d, k.p) + '%' : 'No plan')); });
     L.push('', 'Line Plan-', 'Demand Qty - ' + Math.round(A.req) + ' (Mtr)', 'Delivery Qty - ' + Math.round(A.rfd) + ' Mtr', 'RFD Percentages- ' + pc(A.rfd, A.req) + ' %', 'Line Plan behind Qty- ' + Math.round(A.fail) + ' Mtr');
     if (SALES && SALES.bud) L.push('', 'Sales Budgets(' + MON[day(A.rep).getUTCMonth()] + ')-', 'Plan Sales - ' + Math.round(SALES.bud) + ' (USD)', 'Achieved Sales- ' + Math.round(SALES.ach) + ' (USD)', 'Sales %-   ' + pc(SALES.ach, SALES.bud) + ' %');
     return L.join('\n');
@@ -79,15 +78,9 @@
   /* ---------- the fixed time ---------- */
   function cfg() { var c = {}; try { c = JSON.parse(ls(KEY) || '{}') || {}; } catch (e) {} return { on: !!c.on, time: /^\d\d:\d\d$/.test(c.time) ? c.time : '10:00', fri: c.fri !== false, sent: c.sent || '' }; }
   function save(p) { var c = cfg(); for (var k in p) c[k] = p[k]; ls(KEY, JSON.stringify(c)); return c; }
-  var asked = '';
-  async function clock() {
-    var c = cfg(), n = dhaka(); if (!c.on || c.sent === n.date || asked === n.date || n.time < c.time) return;
-    if (!c.fri && new Date(n.date + 'T00:00:00Z').getUTCDay() === 5) return;
-    asked = n.date; await load(true); if (!A) { asked = ''; return; }
-    toast('Daily WhatsApp message is ready', 'Written with the figures of the ' + dTxt(A.rep) + ' report.', [['Send now', function () { send(message()); }], ['Look first', function () { open('msg'); }]], true);
-    try { if (window.Notification && Notification.permission === 'granted' && document.hidden) { var w = new Notification('Daily WhatsApp message is ready', { body: 'Open the site to send it.', icon: '/icon-192.png', tag: 'sq-msg' }); w.onclick = function () { window.focus(); open('msg'); w.close(); }; } } catch (e) {}
-  }
-  function send(t) { save({ sent: dhaka().date }); window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener'); }
+  /* true from the set time until the message is sent that day */
+  function due() { var c = cfg(), n = dhaka(); return c.on && c.sent !== n.date && n.time >= c.time && (c.fri || new Date(n.date + 'T00:00:00Z').getUTCDay() !== 5); }
+  function send(t) { save({ sent: dhaka().date }); mark(); window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener'); }
 
   /* ---------- look ---------- */
   var st = document.createElement('style');
@@ -98,12 +91,10 @@
     '.sql-b{flex:1;overflow:auto;padding:16px}.sql-b h4{margin:18px 0 6px;font-size:14px;color:#664356}.sql-tot{border-radius:14px;background:#AF4F5A;color:#fff;padding:14px 16px}.sql-tot.ok{background:#3F7F63}.sql-tot span{display:block;font-size:13px}.sql-tot strong{display:block;font-size:30px;line-height:1.15;font-weight:700;margin:2px 0}' +
     '.sql-r{display:grid;grid-template-columns:minmax(0,1fr) auto 58px;gap:10px;align-items:baseline;padding:8px 2px;border-bottom:1px solid #EFECED}.sql-r b{font-variant-numeric:tabular-nums}.sql-r em{font-style:normal;text-align:right;color:#6E6067;font-size:13px}.sql-r .z{color:#6E6067;font-weight:600}.sql-r .f{color:#A23F4B}.sql-r small{display:block;color:#6E6067;font-size:12px}' +
     '.sql-n{font-size:12.5px;color:#6E6067;margin:10px 0 0}#sqlTx{width:100%;height:322px;resize:vertical;border:1px solid #CFE0D2;border-radius:4px 14px 14px 14px;background:#E9F6E4;color:#1F2C24;font:14px/1.45 "Segoe UI",sans-serif;padding:12px 14px}' +
-    '.sql-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.sql-a button,.sql-t button{border:0;border-radius:11px;min-height:42px;padding:0 14px;font:700 13.5px "Segoe UI",sans-serif;background:#F0EAED;color:#664356;cursor:pointer}.sql-a .p,.sql-t .p{background:#664356;color:#fff}.sql-a .p{flex:1}' +
+    '.sql-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.sql-a button{border:0;border-radius:11px;min-height:42px;padding:0 14px;font:700 13.5px "Segoe UI",sans-serif;background:#F0EAED;color:#664356;cursor:pointer}.sql-a .p{background:#664356;color:#fff}.sql-a .p{flex:1}' +
     '.sql-f{border:1px solid #E6DFE1;border-radius:14px;padding:12px 14px;margin-top:16px}.sql-f label{display:flex;align-items:center;gap:9px;min-height:34px;font-weight:600}.sql-f input[type=checkbox]{width:18px;height:18px;accent-color:#664356;margin:0}.sql-f input[type=time]{margin-left:auto;font:600 15px "Segoe UI",sans-serif;padding:6px 9px;border:1px solid #D2C7CB;border-radius:9px;background:#fff;color:#2B2027}' +
-    '.sql-t{position:fixed;right:18px;top:18px;z-index:2147483003;width:min(350px,calc(100vw - 24px));background:#fff;border-left:5px solid #AF4F5A;border-radius:14px;box-shadow:0 16px 44px rgba(40,20,30,.32);padding:13px 14px;font:14px/1.45 "Segoe UI",sans-serif;color:#2B2027}.sql-t.m{border-color:#664356}.sql-t b{display:block;font-size:15px;padding-right:26px}.sql-t .sql-a{margin-top:9px}.sql-t .c{position:absolute;top:4px;right:4px;background:none;font-size:20px;padding:0;width:36px;min-height:36px}' +
-    '.sql-pill{border:0;border-radius:99px;background:#AF4F5A;color:#fff;font:700 13px "Segoe UI",sans-serif;padding:7px 13px;margin-left:8px;cursor:pointer;white-space:nowrap}.sql-pill.ok{background:#3F7F63}' +
-    '#sqlBtn:focus-visible,#sqlBox button:focus-visible,.sql-t button:focus-visible,.sql-pill:focus-visible{outline:2px solid #366083;outline-offset:2px}' +
-    '@media(max-width:560px){#sqlBox{right:0;left:0;bottom:0;top:auto;width:100vw;height:90vh;max-height:none;border-radius:18px 18px 0 0}#sqlBtn{right:14px;bottom:78px}.sql-t{right:12px;top:12px}}@media print{#sqlBtn,#sqlBox,.sql-t,.sql-pill{display:none!important}}';
+    '#sqlBtn:focus-visible,#sqlBox button:focus-visible{outline:2px solid #366083;outline-offset:2px}' +
+    '@media(max-width:560px){#sqlBox{right:0;left:0;bottom:0;top:auto;width:100vw;height:90vh;max-height:none;border-radius:18px 18px 0 0}#sqlBtn{right:14px;bottom:78px}}@media print{#sqlBtn,#sqlBox{display:none!important}}';
   document.head.appendChild(st);
   var btn = document.createElement('button'); btn.id = 'sqlBtn'; btn.type = 'button'; btn.title = 'Alarm and message centre'; btn.setAttribute('aria-label', 'Alarm and message centre');
   btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0M12 5V3"/></svg><i hidden>!</i>';
@@ -112,36 +103,29 @@
   document.body.appendChild(btn); document.body.appendChild(box);
   var body = box.querySelector('.sql-b'), tab = 'alarm', edited = null;
 
-  function toast(t, s, acts, m) {
-    document.querySelectorAll('.sql-t').forEach(function (e) { e.remove(); });
-    var e = document.createElement('div'); e.className = 'sql-t' + (m ? ' m' : ''); e.setAttribute('role', 'alert');
-    e.innerHTML = '<button type="button" class="c" aria-label="Close">×</button><b>' + esc(t) + '</b>' + esc(s) + '<div class="sql-a">' + acts.map(function (a, i) { return '<button type="button"' + (i ? '' : ' class="p"') + ' data-i="' + i + '">' + esc(a[0]) + '</button>'; }).join('') + '</div>';
-    e.onclick = function (v) { var b = v.target.closest('button'); if (!b) return; e.remove(); if (b.dataset.i) acts[+b.dataset.i][1](); };
-    document.body.appendChild(e);
-  }
   var row = function (n, x, sub) { var q = behind(x); return '<div class="sql-r"><span>' + esc(n) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><b class="' + (q >= 1 ? 'f' : 'z') + '">' + nf(q) + ' Mtr</b><em>' + (x.p ? (x.d / x.p * 100).toFixed(1) + '%' : '–') + '</em></div>'; };
   function draw() {
     box.querySelectorAll('[data-t]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.t === tab); });
     if (!A) { body.innerHTML = '<p>Reading the saved figures…</p>'; return; }
     if (tab === 'alarm') {
       var B = Object.keys(A.buyer).map(function (k) { return [k, A.buyer[k]]; }).filter(function (x) { return behind(x[1]) >= 1; }).sort(function (x, y) { return behind(y[1]) - behind(x[1]); });
-      body.innerHTML = '<div class="sql-tot' + (A.fail < 1 ? ' ok' : '') + '"><span>Line plan total fail</span><strong>' + nf(A.fail) + ' Mtr</strong><span>' + nf(A.fail / 3) + ' Kg · hit ' + A.hit.toFixed(1) + '% · ' + dTxt(A.lo) + ' to ' + dTxt(A.rep) + '</span></div>' +
+      body.innerHTML = '<div class="sql-tot' + (A.fail < 1 ? ' ok' : '') + '"><span>Line plan total fail</span><strong>' + nf(A.fail) + ' Mtr</strong><span>' + nf(A.fail / 3) + ' Kg · hit ' + A.hit.toFixed(1) + '% · ' + dTxt(A.lo) + ' to ' + dTxt(A.hi) + '</span></div>' +
         '<h4>OTT behind qty</h4>' + Object.keys(A.mill).map(function (m) { return row(MILL[m] || m, A.mill[m]); }).join('') +
         (B.length ? '<h4>By buyer</h4>' + B.map(function (x) { return row(x[0], x[1]); }).join('') : '') +
         (A.po.length ? '<h4>Biggest failed POs</h4>' + A.po.slice(0, 10).map(function (p) { return '<div class="sql-r" style="grid-template-columns:minmax(0,1fr) auto"><span>' + esc(p.po || 'No PO') + ' · ' + esc(p.col || '') + '<small>' + esc(p.b) + ' · RFD plan ' + dTxt(p.s) + '</small></span><b class="f">' + nf(p.q) + ' Mtr</b></div>'; }).join('') : '') +
-        '<div class="sql-a"><button type="button" class="p" data-go="1">Open Plan vs Performance</button></div><p class="sql-n">From the OTT report of ' + dTxt(A.rep) + '. The % is RFD ÷ plan.</p>';
+        '<div class="sql-a"><button type="button" class="p" data-go="1">Open Plan vs Performance</button></div><p class="sql-n">From the OTT report of ' + dTxt(A.rep) + ', counted up to ' + dTxt(A.hi) + '. The % is RFD ÷ plan.</p>';
       return;
     }
     var c = cfg(), auto = message();
     body.innerHTML = '<textarea id="sqlTx" aria-label="WhatsApp message">' + esc(edited == null ? auto : edited) + '</textarea>' +
       '<div class="sql-a"><button type="button" class="p" data-a="send">Send on WhatsApp</button><button type="button" data-a="copy">Copy</button><button type="button" data-a="new">Rewrite</button></div>' +
       '<p class="sql-n">Send opens WhatsApp with this text; choose the group or person there. You can edit the text first. Rewrite brings back the latest figures.' + (SALES ? '' : ' Sales figures are not saved on the site yet.') + '</p>' +
-      '<div class="sql-f"><label><input type="checkbox" id="sqlOn"' + (c.on ? ' checked' : '') + '>Get it ready every day at<input type="time" id="sqlAt" value="' + c.time + '" aria-label="Time, Dhaka"></label><label><input type="checkbox" id="sqlFr"' + (c.fri ? ' checked' : '') + '>Also on Friday</label>' +
-      '<p class="sql-n">At this time (Dhaka) the message pops up here with a Send button. The site must be open on this device; if it is closed, it pops up when you next open it that day.' + (c.sent === dhaka().date ? ' <b>Sent to WhatsApp today.</b>' : '') + '</p></div>';
+      '<div class="sql-f"><label><input type="checkbox" id="sqlOn"' + (c.on ? ' checked' : '') + '>Remind me on the bell every day at<input type="time" id="sqlAt" value="' + c.time + '" aria-label="Time, Dhaka"></label><label><input type="checkbox" id="sqlFr"' + (c.fri ? ' checked' : '') + '>Also on Friday</label>' +
+      '<p class="sql-n">From this time (Dhaka) the bell shows Msg until you press Send. Nothing pops up.' + (c.sent === dhaka().date ? ' <b>Sent to WhatsApp today.</b>' : '') + '</p></div>';
   }
   function open(t) { tab = t || tab; box.classList.add('on'); draw(); load(true).then(function () { if (tab !== 'msg' || edited == null) if (!(document.activeElement && document.activeElement.id === 'sqlTx')) draw(); mark(); }); }
   function shut() { box.classList.remove('on'); btn.focus({ preventScroll: true }); }
-  btn.onclick = function () { box.classList.contains('on') ? shut() : open('alarm'); };
+  btn.onclick = function () { box.classList.contains('on') ? shut() : open(due() ? 'msg' : 'alarm'); };
   box.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.classList.contains('sql-x')) return shut();
@@ -155,26 +139,16 @@
   box.addEventListener('input', function (e) { if (e.target.id === 'sqlTx') edited = e.target.value; });
   box.addEventListener('change', function (e) {
     var i = e.target.id;
-    if (i === 'sqlOn') { save({ on: e.target.checked }); try { if (e.target.checked && window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (x) {} }
-    if (i === 'sqlAt' && e.target.value) { save({ time: e.target.value, sent: '' }); asked = ''; }
-    if (i === 'sqlFr') save({ fri: e.target.checked });
+    if (i === 'sqlOn') { save({ on: e.target.checked }); mark(); }
+    if (i === 'sqlAt' && e.target.value) { save({ time: e.target.value, sent: '' }); mark(); }
+    if (i === 'sqlFr') { save({ fri: e.target.checked }); mark(); }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.classList.contains('on')) shut(); });
 
-  /* ---------- the red mark, the alarm after an update, and the pill beside the Plan vs Performance title ---------- */
-  function pill() {
-    var h = document.querySelector('#pvSec .dhead'); if (!h || !A) return;
-    var p = h.querySelector('.sql-pill'); if (!p) { p = document.createElement('button'); p.type = 'button'; p.className = 'sql-pill'; p.title = 'Open the alarm centre'; p.onclick = function () { open('alarm'); }; var s = h.querySelector('.dtag'); if (s) s.after(p); else h.appendChild(p); }
-    p.classList.toggle('ok', A.fail < 1); p.textContent = A.fail < 1 ? 'No fail' : 'Total fail ' + nf(A.fail) + ' Mtr';
-  }
-  function mark() { if (!A) return; var i = btn.querySelector('i'); i.hidden = A.fail < 1; pill(); }
-  function tell() {
-    mark(); if (!A || A.fail < 1 || ls(SEEN) === A.at || box.classList.contains('on')) return;
-    ls(SEEN, A.at); var m = Object.keys(A.mill).map(function (k) { return (MILL[k] || k) + ' ' + nf(behind(A.mill[k])); }).join(' · ');
-    toast('Line plan total fail ' + nf(A.fail) + ' Mtr', m + ' (up to ' + dTxt(A.rep) + ')', [['See the alarm', function () { open('alarm'); }]]);
-  }
-  load(false).then(tell).then(clock);
-  setInterval(function () { if (!document.hidden) load(false).then(tell); clock(); }, 60000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { load(false).then(tell); clock(); } });
+  /* ---------- the mark on the bell ---------- */
+  function mark() { var i = btn.querySelector('i'), m = due(); i.hidden = !m && (!A || A.fail < 1); i.textContent = m ? 'Msg' : '!'; i.style.background = m ? '#366083' : ''; }
+  load(false).then(mark);
+  setInterval(function () { if (!document.hidden) load(false).then(mark); }, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) load(false).then(mark); });
   window.SQAlerts = { open: open, load: load, message: message, data: function () { return A; } };
 })();
