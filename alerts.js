@@ -1,12 +1,13 @@
 /* SQ Hues: the Alarm centre and the Message centre, on every page (loaded by nav.js after login).
    Alarm centre   – Line Plan failed quantity (plan minus RFD, from the 1st of the plan month up to the day before the report date: the running day is not counted as failed), split Inhouse / Outside / AOP,
                     by buyer and by PO. Same figures as "Line Plan vs Performance". Nothing pops up: the bell carries a red mark.
-   Message centre – writes the daily WhatsApp message from the saved data; send with one tap or copy; at a fixed time the bell shows "Msg".
+   Message centre – for admins only (ADM): writes the daily WhatsApp message from the saved data; send with one tap or copy; at a fixed time the bell shows "Msg".
    Data: dashboard.json (data branch, "pp") and sales.json (sales-data), from the copies warm.js keeps in this browser.
    EDIT HERE: DATES = the dates the message lists, counted from the report date (running day = 0); message() = the wording. */
 (function () {
   'use strict';
   if (window.SQAlerts || window.top !== window || !window.SQ_USER) return;
+  var ADM = window.SQ_USER.role === 'admin';
   var DATES = [-2, -1, 0, 1], KEY = 'sqhues.msg.v1';
   var API = 'https://api.github.com/repos/rakibislamra-design/sq-hues-tools', RAW = 'https://raw.githubusercontent.com/rakibislamra-design/sq-hues-tools/';
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], MILL = { Inhouse: 'Inhouse', Outside: 'Outhouse', AOP: 'AOP' };
@@ -78,11 +79,11 @@
   /* ---------- the fixed time ---------- */
   /* your own changes to the text: kept in this browser until Rewrite, or until a new OTT update brings new figures */
   var EK = 'sqhues.msg.edit';
-  function mine(t) { if (t === undefined) { try { var e = JSON.parse(ls(EK) || 'null'); return e && A && e.at === A.at ? e.t : null; } catch (x) { return null; } } ls(EK, JSON.stringify(t === null ? null : { at: A && A.at, t: t })); return t; }
+  function mine(t) { if (!ADM) return null; if (t === undefined) { try { var e = JSON.parse(ls(EK) || 'null'); return e && A && e.at === A.at ? e.t : null; } catch (x) { return null; } } ls(EK, JSON.stringify(t === null ? null : { at: A && A.at, t: t })); return t; }
   function cfg() { var c = {}; try { c = JSON.parse(ls(KEY) || '{}') || {}; } catch (e) {} return { on: !!c.on, time: /^\d\d:\d\d$/.test(c.time) ? c.time : '10:00', fri: c.fri !== false, sent: c.sent || '' }; }
   function save(p) { var c = cfg(); for (var k in p) c[k] = p[k]; ls(KEY, JSON.stringify(c)); return c; }
   /* true from the set time until the message is sent that day */
-  function due() { var c = cfg(), n = dhaka(); return c.on && c.sent !== n.date && n.time >= c.time && (c.fri || new Date(n.date + 'T00:00:00Z').getUTCDay() !== 5); }
+  function due() { if (!ADM) return false; var c = cfg(), n = dhaka(); return c.on && c.sent !== n.date && n.time >= c.time && (c.fri || new Date(n.date + 'T00:00:00Z').getUTCDay() !== 5); }
   function send(t) { save({ sent: dhaka().date }); mark(); window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener'); }
 
   /* ---------- look ---------- */
@@ -100,10 +101,10 @@
     '#sqlBtn:focus-visible,#sqlBox button:focus-visible{outline:2px solid #366083;outline-offset:2px}' +
     '@media(max-width:560px){#sqlBox{right:0;left:0;bottom:0;top:auto;width:100vw;height:90vh;max-height:none;border-radius:18px 18px 0 0}#sqlBtn{right:14px;bottom:78px}}@media print{#sqlBtn,#sqlBox{display:none!important}}';
   document.head.appendChild(st);
-  var btn = document.createElement('button'); btn.id = 'sqlBtn'; btn.type = 'button'; btn.title = 'Alarm and message centre'; btn.setAttribute('aria-label', 'Alarm and message centre');
+  var btn = document.createElement('button'); btn.id = 'sqlBtn'; btn.type = 'button'; var NAME = ADM ? 'Alarm and message centre' : 'Alarm centre'; btn.title = NAME; btn.setAttribute('aria-label', NAME);
   btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0M12 5V3"/></svg><i hidden>!</i>';
-  var box = document.createElement('section'); box.id = 'sqlBox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Alarm and message centre');
-  box.innerHTML = '<div class="sql-h"><div><b>Alarm &amp; message centre</b><button type="button" class="sql-x" aria-label="Close">×</button></div><div class="sql-tb" role="tablist"><button type="button" role="tab" data-t="alarm">Alarm</button><button type="button" role="tab" data-t="msg">Message</button></div></div><div class="sql-b"></div>';
+  var box = document.createElement('section'); box.id = 'sqlBox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', NAME);
+  box.innerHTML = '<div class="sql-h"><div><b>' + (ADM ? 'Alarm &amp; message centre' : 'Alarm centre') + '</b><button type="button" class="sql-x" aria-label="Close">×</button></div>' + (ADM ? '<div class="sql-tb" role="tablist"><button type="button" role="tab" data-t="alarm">Alarm</button><button type="button" role="tab" data-t="msg">Message</button></div>' : '<div style="height:10px"></div>') + '</div><div class="sql-b"></div>';
   document.body.appendChild(btn); document.body.appendChild(box);
   var body = box.querySelector('.sql-b'), tab = 'alarm';
 
@@ -128,7 +129,7 @@
       '<div class="sql-f"><label><input type="checkbox" id="sqlOn"' + (c.on ? ' checked' : '') + '>Remind me on the bell every day at<input type="time" id="sqlAt" value="' + c.time + '" aria-label="Time, Dhaka"></label><label><input type="checkbox" id="sqlFr"' + (c.fri ? ' checked' : '') + '>Also on Friday</label>' +
       '<p class="sql-n">From this time (Dhaka) the bell shows Msg until you press Send. Nothing pops up.' + (c.sent === dhaka().date ? ' <b>Sent to WhatsApp today.</b>' : '') + '</p></div>';
   }
-  function open(t) { tab = t || tab; box.classList.add('on'); draw(); load(true).then(function () { if (tab !== 'msg' || mine() == null) if (!(document.activeElement && document.activeElement.id === 'sqlTx')) draw(); mark(); }); }
+  function open(t) { tab = ADM ? t || tab : 'alarm'; box.classList.add('on'); draw(); load(true).then(function () { if (tab !== 'msg' || mine() == null) if (!(document.activeElement && document.activeElement.id === 'sqlTx')) draw(); mark(); }); }
   function shut() { box.classList.remove('on'); btn.focus({ preventScroll: true }); }
   btn.onclick = function () { box.classList.contains('on') ? shut() : open(due() ? 'msg' : 'alarm'); };
   box.addEventListener('click', function (e) {
@@ -156,5 +157,5 @@
   load(false).then(mark);
   setInterval(function () { if (!document.hidden) load(false).then(mark); }, 60000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) load(false).then(mark); });
-  window.SQAlerts = { open: open, load: load, message: message, data: function () { return A; } };
+  window.SQAlerts = { open: open, load: load, message: ADM ? message : undefined, data: function () { return A; } };
 })();
