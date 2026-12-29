@@ -2239,7 +2239,7 @@ async function pasteDyeQFormulaCols(zip, pathOf, SST, today, report) {
  *  - GSM 190 and above (not RIB): load = 70% of base capacity
  *  - RIB: always 100% loading, GSM ignored
  *  - Min load = 70% of base capacity
- *  - Priority M/C: Colour and AOP -> 750, White / Melange -> 500
+ *  - Priority M/C: Colour and AOP -> 750, White / Melange -> 500; GSM 190 and above (not RIB) -> 500, never 750
  *  - Full loads on the priority M/C; balance: if >= 70% of priority M/C it stays there, else the smallest lower M/C
  *    it fills to 70%+; if none, the biggest lower M/C is loaded full and the rest carries on down;
  *    a balance of 40 kg or less goes to the smallest M/C that holds it (40 kg backup last)
@@ -2263,7 +2263,7 @@ const HuesBatchSplit = (function () {
     const s = parts[0].color.toUpperCase();
     const aop = /AOP/.test(s) || parts.some(p => /AOP/i.test(p.fabric));
     const kind = aop ? 'AOP' : /(WHITE|MEL|MARL)/.test(s) ? 'White/Melange' : 'Colour';
-    const prio = kind === 'White/Melange' ? 500 : 750;
+    const prio = (kind === 'White/Melange' || G >= 190) ? 500 : 750;   // GSM 190+ (not RIB) never goes on the 750 kg M/C
     const mx = m => (G >= 190 ? m * 0.7 : MAXL[m]);
     const mn = m => 0.7 * m;
     const tail = (r, below) => {
